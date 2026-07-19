@@ -1,0 +1,97 @@
+from django import forms
+from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import (
+    PasswordResetForm,
+    SetPasswordForm,
+    UserCreationForm,
+)
+
+User = get_user_model()
+
+
+TEXT_INPUT_CLASSES = (
+    'w-full rounded-md bg-tf-charcoal border border-tf-border px-3 py-2 '
+    'text-tf-white placeholder-tf-muted focus:outline-none focus:ring-2 '
+    'focus:ring-tf-gold focus:border-tf-gold transition'
+)
+
+
+class RegisterForm(UserCreationForm):
+    first_name = forms.CharField(
+        max_length=150,
+        widget=forms.TextInput(attrs={'class': TEXT_INPUT_CLASSES, 'placeholder': 'First name'}),
+    )
+    last_name = forms.CharField(
+        max_length=150,
+        widget=forms.TextInput(attrs={'class': TEXT_INPUT_CLASSES, 'placeholder': 'Last name'}),
+    )
+    email = forms.EmailField(
+        widget=forms.EmailInput(attrs={'class': TEXT_INPUT_CLASSES, 'placeholder': 'you@example.com'}),
+    )
+    phone_number = forms.CharField(
+        max_length=20,
+        required=False,
+        widget=forms.TextInput(attrs={'class': TEXT_INPUT_CLASSES, 'placeholder': 'Optional'}),
+    )
+
+    class Meta:
+        model = User
+        fields = ('first_name', 'last_name', 'email', 'phone_number', 'password1', 'password2')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['password1'].widget.attrs.update({
+            'class': TEXT_INPUT_CLASSES, 'placeholder': 'Password',
+        })
+        self.fields['password2'].widget.attrs.update({
+            'class': TEXT_INPUT_CLASSES, 'placeholder': 'Confirm password',
+        })
+
+    def clean_email(self):
+        email = self.cleaned_data['email'].lower().strip()
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError('An account with this email already exists.')
+        return email
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.email = self.cleaned_data['email']
+        user.username = self.cleaned_data['email']
+        user.phone_number = self.cleaned_data.get('phone_number', '')
+        user.role = User.Role.GUEST
+        user.status = User.Status.PENDING
+        if commit:
+            user.save()
+        return user
+
+
+class EmailLoginForm(forms.Form):
+    email = forms.EmailField(
+        widget=forms.EmailInput(attrs={
+            'class': TEXT_INPUT_CLASSES,
+            'placeholder': 'you@example.com',
+            'autofocus': True,
+        })
+    )
+    password = forms.CharField(
+        widget=forms.PasswordInput(attrs={'class': TEXT_INPUT_CLASSES, 'placeholder': 'Password'})
+    )
+
+
+class ThemedPasswordResetForm(PasswordResetForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['email'].widget.attrs.update({
+            'class': TEXT_INPUT_CLASSES, 'placeholder': 'you@example.com',
+        })
+
+
+class ThemedSetPasswordForm(SetPasswordForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['new_password1'].widget.attrs.update({
+            'class': TEXT_INPUT_CLASSES, 'placeholder': 'New password',
+        })
+        self.fields['new_password2'].widget.attrs.update({
+            'class': TEXT_INPUT_CLASSES, 'placeholder': 'Confirm new password',
+        })

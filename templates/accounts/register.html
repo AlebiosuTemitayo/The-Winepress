@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Register — Threshing Floor{% endblock %}
+
+{% block auth_content %}
+<div class="w-full max-w-sm">
+    <div class="text-center mb-8">
+        <h1 class="text-2xl font-semibold text-tf-gold-light tracking-wide">Threshing Floor</h1>
+        <p class="text-tf-muted text-sm mt-1">WinePress Church Media Department</p>
+    </div>
+
+    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6">
+        <h2 class="text-lg font-medium mb-1">Create an account</h2>
+        <p class="text-xs text-tf-muted mb-4">New accounts require Admin approval before you can log in.</p>
+
+        {% if form.non_field_errors %}
+        <div class="mb-4 rounded-md border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-sm text-tf-muted mb-1">First name</label>
+                    {{ form.first_name }}
+                    {% for error in form.first_name.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+                </div>
+                <div>
+                    <label class="block text-sm text-tf-muted mb-1">Last name</label>
+                    {{ form.last_name }}
+                    {% for error in form.last_name.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm text-tf-muted mb-1">Email</label>
+                {{ form.email }}
+                {% for error in form.email.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+            </div>
+            <div>
+                <label class="block text-sm text-tf-muted mb-1">Phone number</label>
+                {{ form.phone_number }}
+                {% for error in form.phone_number.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+            </div>
+            <div>
+                <label class="block text-sm text-tf-muted mb-1">Password</label>
+                {{ form.password1 }}
+                {% for error in form.password1.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+            </div>
+            <div>
+                <label class="block text-sm text-tf-muted mb-1">Confirm password</label>
+                {{ form.password2 }}
+                {% for error in form.password2.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+            </div>
+
+            <button type="submit"
+                class="w-full bg-tf-gold hover:bg-tf-gold-light text-tf-black font-medium py-2 rounded-md transition">
+                Create account
+            </button>
+        </form>
+    </div>
+
+    <p class="text-center text-sm text-tf-muted mt-6">
+        Already have an account?
+        <a href="{% url 'accounts:login' %}" class="text-tf-gold-light hover:underline">Log in</a>
+    </p>
+</div>
+{% endblock %}

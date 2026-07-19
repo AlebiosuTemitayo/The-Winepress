@@ -1,0 +1,19 @@
+{% load static %}
+<header class="h-16 flex items-center justify-between px-6 border-b border-tf-border bg-tf-black">
+    <div>
+        <h1 class="text-sm text-tf-muted">Welcome back,</h1>
+        <p class="font-medium text-tf-white">{{ user.get_full_name|default:user.email }}</p>
+    </div>
+
+    <div class="flex items-center gap-4">
+        <span class="text-xs px-2.5 py-1 rounded-full border border-tf-gold/40 text-tf-gold-light bg-tf-gold/10">
+            {{ user.get_role_display }}
+        </span>
+        <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="text-sm text-tf-muted hover:text-tf-gold-light transition">
+                Log out
+            </button>
+        </form>
+    </div>
+</header>

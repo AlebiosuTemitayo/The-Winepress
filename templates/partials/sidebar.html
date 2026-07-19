@@ -1,0 +1,45 @@
+<aside class="w-64 flex-shrink-0 bg-tf-charcoal border-r border-tf-border flex flex-col">
+    <div class="h-16 flex items-center px-6 border-b border-tf-border">
+        <span class="text-tf-gold font-semibold tracking-wide text-lg">Threshing Floor</span>
+    </div>
+
+    <nav class="flex-1 px-3 py-4 space-y-1 text-sm">
+        <a href="{% url 'dashboard' %}"
+           class="flex items-center gap-3 px-3 py-2 rounded-md text-tf-white bg-tf-surface border border-tf-border">
+            <span class="w-1.5 h-1.5 rounded-full bg-tf-gold"></span>
+            Dashboard
+        </a>
+
+        {# Stage 3+: Tasks, Calendar, Inventory, SOP, Search, Reports get added here #}
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-tf-muted cursor-not-allowed" title="Coming in Stage 3">
+            <span class="w-1.5 h-1.5 rounded-full bg-tf-border"></span>
+            Tasks
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-tf-muted cursor-not-allowed" title="Coming in Stage 4">
+            <span class="w-1.5 h-1.5 rounded-full bg-tf-border"></span>
+            Calendar
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-tf-muted cursor-not-allowed" title="Coming in Stage 5">
+            <span class="w-1.5 h-1.5 rounded-full bg-tf-border"></span>
+            Inventory
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-tf-muted cursor-not-allowed" title="Coming in Stage 6">
+            <span class="w-1.5 h-1.5 rounded-full bg-tf-border"></span>
+            SOP
+        </a>
+
+        {% if user.is_admin_role %}
+        <div class="pt-4 mt-4 border-t border-tf-border">
+            <p class="px-3 pb-2 text-xs uppercase tracking-wider text-tf-muted">Admin</p>
+            <a href="/admin/" class="flex items-center gap-3 px-3 py-2 rounded-md text-tf-white hover:bg-tf-surface">
+                <span class="w-1.5 h-1.5 rounded-full bg-tf-gold"></span>
+                Manage Users
+            </a>
+        </div>
+        {% endif %}
+    </nav>
+
+    <div class="p-4 border-t border-tf-border text-xs text-tf-muted">
+        Stage 1 — Foundation
+    </div>
+</aside>

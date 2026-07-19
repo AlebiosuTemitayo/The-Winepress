@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Threshing Floor{% endblock %}</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'tf-black': '#0b0b0c',
+                        'tf-charcoal': '#17181a',
+                        'tf-surface': '#1f2023',
+                        'tf-border': '#2c2d31',
+                        'tf-gold': '#c9a15a',
+                        'tf-gold-light': '#e0c07f',
+                        'tf-white': '#f5f4f2',
+                        'tf-muted': '#9a9a9d',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="h-full bg-tf-black text-tf-white antialiased">
+    {% if user.is_authenticated %}
+        <div class="flex h-screen overflow-hidden">
+            {% include 'partials/sidebar.html' %}
+            <div class="flex-1 flex flex-col overflow-hidden">
+                {% include 'partials/topbar.html' %}
+                <main class="flex-1 overflow-y-auto p-6">
+                    {% include 'partials/messages.html' %}
+                    {% block content %}{% endblock %}
+                </main>
+            </div>
+        </div>
+    {% else %}
+        <main class="min-h-screen flex items-center justify-center px-4">
+            {% include 'partials/messages.html' %}
+            {% block auth_content %}{% endblock %}
+        </main>
+    {% endif %}
+</body>
+</html>
