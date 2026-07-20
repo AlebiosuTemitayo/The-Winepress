@@ -11,6 +11,14 @@ urlpatterns = [
     path('register/', views.register_view, name='register'),
     path('logout/', views.logout_view, name='logout'),
 
+    # Stage 2 — Member Directory & Permissions
+    path('directory/', views.directory_view, name='directory'),
+    path('profile/', views.profile_edit_view, name='profile_edit'),
+    path('pending/', views.pending_review_view, name='pending_review'),
+    path('members/', views.member_management_view, name='member_management'),
+    path('members/<int:user_id>/permissions/', views.member_permissions_view, name='member_permissions'),
+    path('audit-log/', views.audit_log_view, name='audit_log'),
+
     # Forgot / reset password (Django's built-in flow, themed templates)
     path(
         'password-reset/',

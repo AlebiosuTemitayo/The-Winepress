@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Directory — Threshing Floor{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl">
+    <h1 class="text-2xl font-semibold text-tf-white mb-1">Member Directory</h1>
+    <p class="text-tf-muted text-sm mb-6">{{ members.count }} approved member{{ members.count|pluralize }}</p>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+        {% for member in members %}
+        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-5">
+            <div class="flex items-center justify-between mb-2">
+                <p class="font-medium text-tf-white">{{ member.get_full_name|default:member.email }}</p>
+                <span class="text-xs px-2 py-0.5 rounded-full border border-tf-gold/40 text-tf-gold-light bg-tf-gold/10">
+                    {{ member.get_role_display }}
+                </span>
+            </div>
+            <p class="text-xs text-tf-muted mb-2">{{ member.email }}{% if member.phone_number %} · {{ member.phone_number }}{% endif %}</p>
+            {% if member.profile.skills %}
+            <div class="flex flex-wrap gap-1.5 mb-2">
+                {% for skill in member.profile.skill_labels %}
+                <span class="text-xs px-2 py-0.5 rounded bg-tf-surface border border-tf-border text-tf-muted">{{ skill }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% if member.profile.notes %}
+            <p class="text-xs text-tf-muted italic">{{ member.profile.notes }}</p>
+            {% endif %}
+            <p class="text-xs text-tf-muted mt-2">Joined {{ member.created_at|date:"M Y" }}</p>
+        </div>
+        {% empty %}
+        <p class="text-tf-muted text-sm">No approved members yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

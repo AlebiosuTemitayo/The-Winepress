@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — Threshing Floor{% endblock %}
+
+{% block content %}
+<div class="max-w-lg">
+    <h1 class="text-2xl font-semibold text-tf-white mb-1">My Profile</h1>
+    <p class="text-tf-muted text-sm mb-6">{{ user.get_full_name|default:user.email }} · {{ user.get_role_display }}</p>
+
+    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6">
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+            <div>
+                <label class="block text-sm text-tf-muted mb-2">Skills</label>
+                <div class="space-y-2">
+                    {% for checkbox in form.skills %}
+                    <label class="flex items-center gap-2 text-sm text-tf-white">
+                        {{ checkbox.tag }}
+                        {{ checkbox.choice_label }}
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm text-tf-muted mb-1">Notes</label>
+                {{ form.notes }}
+            </div>
+            <button type="submit"
+                class="bg-tf-gold hover:bg-tf-gold-light text-tf-black font-medium px-5 py-2 rounded-md transition">
+                Save profile
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

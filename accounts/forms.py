@@ -6,6 +6,8 @@ from django.contrib.auth.forms import (
     UserCreationForm,
 )
 
+from .models import MemberProfile, Permission
+
 User = get_user_model()
 
 
@@ -75,6 +77,60 @@ class EmailLoginForm(forms.Form):
     )
     password = forms.CharField(
         widget=forms.PasswordInput(attrs={'class': TEXT_INPUT_CLASSES, 'placeholder': 'Password'})
+    )
+
+
+CHECKBOX_CLASSES = 'rounded border-tf-border bg-tf-charcoal text-tf-gold focus:ring-tf-gold'
+
+
+class MemberProfileForm(forms.ModelForm):
+    skills = forms.MultipleChoiceField(
+        choices=MemberProfile.Skill.choices,
+        required=False,
+        widget=forms.CheckboxSelectMultiple(attrs={'class': CHECKBOX_CLASSES}),
+    )
+
+    class Meta:
+        model = MemberProfile
+        fields = ('skills', 'notes')
+        widgets = {
+            'notes': forms.Textarea(attrs={
+                'class': TEXT_INPUT_CLASSES, 'rows': 3,
+                'placeholder': 'Anything else worth noting (optional)',
+            }),
+        }
+
+
+class ApprovalForm(forms.Form):
+    """One of these renders per pending user on the review page."""
+    role = forms.ChoiceField(
+        choices=User.Role.choices,
+        widget=forms.Select(attrs={
+            'class': 'rounded-md bg-tf-charcoal border border-tf-border px-2 py-1.5 text-sm text-tf-white focus:outline-none focus:ring-2 focus:ring-tf-gold',
+        }),
+    )
+
+
+class RoleChangeForm(forms.Form):
+    role = forms.ChoiceField(
+        choices=User.Role.choices,
+        widget=forms.Select(attrs={
+            'class': 'rounded-md bg-tf-charcoal border border-tf-border px-2 py-1.5 text-sm text-tf-white focus:outline-none focus:ring-2 focus:ring-tf-gold',
+        }),
+    )
+
+
+class GrantPermissionForm(forms.Form):
+    kind = forms.ChoiceField(
+        choices=Permission.Kind.choices,
+        widget=forms.Select(attrs={'class': TEXT_INPUT_CLASSES}),
+    )
+    event_reference = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={
+            'class': TEXT_INPUT_CLASSES,
+            'placeholder': 'Event name (only needed for Temporary Event Edit)',
+        }),
     )
 
 

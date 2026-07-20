@@ -1,13 +1,31 @@
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth import get_user_model
-from django.shortcuts import redirect, render
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from .forms import EmailLoginForm, RegisterForm
+from .forms import (
+    ApprovalForm,
+    EmailLoginForm,
+    GrantPermissionForm,
+    MemberProfileForm,
+    RegisterForm,
+    RoleChangeForm,
+)
+from .models import AuditLogEntry, Permission
 
 User = get_user_model()
+
+
+def admin_required(view_func):
+    """Only Approved Admins may pass; everyone else gets a 403."""
+    def check(user):
+        if not (user.is_authenticated and user.is_admin_role and user.is_approved):
+            raise PermissionDenied('Admin access required.')
+        return True
+    return user_passes_test(check)(view_func)
 
 
 def register_view(request):
@@ -66,3 +84,157 @@ def logout_view(request):
 @login_required
 def dashboard_view(request):
     return render(request, 'accounts/dashboard.html')
+
+
+@login_required
+def directory_view(request):
+    members = (
+        User.objects.filter(status=User.Status.APPROVED)
+        .select_related('profile')
+        .order_by('first_name', 'last_name')
+    )
+    return render(request, 'accounts/directory.html', {'members': members})
+
+
+@login_required
+def profile_edit_view(request):
+    profile = request.user.profile
+    if request.method == 'POST':
+        form = MemberProfileForm(request.POST, instance=profile)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Your profile has been updated.')
+            return redirect('accounts:profile_edit')
+    else:
+        form = MemberProfileForm(instance=profile)
+    return render(request, 'accounts/profile_edit.html', {'form': form})
+
+
+@admin_required
+def pending_review_view(request):
+    pending_users = User.objects.filter(status=User.Status.PENDING).order_by('created_at')
+
+    if request.method == 'POST':
+        user_id = request.POST.get('user_id')
+        action = request.POST.get('action')
+        target = get_object_or_404(User, id=user_id, status=User.Status.PENDING)
+        form = ApprovalForm(request.POST)
+
+        if form.is_valid():
+            role = form.cleaned_data['role']
+            if action == 'approve':
+                target.status = User.Status.APPROVED
+                target.role = role
+                target.save()
+                AuditLogEntry.objects.create(
+                    actor=request.user, target_user=target,
+                    action=AuditLogEntry.Action.APPROVED,
+                    detail=f'Approved as {target.get_role_display()}',
+                )
+                messages.success(request, f'{target.get_full_name() or target.email} approved as {target.get_role_display()}.')
+            elif action == 'reject':
+                target.status = User.Status.REJECTED
+                target.save()
+                AuditLogEntry.objects.create(
+                    actor=request.user, target_user=target,
+                    action=AuditLogEntry.Action.REJECTED,
+                )
+                messages.info(request, f'{target.get_full_name() or target.email} was rejected.')
+        return redirect('accounts:pending_review')
+
+    forms_by_user = {u.id: ApprovalForm(initial={'role': User.Role.MEMBER}) for u in pending_users}
+    pending_with_forms = [(u, forms_by_user[u.id]) for u in pending_users]
+    return render(request, 'accounts/pending_review.html', {
+        'pending_users': pending_users,
+        'pending_with_forms': pending_with_forms,
+    })
+
+
+@admin_required
+def member_management_view(request):
+    members = User.objects.filter(status=User.Status.APPROVED).order_by('first_name', 'last_name')
+
+    if request.method == 'POST':
+        user_id = request.POST.get('user_id')
+        target = get_object_or_404(User, id=user_id, status=User.Status.APPROVED)
+        form = RoleChangeForm(request.POST)
+       if form.is_valid():
+            new_role = form.cleaned_data['role']
+            if target == request.user and new_role != User.Role.ADMIN:
+                messages.error(
+                    request,
+                    "You can't remove your own Admin role — ask another Admin to do this, "
+                    "or use the Django admin panel directly if you're the only one.",
+                )
+                return redirect('accounts:member_management')
+
+            old_role = target.get_role_display()
+            target.role = new_role
+            target.save()
+            AuditLogEntry.objects.create(
+                actor=request.user, target_user=target,
+                action=AuditLogEntry.Action.ROLE_CHANGED,
+                detail=f'{old_role} → {target.get_role_display()}',
+            )
+            messages.success(request, f"{target.get_full_name() or target.email}'s role updated to {target.get_role_display()}.")
+        return redirect('accounts:member_management')
+
+    role_forms = {u.id: RoleChangeForm(initial={'role': u.role}) for u in members}
+    members_with_forms = [(u, role_forms[u.id]) for u in members]
+    return render(request, 'accounts/member_management.html', {
+        'members': members,
+        'members_with_forms': members_with_forms,
+    })
+
+
+@admin_required
+def member_permissions_view(request, user_id):
+    target = get_object_or_404(User, id=user_id, status=User.Status.APPROVED)
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        if action == 'grant':
+            form = GrantPermissionForm(request.POST)
+            if form.is_valid():
+                perm, created = Permission.objects.get_or_create(
+                    user=target,
+                    kind=form.cleaned_data['kind'],
+                    event_reference=form.cleaned_data['event_reference'],
+                    active=True,
+                    defaults={'granted_by': request.user},
+                )
+                if created:
+                    AuditLogEntry.objects.create(
+                        actor=request.user, target_user=target,
+                        action=AuditLogEntry.Action.PERMISSION_GRANTED,
+                        detail=perm.get_kind_display(),
+                    )
+                    messages.success(request, f'Granted {perm.get_kind_display()} to {target.get_full_name() or target.email}.')
+                else:
+                    messages.info(request, 'That permission is already active for this user.')
+        elif action == 'revoke':
+            perm_id = request.POST.get('permission_id')
+            perm = get_object_or_404(Permission, id=perm_id, user=target, active=True)
+            perm.active = False
+            perm.save()
+            AuditLogEntry.objects.create(
+                actor=request.user, target_user=target,
+                action=AuditLogEntry.Action.PERMISSION_REVOKED,
+                detail=perm.get_kind_display(),
+            )
+            messages.info(request, f'Revoked {perm.get_kind_display()} from {target.get_full_name() or target.email}.')
+        return redirect('accounts:member_permissions', user_id=target.id)
+
+    active_permissions = target.permissions.filter(active=True).order_by('-granted_at')
+    grant_form = GrantPermissionForm()
+    return render(request, 'accounts/member_permissions.html', {
+        'target': target,
+        'active_permissions': active_permissions,
+        'grant_form': grant_form,
+    })
+
+
+@admin_required
+def audit_log_view(request):
+    entries = AuditLogEntry.objects.select_related('actor', 'target_user')[:200]
+    return render(request, 'accounts/audit_log.html', {'entries': entries})

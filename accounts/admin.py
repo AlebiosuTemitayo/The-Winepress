@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from .models import User
+from .models import AuditLogEntry, MemberProfile, Permission, User
 
 
 @admin.register(User)
@@ -27,3 +27,24 @@ class UserAdmin(BaseUserAdmin):
     add_fieldsets = BaseUserAdmin.add_fieldsets + (
         ('Threshing Floor', {'fields': ('email', 'role', 'status', 'phone_number')}),
     )
+
+
+@admin.register(MemberProfile)
+class MemberProfileAdmin(admin.ModelAdmin):
+    list_display = ('user', 'skill_labels')
+    search_fields = ('user__email', 'user__first_name', 'user__last_name')
+
+
+@admin.register(Permission)
+class PermissionAdmin(admin.ModelAdmin):
+    list_display = ('user', 'kind', 'event_reference', 'active', 'granted_by', 'granted_at')
+    list_filter = ('kind', 'active')
+    search_fields = ('user__email',)
+
+
+@admin.register(AuditLogEntry)
+class AuditLogEntryAdmin(admin.ModelAdmin):
+    list_display = ('created_at', 'action', 'actor', 'target_user', 'detail')
+    list_filter = ('action',)
+    search_fields = ('actor__email', 'target_user__email', 'detail')
+    ordering = ('-created_at',)
