@@ -56,6 +56,12 @@ class User(AbstractUser):
     def is_admin_role(self):
         return self.role == self.Role.ADMIN
 
+    @property
+    def can_create_tasks(self):
+        if self.is_admin_role:
+            return True
+        return self.permissions.filter(kind=Permission.Kind.TASK_CREATE, active=True).exists()
+
 
 class MemberProfile(models.Model):
     """
@@ -103,6 +109,7 @@ class Permission(models.Model):
     class Kind(models.TextChoices):
         INVENTORY_UPLOAD = 'inventory_upload', 'Inventory Upload'
         EVENT_EDIT = 'event_edit', 'Temporary Event Edit'
+        TASK_CREATE = 'task_create', 'Task Creation'
 
     user = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='permissions',

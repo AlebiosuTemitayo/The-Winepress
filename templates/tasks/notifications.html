@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Notifications — Threshing Floor{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl">
+    <h1 class="text-2xl font-semibold text-tf-white mb-6">Notifications</h1>
+
+    <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
+        {% for n in notifications %}
+        {% if n.task %}
+        <a href="{% url 'tasks:task_detail' task_id=n.task_id %}" class="block px-5 py-3 hover:bg-tf-surface transition">
+            <p class="text-sm text-tf-white">{{ n.message }}</p>
+            <p class="text-xs text-tf-muted mt-0.5">{{ n.created_at|date:"M j, Y g:i A" }}</p>
+        </a>
+        {% else %}
+        <div class="px-5 py-3">
+            <p class="text-sm text-tf-white">{{ n.message }}</p>
+            <p class="text-xs text-tf-muted mt-0.5">{{ n.created_at|date:"M j, Y g:i A" }}</p>
+        </div>
+        {% endif %}
+        {% empty %}
+        <p class="text-sm text-tf-muted px-5 py-6">No notifications yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
