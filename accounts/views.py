@@ -158,7 +158,7 @@ def member_management_view(request):
         user_id = request.POST.get('user_id')
         target = get_object_or_404(User, id=user_id, status=User.Status.APPROVED)
         form = RoleChangeForm(request.POST)
-       if form.is_valid():
+        if form.is_valid():
             new_role = form.cleaned_data['role']
             if target == request.user and new_role != User.Role.ADMIN:
                 messages.error(
