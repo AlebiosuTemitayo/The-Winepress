@@ -11,6 +11,8 @@
     {% url 'accounts:audit_log' as audit_url %}
     {% url 'tasks:task_list' as tasks_url %}
     {% url 'tasks:task_kanban' as kanban_url %}
+    {% url 'events:event_list' as events_url %}
+    {% url 'events:calendar_month' as calendar_url %}
 
     <nav class="flex-1 px-3 py-4 space-y-1 text-sm">
         <a href="{{ dashboard_url }}"
@@ -31,12 +33,13 @@
             My Profile
         </a>
         <a href="{{ tasks_url }}"
-           class="flex items-center gap-3 px-3 py-2 rounded-md {% if request.path == tasks_url or request.path == kanban_url %}text-tf-white bg-tf-surface border border-tf-border{% else %}text-tf-white hover:bg-tf-surface{% endif %}">
+           class="flex items-center gap-3 px-3 py-2 rounded-md {% if request.resolver_match.app_name == 'tasks' %}text-tf-white bg-tf-surface border border-tf-border{% else %}text-tf-white hover:bg-tf-surface{% endif %}">
             <span class="w-1.5 h-1.5 rounded-full bg-tf-gold"></span>
             Tasks
         </a>
-        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-tf-muted cursor-not-allowed" title="Coming in Stage 4">
-            <span class="w-1.5 h-1.5 rounded-full bg-tf-border"></span>
+        <a href="{{ calendar_url }}"
+           class="flex items-center gap-3 px-3 py-2 rounded-md {% if request.resolver_match.app_name == 'events' %}text-tf-white bg-tf-surface border border-tf-border{% else %}text-tf-white hover:bg-tf-surface{% endif %}">
+            <span class="w-1.5 h-1.5 rounded-full bg-tf-gold"></span>
             Calendar
         </a>
         <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-tf-muted cursor-not-allowed" title="Coming in Stage 5">
@@ -74,6 +77,6 @@
     </nav>
 
     <div class="p-4 border-t border-tf-border text-xs text-tf-muted">
-        Stage 3 — Tasks
+        Stage 4 — Calendar & Events
     </div>
 </aside>

@@ -199,15 +199,19 @@ def member_permissions_view(request, user_id):
                 perm, created = Permission.objects.get_or_create(
                     user=target,
                     kind=form.cleaned_data['kind'],
+                    event=form.cleaned_data['event'],
                     event_reference=form.cleaned_data['event_reference'],
                     active=True,
                     defaults={'granted_by': request.user},
                 )
                 if created:
+                    detail = perm.get_kind_display()
+                    if perm.event:
+                        detail += f' — {perm.event.title}'
                     AuditLogEntry.objects.create(
                         actor=request.user, target_user=target,
                         action=AuditLogEntry.Action.PERMISSION_GRANTED,
-                        detail=perm.get_kind_display(),
+                        detail=detail,
                     )
                     messages.success(request, f'Granted {perm.get_kind_display()} to {target.get_full_name() or target.email}.')
                 else:

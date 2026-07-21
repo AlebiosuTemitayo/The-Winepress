@@ -58,9 +58,30 @@ class User(AbstractUser):
 
     @property
     def can_create_tasks(self):
+        if self.role == self.Role.GUEST:
+            return False
         if self.is_admin_role:
             return True
         return self.permissions.filter(kind=Permission.Kind.TASK_CREATE, active=True).exists()
+
+    @property
+    def can_create_events(self):
+        if self.role == self.Role.GUEST:
+            return False
+        if self.is_admin_role:
+            return True
+        return self.permissions.filter(kind=Permission.Kind.EVENT_CREATE, active=True).exists()
+
+    def can_edit_event(self, event):
+        if self.role == self.Role.GUEST:
+            return False
+        if self.is_admin_role:
+            return True
+        if event.created_by_id == self.id or event.coordinator_id == self.id:
+            return True
+        return self.permissions.filter(
+            kind=Permission.Kind.EVENT_EDIT, event=event, active=True,
+        ).exists()
 
 
 class MemberProfile(models.Model):
@@ -110,14 +131,20 @@ class Permission(models.Model):
         INVENTORY_UPLOAD = 'inventory_upload', 'Inventory Upload'
         EVENT_EDIT = 'event_edit', 'Temporary Event Edit'
         TASK_CREATE = 'task_create', 'Task Creation'
+        EVENT_CREATE = 'event_create', 'Event Creation'
 
     user = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='permissions',
     )
     kind = models.CharField(max_length=20, choices=Kind.choices)
+    event = models.ForeignKey(
+        'events.Event', on_delete=models.CASCADE, null=True, blank=True,
+        related_name='edit_permissions',
+        help_text='For Temporary Event Edit grants: which event this applies to.',
+    )
     event_reference = models.CharField(
         max_length=255, blank=True,
-        help_text='For Temporary Event Edit grants: which event this applies to.',
+        help_text='Fallback free-text label if no event was linked (legacy).',
     )
     granted_by = models.ForeignKey(
         User, on_delete=models.SET_NULL, null=True, blank=True,
@@ -129,7 +156,7 @@ class Permission(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=['user', 'kind', 'event_reference'],
+                fields=['user', 'kind', 'event', 'event_reference'],
                 condition=models.Q(active=True),
                 name='unique_active_permission_per_user_kind_event',
             ),

@@ -14,7 +14,10 @@
         {% for perm in active_permissions %}
         <div class="flex items-center justify-between py-2 border-b border-tf-border last:border-0">
             <div>
-                <p class="text-sm text-tf-white">{{ perm.get_kind_display }}{% if perm.event_reference %} — {{ perm.event_reference }}{% endif %}</p>
+                <p class="text-sm text-tf-white">
+                    {{ perm.get_kind_display }}
+                    {% if perm.event %} — {{ perm.event.title }} ({{ perm.event.event_date|date:"M j" }}){% elif perm.event_reference %} — {{ perm.event_reference }}{% endif %}
+                </p>
                 <p class="text-xs text-tf-muted">Granted {{ perm.granted_at|date:"M j, Y" }}{% if perm.granted_by %} by {{ perm.granted_by.get_full_name|default:perm.granted_by.email }}{% endif %}</p>
             </div>
             <form method="post">
@@ -40,8 +43,12 @@
                 <label class="block text-xs text-tf-muted mb-1">Type</label>
                 {{ grant_form.kind }}
             </div>
-            <div class="flex-1 min-w-[200px]">
-                <label class="block text-xs text-tf-muted mb-1">Event (if applicable)</label>
+            <div class="flex-1 min-w-[180px]">
+                <label class="block text-xs text-tf-muted mb-1">Event (for Temporary Event Edit)</label>
+                {{ grant_form.event }}
+            </div>
+            <div class="flex-1 min-w-[160px]">
+                <label class="block text-xs text-tf-muted mb-1">Or free-text label</label>
                 {{ grant_form.event_reference }}
             </div>
             <button type="submit"

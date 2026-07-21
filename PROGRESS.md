@@ -1,46 +1,40 @@
 # Threshing Floor — Progress
 
-_Last updated: Stage 3 complete_
+_Last updated: Stage 4 complete_
 
 ## ✅ Stage 1 — Foundation (DONE)
-See below sections — condensed here since Stages 2-3 build on it.
-- Django project + `accounts` app, custom User model (role, status), email login
-- Register/login/logout/forgot-reset password, pending approval enforced at login
-- Dark theme + gold/white accents, sidebar/topbar shell
+Django project + `accounts` app, custom User model (role, status), email login, register/login/logout/forgot-reset password, pending approval enforced at login, dark theme + gold/white accents, sidebar/topbar shell.
 
 ## ✅ Stage 2 — Member Directory & Permissions (DONE)
-- `MemberProfile` (skills + notes), auto-created per user
-- Member Directory, "My Profile" pages
-- In-app Admin approval UI, member/role management
-- **Permissions system** (`accounts.Permission`) — reusable grant/revoke mechanism, currently supports: `inventory_upload`, `event_edit`, `task_create`
-- Audit log — approvals, rejections, role changes, permission grants/revokes
-- Self-demotion safeguard: an Admin can't remove their own Admin role from the Manage Members page
+`MemberProfile` (skills + notes), Member Directory, "My Profile", in-app Admin approval UI, member/role management, **Permissions system** (`accounts.Permission` — reusable grant/revoke mechanism), Audit log, self-demotion safeguard.
 
 ## ✅ Stage 3 — Tasks (DONE)
+`tasks` app — Task CRUD, status flow (Pending → Accepted → In Progress → Completed/Cancelled), `task_create` permission for Members, comments, attachments, list + Kanban views, in-app notifications with a topbar bell icon.
 
-New `tasks` app:
-- **Task model** — title, description, priority (Low/Medium/High/Urgent), due date, status, creator, assignee
-- **Status flow**: Pending → Accepted → In Progress → Completed, with Cancel available to the creator/Admin at any point before Completed. Only the assignee or an Admin can advance status.
-- **Task creation permission**: Admins can always create tasks. Members need the `task_create` permission (grant it from Manage Members → Permissions, same UI built in Stage 2) — useful for e.g. an event coordinator who needs to create tasks for their event.
-- **Comments** — any Approved Member/Admin can comment; Guests are read-only (view only, no comment/create/attach)
-- **Attachments** — any file type, no size cap for now; served from `/media/` in dev
-- **List/table view** (`/tasks/`) — filter by status or "assigned to me"
-- **Kanban view** (`/tasks/kanban/`) — columns by status; drag-and-drop is deferred to a later polish pass, status changes happen from the task detail page for now
-- **Notifications** (`tasks.Notification`) — created when a task is assigned or its status changes; bell icon + unread count in the topbar, full list at `/tasks/notifications/`
-- Access control tested: Guests can view but not create/comment/attach; only assignee or Admin can advance status; only creator or Admin can edit/delete/cancel a task; only Admin (or task_create-permitted Members) can create tasks
+## ✅ Stage 4 — Calendar & Events (DONE)
+
+New `events` app:
+- **Event model** — title, description, location, date, status (Upcoming/Completed/Cancelled), coordinator, creator
+- **Event creation permission**: Admins can always create events; Members need the `event_create` permission (same pattern as Task Creation) — grant it from Manage Members → Permissions
+- **Flexible timeline** — the creator adds their own labeled items with a time each (e.g. "Arrival" 8:00am, "Sound Check" 8:30am, "Service Start" 10:00am, "Pack-up" 12:30pm) rather than a fixed set of stages
+- **Member assignment** — assign approved members to an event with an optional role note (e.g. "Camera 2")
+- **Equipment** — free-text notes field for now; will connect to real Inventory items once Stage 5 builds that out
+- **Event coordinator** — automatically gets edit rights to that specific event, no separate permission grant needed
+- **Temporary event edit permission** — the `event_edit` Permission kind from Stage 2 is now properly linked to a real `Event` via a foreign key (previously just a free-text label). Admins pick the actual event from a dropdown on the Manage Members → Permissions page.
+- **Calendar views** — Month, Week, and Day, all built server-side with Python's `calendar` module (no external JS calendar library), consistent with the dark/gold theme
+- Access control tested: Guests can view but not create/edit/assign; only the creator, coordinator, Admin, or someone with a granted `event_edit` permission for that specific event can edit; edge cases (event with no coordinator, no description, no timeline) all render without crashing
 
 ### Default admin login (dev only — change this before deploying)
 - Email: `admin@threshingfloor.local`
 - Password: `ThreshFloor2026!`
 
-## ⏭️ Stage 4 — Calendar & Events (NEXT)
-- Event CRUD with full timeline (arrival → setup → service → pack-up)
-- Assign members/equipment to events
-- Event coordinator role + temporary editing permissions (the `event_edit` Permission kind from Stage 2 will finally connect to a real Event model instead of a free-text reference)
-- Month/week/day calendar views
+## ⏭️ Stage 5 — Inventory & QR (NEXT)
+- Equipment CRUD, categories, status tracking (Available/Checked Out/Maintenance/Damaged/Lost)
+- QR code generation per item, QR-based check-out/check-in (browser camera scan)
+- Event inventory sheet — replaces the free-text `equipment_notes` field on Event with real linked items, taken/returned/missing/damaged with auto-discrepancy detection
+- Immutable inventory history
 
 ## Not started yet
-- Stage 5 — Inventory & QR
 - Stage 6 — SOP & Search
 - Stage 7 — Reports & Notifications (full notification center; Stage 3 already has the foundation)
 - Stage 8 — Settings & Polish
@@ -52,6 +46,8 @@ New `tasks` app:
 - Naming is final: **Threshing Floor**.
 - Deliberately deferred to post-v1: offline-first sync, auto-expiring permissions (manual revoke for now), full audit log on every action (high-stakes actions only for now), PDF/Excel export (CSV first), Kanban drag-and-drop.
 - Running in GitHub Codespaces: `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` in `settings.py` already include `.app.github.dev` and `localhost:8000` — if you switch environments (e.g. deploy for real), revisit those two settings.
-- Template gotcha learned in Stage 3: chaining `|default:` filters where the fallback itself does attribute access on a possibly-`None` object (e.g. `task.assigned_to.get_full_name|default:task.assigned_to.email`) throws a hard `VariableDoesNotExist` error instead of failing silently. Use `{% if %}` blocks instead when the object itself might be `None`.
+- Template gotcha learned in Stage 3: chaining `|default:` filters where the fallback itself does attribute access on a possibly-`None` object throws a hard error instead of failing silently. Use `{% if %}` blocks instead when the object itself might be `None`. Stage 4 followed this pattern from the start.
+- Sidebar active-page highlighting uses `request.resolver_match.app_name` for Tasks and Calendar (so it stays highlighted across all their sub-pages like detail/edit/kanban/calendar-week), and exact `request.path` matching for single-page Accounts sections.
+
 
 

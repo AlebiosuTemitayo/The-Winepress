@@ -125,13 +125,26 @@ class GrantPermissionForm(forms.Form):
         choices=Permission.Kind.choices,
         widget=forms.Select(attrs={'class': TEXT_INPUT_CLASSES}),
     )
+    event = forms.ModelChoiceField(
+        queryset=None, required=False,
+        widget=forms.Select(attrs={'class': TEXT_INPUT_CLASSES}),
+        help_text='Only needed for Temporary Event Edit grants.',
+    )
     event_reference = forms.CharField(
         required=False,
         widget=forms.TextInput(attrs={
             'class': TEXT_INPUT_CLASSES,
-            'placeholder': 'Event name (only needed for Temporary Event Edit)',
+            'placeholder': 'Or type a free-text label if the event isn\'t listed above',
         }),
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        try:
+            from events.models import Event
+            self.fields['event'].queryset = Event.objects.order_by('-event_date')
+        except Exception:
+            self.fields['event'].queryset = Permission.objects.none()
 
 
 class ThemedPasswordResetForm(PasswordResetForm):

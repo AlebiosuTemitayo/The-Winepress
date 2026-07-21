@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Calendar — Threshing Floor{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl">
+    <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+        <h1 class="text-2xl font-semibold text-tf-white">{{ month_label }}</h1>
+        <div class="flex items-center gap-2 text-sm">
+            <a href="{% url 'events:calendar_month' year=prev_year month=prev_month %}" class="border border-tf-border text-tf-white hover:bg-tf-surface px-3 py-1.5 rounded-md transition">&larr;</a>
+            <a href="{% url 'events:calendar_month' %}" class="border border-tf-border text-tf-white hover:bg-tf-surface px-3 py-1.5 rounded-md transition">Today</a>
+            <a href="{% url 'events:calendar_month' year=next_year month=next_month %}" class="border border-tf-border text-tf-white hover:bg-tf-surface px-3 py-1.5 rounded-md transition">&rarr;</a>
+            <span class="mx-2 text-tf-border">|</span>
+            <a href="{% url 'events:calendar_week' %}" class="text-tf-muted hover:text-tf-gold-light">Week</a>
+            <a href="{% url 'events:calendar_day' %}" class="text-tf-muted hover:text-tf-gold-light">Day</a>
+            <a href="{% url 'events:event_list' %}" class="text-tf-muted hover:text-tf-gold-light">List</a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-7 gap-px bg-tf-border rounded-t-xl overflow-hidden border border-tf-border border-b-0">
+        <div class="bg-tf-charcoal text-center text-xs text-tf-muted py-2">Mon</div>
+        <div class="bg-tf-charcoal text-center text-xs text-tf-muted py-2">Tue</div>
+        <div class="bg-tf-charcoal text-center text-xs text-tf-muted py-2">Wed</div>
+        <div class="bg-tf-charcoal text-center text-xs text-tf-muted py-2">Thu</div>
+        <div class="bg-tf-charcoal text-center text-xs text-tf-muted py-2">Fri</div>
+        <div class="bg-tf-charcoal text-center text-xs text-tf-muted py-2">Sat</div>
+        <div class="bg-tf-charcoal text-center text-xs text-tf-muted py-2">Sun</div>
+    </div>
+
+    <div class="grid grid-cols-7 gap-px bg-tf-border rounded-b-xl overflow-hidden border border-tf-border">
+        {% for week in weeks %}
+            {% for day in week %}
+            <div class="bg-tf-charcoal min-h-[100px] p-2 {% if not day.in_month %}opacity-40{% endif %}">
+                <p class="text-xs mb-1 {% if day.is_today %}inline-flex items-center justify-center w-5 h-5 rounded-full bg-tf-gold text-tf-black font-semibold{% else %}text-tf-muted{% endif %}">
+                    {{ day.date|date:"j" }}
+                </p>
+                <div class="space-y-1">
+                    {% for event in day.events %}
+                    <a href="{% url 'events:event_detail' event_id=event.id %}"
+                       class="block text-[11px] leading-tight px-1.5 py-1 rounded bg-tf-gold/10 border border-tf-gold/30 text-tf-gold-light truncate hover:bg-tf-gold/20">
+                        {{ event.title }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
