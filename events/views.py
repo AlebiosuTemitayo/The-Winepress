@@ -45,7 +45,11 @@ def event_create_view(request):
             messages.success(request, f'Event "{event.title}" created. Add a timeline and assign members next.')
             return redirect('events:event_detail', event_id=event.id)
     else:
-        form = EventForm()
+        initial = {}
+        prefill_date = request.GET.get('date')
+        if prefill_date:
+            initial['event_date'] = prefill_date
+        form = EventForm(initial=initial)
     return render(request, 'events/event_form.html', {'form': form, 'mode': 'create'})
 
 
