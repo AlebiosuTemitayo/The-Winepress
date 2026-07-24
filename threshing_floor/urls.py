@@ -26,6 +26,7 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')),
     path('tasks/', include('tasks.urls')),
     path('events/', include('events.urls')),
+    path('inventory/', include('inventory.urls')),
     path('', dashboard_view, name='dashboard'),
 ]
 

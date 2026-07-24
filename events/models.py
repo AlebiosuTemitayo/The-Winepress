@@ -24,11 +24,8 @@ class Event(models.Model):
         related_name='events_created',
     )
 
-    # Equipment tracking doesn't exist yet (Stage 5) — free-text placeholder for now.
-    equipment_notes = models.TextField(
-        blank=True,
-        help_text='Free-text for now; will connect to real Inventory items in Stage 5.',
-    )
+    # Equipment is tracked via inventory.EventEquipmentItem (Stage 5) —
+    # see event.equipment_items related manager.
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

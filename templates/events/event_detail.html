@@ -41,12 +41,22 @@
             <p class="text-tf-muted">Created by <span class="text-tf-white">{% if event.created_by %}{{ event.created_by.get_full_name|default:event.created_by.email }}{% else %}—{% endif %}</span></p>
             <p class="text-tf-muted">Coordinator <span class="text-tf-white">{% if event.coordinator %}{{ event.coordinator.get_full_name|default:event.coordinator.email }}{% else %}None assigned{% endif %}</span></p>
         </div>
-        {% if event.equipment_notes %}
-        <div class="mt-4 pt-4 border-t border-tf-border">
-            <p class="text-xs text-tf-muted uppercase tracking-wider mb-1">Equipment notes</p>
-            <p class="text-sm text-tf-white whitespace-pre-line">{{ event.equipment_notes }}</p>
+    </div>
+
+    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-5 mb-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-sm font-medium text-tf-white mb-1">Equipment</h2>
+                <p class="text-xs text-tf-muted">
+                    {{ equipment_count }} item{{ equipment_count|pluralize }} on this event's inventory sheet
+                    {% if equipment_discrepancy_count %}<span class="text-red-300 ml-1">· {{ equipment_discrepancy_count }} discrepanc{{ equipment_discrepancy_count|pluralize:"y,ies" }}</span>{% endif %}
+                </p>
+            </div>
+            <a href="{% url 'inventory:event_inventory' event_id=event.id %}"
+               class="text-sm border border-tf-border text-tf-white hover:bg-tf-surface px-4 py-2 rounded-md transition">
+                Manage Equipment
+            </a>
         </div>
-        {% endif %}
     </div>
 
     <div class="bg-tf-charcoal border border-tf-border rounded-xl p-5 mb-6">

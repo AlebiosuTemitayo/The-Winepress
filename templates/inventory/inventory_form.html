@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}{% if mode == 'edit' %}Edit Item{% else %}New Item{% endif %} — Threshing Floor{% endblock %}
+
+{% block content %}
+<div class="max-w-lg">
+    <h1 class="text-2xl font-semibold text-tf-white mb-6">
+        {% if mode == 'edit' %}Edit Item{% else %}New Inventory Item{% endif %}
+    </h1>
+
+    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6">
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-sm text-tf-muted mb-1">Name</label>
+                {{ form.name }}
+                {% for error in form.name.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-1">
+                    <label class="block text-sm text-tf-muted">Categories</label>
+                    <a href="{% url 'inventory:category_list' %}" class="text-xs text-tf-gold-light hover:underline">+ Manage categories</a>
+                </div>
+                <div class="flex flex-wrap gap-x-4 gap-y-2">
+                    {% for checkbox in form.categories %}
+                    <label class="flex items-center gap-2 text-sm text-tf-white">
+                        {{ checkbox.tag }}
+                        {{ checkbox.choice_label }}
+                    </label>
+                    {% endfor %}
+                </div>
+                <p class="text-xs text-tf-muted mt-1">Pick as many as apply — e.g. a laptop might be both Editing and Livestream.</p>
+            </div>
+            {% if form.status %}
+            <div>
+                <label class="block text-sm text-tf-muted mb-1">Status</label>
+                {{ form.status }}
+                <p class="text-xs text-tf-muted mt-1">Check-in/out and event equipment marking usually keep this in sync automatically — change it manually here for things like sending an item for Maintenance.</p>
+            </div>
+            {% endif %}
+            <div>
+                <label class="block text-sm text-tf-muted mb-1">Description</label>
+                {{ form.description }}
+            </div>
+
+            <div class="flex items-center gap-2 pt-2">
+                <button type="submit"
+                    class="bg-tf-gold hover:bg-tf-gold-light text-tf-black font-medium px-5 py-2 rounded-md transition">
+                    {% if mode == 'edit' %}Save changes{% else %}Add item{% endif %}
+                </button>
+                {% if mode == 'edit' %}
+                <a href="{% url 'inventory:inventory_detail' item_id=item.id %}" class="text-sm text-tf-muted hover:text-tf-gold-light">Cancel</a>
+                {% else %}
+                <a href="{% url 'inventory:inventory_list' %}" class="text-sm text-tf-muted hover:text-tf-gold-light">Cancel</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

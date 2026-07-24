@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}New Inventory Sheet — Threshing Floor{% endblock %}
+
+{% block content %}
+<div class="max-w-lg">
+    <a href="{% url 'inventory:audit_list' %}" class="text-xs text-tf-muted hover:text-tf-gold-light">&larr; Back to sheets</a>
+    <h1 class="text-2xl font-semibold text-tf-white mt-2 mb-6">Start an Inventory Sheet</h1>
+
+    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6">
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-sm text-tf-muted mb-1">Title</label>
+                {{ form.title }}
+                {% for error in form.title.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-sm text-tf-muted mb-1">Date</label>
+                    {{ form.date }}
+                    {% for error in form.date.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+                </div>
+                <div>
+                    <label class="block text-sm text-tf-muted mb-1">Location</label>
+                    {{ form.location }}
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm text-tf-muted mb-1">Taken by</label>
+                {{ form.taken_by_name }}
+                {% for error in form.taken_by_name.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+            </div>
+            <div>
+                <label class="block text-sm text-tf-muted mb-1">Description</label>
+                {{ form.description }}
+            </div>
+
+            <div class="flex items-center gap-2 pt-2">
+                <button type="submit"
+                    class="bg-tf-gold hover:bg-tf-gold-light text-tf-black font-medium px-5 py-2 rounded-md transition">
+                    Start sheet
+                </button>
+                <a href="{% url 'inventory:audit_list' %}" class="text-sm text-tf-muted hover:text-tf-gold-light">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

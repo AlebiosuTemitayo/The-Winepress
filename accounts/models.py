@@ -83,6 +83,14 @@ class User(AbstractUser):
             kind=Permission.Kind.EVENT_EDIT, event=event, active=True,
         ).exists()
 
+    @property
+    def can_manage_inventory(self):
+        if self.role == self.Role.GUEST:
+            return False
+        if self.is_admin_role:
+            return True
+        return self.permissions.filter(kind=Permission.Kind.INVENTORY_UPLOAD, active=True).exists()
+
 
 class MemberProfile(models.Model):
     """

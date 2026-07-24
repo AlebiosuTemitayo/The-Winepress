@@ -13,6 +13,7 @@
     {% url 'tasks:task_kanban' as kanban_url %}
     {% url 'events:event_list' as events_url %}
     {% url 'events:calendar_month' as calendar_url %}
+    {% url 'inventory:inventory_list' as inventory_url %}
 
     <nav class="flex-1 px-3 py-4 space-y-1 text-sm">
         <a href="{{ dashboard_url }}"
@@ -42,8 +43,9 @@
             <span class="w-1.5 h-1.5 rounded-full bg-tf-gold"></span>
             Calendar
         </a>
-        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-tf-muted cursor-not-allowed" title="Coming in Stage 5">
-            <span class="w-1.5 h-1.5 rounded-full bg-tf-border"></span>
+        <a href="{{ inventory_url }}"
+           class="flex items-center gap-3 px-3 py-2 rounded-md {% if request.resolver_match.app_name == 'inventory' %}text-tf-white bg-tf-surface border border-tf-border{% else %}text-tf-white hover:bg-tf-surface{% endif %}">
+            <span class="w-1.5 h-1.5 rounded-full bg-tf-gold"></span>
             Inventory
         </a>
         <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-tf-muted cursor-not-allowed" title="Coming in Stage 6">
@@ -77,6 +79,6 @@
     </nav>
 
     <div class="p-4 border-t border-tf-border text-xs text-tf-muted">
-        Stage 4 — Calendar & Events
+        Stage 5 — Inventory & QR
     </div>
 </aside>

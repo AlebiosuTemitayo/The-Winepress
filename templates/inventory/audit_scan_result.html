@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.name }} — Scan Result{% endblock %}
+
+{% block content %}
+<div class="max-w-md">
+    <a href="{% url 'inventory:audit_scan' audit_id=audit.id %}" class="text-xs text-tf-muted hover:text-tf-gold-light">&larr; Scan another item</a>
+
+    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6 mt-2">
+        <h1 class="text-lg font-medium text-tf-white mb-1">{{ item.name }}</h1>
+        <p class="text-xs text-tf-muted mb-5">Code {{ item.code }} · {{ item.category_names }}</p>
+
+        <form method="post" action="{% url 'inventory:audit_scan_result' audit_id=audit.id %}" class="space-y-4">
+            {% csrf_token %}
+            <input type="hidden" name="item_id" value="{{ item.id }}">
+            {{ row_form.non_field_errors }}
+            <div>
+                <label class="block text-sm text-tf-muted mb-1">State</label>
+                {{ row_form.state }}
+            </div>
+            <div>
+                <label class="block text-sm text-tf-muted mb-1">Description <span class="text-red-300 text-xs">*required unless Good</span></label>
+                {{ row_form.description }}
+                {% for error in row_form.description.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+            </div>
+            <button type="submit" class="w-full bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium py-2 rounded-md transition">
+                Save and scan next
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

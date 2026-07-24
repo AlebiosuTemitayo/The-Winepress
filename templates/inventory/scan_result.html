@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.name }} — Scan Result{% endblock %}
+
+{% block content %}
+<div class="max-w-md">
+    <a href="{% url 'inventory:scan' %}{% if event %}?event={{ event.id }}{% endif %}" class="text-xs text-tf-muted hover:text-tf-gold-light">&larr; Scan another</a>
+
+    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6 mt-3">
+        <h1 class="text-xl font-semibold text-tf-white mb-1">{{ item.name }}</h1>
+        <div class="flex items-center gap-2 text-xs mb-5">
+            <span class="px-2 py-0.5 rounded-full border border-tf-border text-tf-muted">{{ item.category_names }}</span>
+            <span class="px-2 py-0.5 rounded-full border
+                {% if item.status == 'available' %}border-tf-gold/40 text-tf-gold-light bg-tf-gold/10
+                {% elif item.status == 'checked_out' %}border-tf-border text-tf-white
+                {% else %}border-red-500/40 text-red-300{% endif %}">
+                {{ item.get_status_display }}
+            </span>
+        </div>
+
+        {% if event %}
+            {# Scanning in the context of a specific event's equipment sheet #}
+            {% if not event_item %}
+            <p class="text-sm text-tf-muted mb-4">This item isn't on {{ event.title }}'s equipment sheet yet.</p>
+            <a href="{% url 'inventory:event_inventory' event_id=event.id %}"
+               class="block text-center bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium py-2 rounded-md transition">
+                Go add it from the equipment sheet
+            </a>
+            {% elif event_item.status == 'assigned' or event_item.status == 'returned' %}
+            <form method="post" action="{% url 'inventory:event_inventory_mark' event_id=event.id eei_id=event_item.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="status" value="taken">
+                <button type="submit" class="w-full bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium py-2 rounded-md transition">
+                    Mark Taken for {{ event.title }}
+                </button>
+            </form>
+            {% elif event_item.status == 'taken' %}
+            <form method="post" action="{% url 'inventory:event_inventory_mark' event_id=event.id eei_id=event_item.id %}" class="space-y-2">
+                {% csrf_token %}
+                <label class="block text-xs text-tf-muted">Return condition:</label>
+                <select name="status" class="w-full rounded-md bg-tf-charcoal border border-tf-border px-3 py-2 text-sm text-tf-white">
+                    <option value="returned">Returned — Good</option>
+                    <option value="damaged">Returned — Damaged</option>
+                    <option value="missing">Missing</option>
+                </select>
+                <input type="text" name="notes" placeholder="Optional note"
+                    class="w-full rounded-md bg-tf-charcoal border border-tf-border px-3 py-2 text-sm text-tf-white placeholder-tf-muted">
+                <button type="submit" class="w-full bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium py-2 rounded-md transition">
+                    Mark Returned
+                </button>
+            </form>
+            {% else %}
+            <p class="text-sm text-tf-muted">This item is already marked {{ event_item.get_status_display }} for this event.</p>
+            {% endif %}
+        {% else %}
+            {# General checkout/checkin, not tied to a specific event #}
+            {% if item.status == 'available' %}
+            <form method="post" action="{% url 'inventory:inventory_checkout' item_id=item.id %}">
+                {% csrf_token %}
+                <button type="submit" class="w-full bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium py-2 rounded-md transition">
+                    Check out
+                </button>
+            </form>
+            {% elif item.status == 'checked_out' %}
+            <form method="post" action="{% url 'inventory:inventory_checkin' item_id=item.id %}" class="space-y-2">
+                {% csrf_token %}
+                <label class="block text-xs text-tf-muted">Check in as:</label>
+                {{ checkin_form.condition }}
+                {{ checkin_form.notes }}
+                <button type="submit" class="w-full bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium py-2 rounded-md transition">
+                    Check in
+                </button>
+            </form>
+            {% else %}
+            <p class="text-sm text-tf-muted">
+                This item is currently marked {{ item.get_status_display }}.
+                <a href="{% url 'inventory:inventory_edit' item_id=item.id %}" class="text-tf-gold-light hover:underline">Edit it</a> to change its status.
+            </p>
+            {% endif %}
+        {% endif %}
+
+        <a href="{% url 'inventory:inventory_detail' item_id=item.id %}" class="block text-center text-xs text-tf-muted hover:text-tf-gold-light mt-4">
+            View full item details
+        </a>
+    </div>
+</div>
+{% endblock %}

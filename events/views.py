@@ -99,6 +99,11 @@ def event_detail_view(request, event_id):
     timeline_form = TimelineItemForm()
     assign_form = AssignMemberForm(event=event)
 
+    equipment_items = event.equipment_items.all()
+    discrepancy_count = sum(
+        1 for ei in equipment_items if ei.status in ('missing', 'damaged')
+    )
+
     return render(request, 'events/event_detail.html', {
         'event': event,
         'can_edit': can_edit,
@@ -106,6 +111,8 @@ def event_detail_view(request, event_id):
         'assignments': event.assignments.select_related('user'),
         'timeline_form': timeline_form,
         'assign_form': assign_form,
+        'equipment_count': equipment_items.count(),
+        'equipment_discrepancy_count': discrepancy_count,
     })
 
 

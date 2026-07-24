@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.name }} — Threshing Floor{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl">
+    <a href="{% url 'inventory:inventory_list' %}" class="text-xs text-tf-muted hover:text-tf-gold-light">&larr; Back to inventory</a>
+
+    <div class="flex items-start justify-between gap-4 mt-2 mb-6 flex-wrap">
+        <div>
+            <h1 class="text-2xl font-semibold text-tf-white mb-1">{{ item.name }}</h1>
+            <div class="flex items-center gap-2 text-xs">
+                <span class="px-2 py-0.5 rounded-full border border-tf-border text-tf-muted">{{ item.category_names }}</span>
+                <span class="px-2 py-0.5 rounded-full border
+                    {% if item.status == 'available' %}border-tf-gold/40 text-tf-gold-light bg-tf-gold/10
+                    {% elif item.status == 'checked_out' %}border-tf-border text-tf-white
+                    {% else %}border-red-500/40 text-red-300{% endif %}">
+                    {{ item.get_status_display }}
+                </span>
+            </div>
+        </div>
+        {% if can_manage %}
+        <div class="flex items-center gap-2">
+            <a href="{% url 'inventory:inventory_edit' item_id=item.id %}"
+               class="text-sm border border-tf-border text-tf-white hover:bg-tf-surface px-3 py-1.5 rounded-md transition">
+                Edit
+            </a>
+            <a href="{% url 'inventory:inventory_delete' item_id=item.id %}"
+               class="text-sm border border-red-500/40 text-red-300 hover:bg-red-500/10 px-3 py-1.5 rounded-md transition">
+                Delete
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4 mb-6">
+        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-5">
+            {% if item.description %}<p class="text-sm text-tf-white whitespace-pre-line mb-4">{{ item.description }}</p>{% endif %}
+            <p class="text-sm text-tf-muted">Code <span class="text-tf-white font-mono">{{ item.code }}</span></p>
+            <p class="text-sm text-tf-muted mt-1">Added by <span class="text-tf-white">{% if item.added_by %}{{ item.added_by.get_full_name|default:item.added_by.email }}{% else %}—{% endif %}</span></p>
+            <p class="text-sm text-tf-muted mt-1">Added {{ item.created_at|date:"M j, Y" }}</p>
+
+            {% if can_manage %}
+            <div class="mt-5 pt-4 border-t border-tf-border">
+                {% if item.status == 'available' %}
+                <form method="post" action="{% url 'inventory:inventory_checkout' item_id=item.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium px-4 py-2 rounded-md transition">
+                        Check out
+                    </button>
+                </form>
+                {% elif item.status == 'checked_out' %}
+                <form method="post" action="{% url 'inventory:inventory_checkin' item_id=item.id %}" class="space-y-2">
+                    {% csrf_token %}
+                    <label class="block text-xs text-tf-muted">Check in as:</label>
+                    <select name="condition" class="w-full rounded-md bg-tf-charcoal border border-tf-border px-3 py-2 text-sm text-tf-white">
+                        <option value="good">Good condition</option>
+                        <option value="damaged">Damaged</option>
+                        <option value="lost">Lost / not returned</option>
+                    </select>
+                    <input type="text" name="notes" placeholder="Optional note"
+                        class="w-full rounded-md bg-tf-charcoal border border-tf-border px-3 py-2 text-sm text-tf-white placeholder-tf-muted">
+                    <button type="submit" class="bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium px-4 py-2 rounded-md transition">
+                        Check in
+                    </button>
+                </form>
+                {% else %}
+                <p class="text-xs text-tf-muted">Edit this item to change its status directly, or use Check-in/out once it's Available or Checked Out again.</p>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-5 flex flex-col items-center justify-center text-center">
+            <img src="{% url 'inventory:inventory_qr_image' item_id=item.id %}" alt="QR code for {{ item.name }}" class="w-40 h-40 bg-white rounded-lg p-2 mb-3">
+            <p class="text-xs text-tf-muted">Scan this to check {{ item.name }} in or out</p>
+        </div>
+    </div>
+
+    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-5">
+        <h2 class="text-sm font-medium text-tf-white mb-3">History</h2>
+        <div class="space-y-2">
+            {% for entry in history %}
+            <div class="text-sm py-1.5 border-b border-tf-border last:border-0">
+                <p class="text-tf-white">
+                    {{ entry.get_action_display }}
+                    {% if entry.event %}<span class="text-tf-muted"> — {{ entry.event.title }}</span>{% endif %}
+                    {% if entry.notes %}<span class="text-tf-muted"> ({{ entry.notes }})</span>{% endif %}
+                </p>
+                <p class="text-xs text-tf-muted">
+                    {{ entry.created_at|date:"M j, Y g:i A" }}
+                    {% if entry.by_user %} · {{ entry.by_user.get_full_name|default:entry.by_user.email }}{% endif %}
+                </p>
+            </div>
+            {% empty %}
+            <p class="text-sm text-tf-muted">No history yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -12,6 +12,11 @@
             <p class="text-sm text-tf-white">{{ n.message }}</p>
             <p class="text-xs text-tf-muted mt-0.5">{{ n.created_at|date:"M j, Y g:i A" }}</p>
         </a>
+        {% elif n.link %}
+        <a href="{{ n.link }}" class="block px-5 py-3 hover:bg-tf-surface transition">
+            <p class="text-sm text-tf-white">{{ n.message }}</p>
+            <p class="text-xs text-tf-muted mt-0.5">{{ n.created_at|date:"M j, Y g:i A" }}</p>
+        </a>
         {% else %}
         <div class="px-5 py-3">
             <p class="text-sm text-tf-white">{{ n.message }}</p>

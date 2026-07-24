@@ -95,12 +95,17 @@ class Notification(models.Model):
     """
     Minimal in-app notification. Stage 7 builds out a full notification
     center + event reminders on top of this same model.
+
+    `link` is a generic fallback URL for notifications that aren't about a
+    Task (e.g. a damage report filed in Inventory) — used when `task` is
+    blank, so other apps don't need a FK here to notify someone.
     """
     recipient = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='notifications',
     )
     message = models.CharField(max_length=255)
     task = models.ForeignKey(Task, on_delete=models.CASCADE, null=True, blank=True, related_name='notifications')
+    link = models.CharField(max_length=255, blank=True)
     is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 

@@ -19,17 +19,13 @@ SMALL_INPUT_CLASSES = (
 class EventForm(forms.ModelForm):
     class Meta:
         model = Event
-        fields = ['title', 'description', 'location', 'event_date', 'coordinator', 'equipment_notes']
+        fields = ['title', 'description', 'location', 'event_date', 'coordinator']
         widgets = {
             'title': forms.TextInput(attrs={'class': TEXT_INPUT_CLASSES, 'placeholder': 'Event title'}),
             'description': forms.Textarea(attrs={'class': TEXT_INPUT_CLASSES, 'rows': 3}),
             'location': forms.TextInput(attrs={'class': TEXT_INPUT_CLASSES, 'placeholder': 'e.g. Main Auditorium'}),
             'event_date': forms.DateInput(attrs={'class': TEXT_INPUT_CLASSES, 'type': 'date'}),
             'coordinator': forms.Select(attrs={'class': TEXT_INPUT_CLASSES}),
-            'equipment_notes': forms.Textarea(attrs={
-                'class': TEXT_INPUT_CLASSES, 'rows': 2,
-                'placeholder': 'e.g. 2x camera, 1x mixing board (proper inventory linking comes in Stage 5)',
-            }),
         }
 
     def __init__(self, *args, **kwargs):
