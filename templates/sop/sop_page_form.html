@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}{% if mode == 'edit' %}Edit SOP Page{% else %}New SOP Page{% endif %} — Threshing Floor{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl">
+    <h1 class="text-2xl font-semibold text-tf-white mb-6">
+        {% if mode == 'edit' %}Edit SOP Page{% else %}New SOP Page{% endif %}
+    </h1>
+
+    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6">
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <div class="grid sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-sm text-tf-muted mb-1">Category</label>
+                    {{ form.category }}
+                    {% for error in form.category.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+                </div>
+                <div>
+                    <label class="block text-sm text-tf-muted mb-1">Order (lower shows first)</label>
+                    {{ form.order }}
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm text-tf-muted mb-1">Title</label>
+                {{ form.title }}
+                {% for error in form.title.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+            </div>
+            <div>
+                <label class="block text-sm text-tf-muted mb-1">Content (HTML)</label>
+                {{ form.content }}
+                <p class="text-xs text-tf-muted mt-1">
+                    Use &lt;h2&gt;, &lt;h3&gt;, &lt;p&gt;, &lt;ul&gt;/&lt;li&gt;, &lt;table&gt; — it's styled automatically to match the app.
+                </p>
+                {% for error in form.content.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+            </div>
+
+            <div class="flex items-center gap-2 pt-2">
+                <button type="submit"
+                    class="bg-tf-gold hover:bg-tf-gold-light text-tf-black font-medium px-5 py-2 rounded-md transition">
+                    {% if mode == 'edit' %}Save changes{% else %}Publish page{% endif %}
+                </button>
+                {% if mode == 'edit' %}
+                <a href="{% url 'sop:page_detail' page_id=page.id %}" class="text-sm text-tf-muted hover:text-tf-gold-light">Cancel</a>
+                {% else %}
+                <a href="{% url 'sop:home' %}" class="text-sm text-tf-muted hover:text-tf-gold-light">Cancel</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -48,8 +48,9 @@
             <span class="w-1.5 h-1.5 rounded-full bg-tf-gold"></span>
             Inventory
         </a>
-        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-tf-muted cursor-not-allowed" title="Coming in Stage 6">
-            <span class="w-1.5 h-1.5 rounded-full bg-tf-border"></span>
+        <a href="{% url 'sop:home' %}"
+           class="flex items-center gap-3 px-3 py-2 rounded-md {% if request.resolver_match.app_name == 'sop' %}text-tf-white bg-tf-surface border border-tf-border{% else %}text-tf-white hover:bg-tf-surface{% endif %}">
+            <span class="w-1.5 h-1.5 rounded-full bg-tf-gold"></span>
             SOP
         </a>
 
@@ -79,6 +80,6 @@
     </nav>
 
     <div class="p-4 border-t border-tf-border text-xs text-tf-muted">
-        Stage 5 — Inventory & QR
+        Stage 6 — SOP & Search
     </div>
 </aside>

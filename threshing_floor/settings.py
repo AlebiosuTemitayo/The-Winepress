@@ -47,6 +47,8 @@ INSTALLED_APPS = [
     'tasks',
     'events',
     'inventory',
+    'sop',
+    'sitesearch',
 ]
 
 MIDDLEWARE = [

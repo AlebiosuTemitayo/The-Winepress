@@ -1,6 +1,6 @@
 # Threshing Floor — Progress
 
-_Last updated: Stage 5 complete_
+_Last updated: Stage 6 complete_
 
 ## ✅ Stage 1 — Foundation (DONE)
 Django project + `accounts` app, custom User model (role, status), email login, register/login/logout/forgot-reset password, pending approval enforced at login, dark theme + gold/white accents, sidebar/topbar shell.
@@ -33,12 +33,26 @@ New `inventory` app:
 - Email: `admin@threshingfloor.local`
 - Password: `ThreshFloor2026!`
 
-## ⏭️ Stage 6 — SOP & Search (NEXT)
-- SOP pages by category (Camera, Audio, Livestream, Editing, Setup) — Admin-edit, everyone-read
-- Global search across tasks, events, members, equipment, SOP
+## ✅ Stage 6 — SOP & Search (DONE)
+
+New `sop` app + new `sitesearch` app:
+- **SOP categories are admin-managed** (same pattern as Inventory's `EquipmentCategory`), not a fixed list — Admins can add new ones from `/sop/categories/` as the department's structure evolves
+- **SOP pages** hold admin-authored HTML content (headings, lists, tables, blockquotes), rendered through a scoped stylesheet so an Admin never needs to know Tailwind classes — just plain HTML tags
+- **Real departmental content loaded**: the actual Layers of Truth Church Media Department SOP was seeded via a data migration (7 categories, 10 pages) — Organizational Overview, Audio Unit, Video Unit (+ pre-service checklist), Graphics Unit (+ flyer QA checklist), Projection Unit, Facilities & Power Management, and Service Timelines & QA (+ post-production QA checklist). Includes the real leadership table, signal chain diagrams, fault-response tables, and shutdown checklists verbatim from the source document.
+- **Admin-edit / everyone-read** exactly per the original spec — no permission-grant extension for Members here, kept intentionally simple
+- **Global search** (`/search/`, also in the topbar on every page) — searches Tasks, Events, Members, Equipment, and SOP pages simultaneously, grouped by type, available to every approved user including Guests (read-only, consistent with the rest of the app)
+
+### Default admin login (dev only — change this before deploying)
+- Email: `admin@threshingfloor.local`
+- Password: `ThreshFloor2026!`
+
+## ⏭️ Stage 7 — Reports & Notifications (NEXT)
+- Report generators: tasks, attendance, equipment usage, missing equipment, inventory history, member performance, monthly activity
+- CSV export first, PDF/Excel after
+- **Full cross-app notification center** — Inventory (Stage 5) already reuses the Stage 3 task-notification system with a generic `link` field as a stopgap for damage report alerts; Stage 7 should properly generalize it to cover events, new pending members, SOP changes, etc. too, per the earlier "wait til Stage 7" decision
+- 24h/1h event reminders
 
 ## Not started yet
-- Stage 7 — Reports & Notifications (full cross-app notification center — Inventory currently reuses the Stage 3 task-notification system with a generic `link` field as a stopgap; Stage 7 should properly generalize it to cover events, new members, etc. too)
 - Stage 8 — Settings & Polish
 
 ## Notes for future you (or another AI tool)

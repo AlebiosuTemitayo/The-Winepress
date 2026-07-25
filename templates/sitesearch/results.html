@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Search — Threshing Floor{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl">
+    <h1 class="text-2xl font-semibold text-tf-white mb-4">Search</h1>
+
+    <form method="get" class="mb-6">
+        <input type="text" name="q" value="{{ query }}" autofocus placeholder="Search tasks, events, members, equipment, SOP..."
+               class="w-full rounded-md bg-tf-charcoal border border-tf-border px-4 py-3 text-tf-white placeholder-tf-muted focus:outline-none focus:ring-2 focus:ring-tf-gold focus:border-tf-gold transition">
+    </form>
+
+    {% if query %}
+    <p class="text-sm text-tf-muted mb-6">{{ total }} result{{ total|pluralize }} for "{{ query }}"</p>
+
+    {% if results.tasks %}
+    <div class="mb-6">
+        <h2 class="text-xs font-medium text-tf-gold-light uppercase tracking-wider mb-2">Tasks</h2>
+        <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
+            {% for task in results.tasks %}
+            <a href="{% url 'tasks:task_detail' task_id=task.id %}" class="block px-5 py-3 hover:bg-tf-surface transition">
+                <p class="text-sm text-tf-white">{{ task.title }}</p>
+                <p class="text-xs text-tf-muted">{{ task.get_status_display }}{% if task.assigned_to %} · {{ task.assigned_to.get_full_name|default:task.assigned_to.email }}{% endif %}</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if results.events %}
+    <div class="mb-6">
+        <h2 class="text-xs font-medium text-tf-gold-light uppercase tracking-wider mb-2">Events</h2>
+        <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
+            {% for event in results.events %}
+            <a href="{% url 'events:event_detail' event_id=event.id %}" class="block px-5 py-3 hover:bg-tf-surface transition">
+                <p class="text-sm text-tf-white">{{ event.title }}</p>
+                <p class="text-xs text-tf-muted">{{ event.event_date|date:"M j, Y" }}{% if event.location %} · {{ event.location }}{% endif %}</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if results.members %}
+    <div class="mb-6">
+        <h2 class="text-xs font-medium text-tf-gold-light uppercase tracking-wider mb-2">Members</h2>
+        <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
+            {% for member in results.members %}
+            <div class="px-5 py-3">
+                <p class="text-sm text-tf-white">{{ member.get_full_name|default:member.email }}</p>
+                <p class="text-xs text-tf-muted">{{ member.email }} · {{ member.get_role_display }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if results.equipment %}
+    <div class="mb-6">
+        <h2 class="text-xs font-medium text-tf-gold-light uppercase tracking-wider mb-2">Equipment</h2>
+        <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
+            {% for item in results.equipment %}
+            <a href="{% url 'inventory:inventory_detail' item_id=item.id %}" class="block px-5 py-3 hover:bg-tf-surface transition">
+                <p class="text-sm text-tf-white">{{ item.name }}</p>
+                <p class="text-xs text-tf-muted">{{ item.get_status_display }} · Code {{ item.code }}</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if results.sop %}
+    <div class="mb-6">
+        <h2 class="text-xs font-medium text-tf-gold-light uppercase tracking-wider mb-2">SOP</h2>
+        <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
+            {% for page in results.sop %}
+            <a href="{% url 'sop:page_detail' page_id=page.id %}" class="block px-5 py-3 hover:bg-tf-surface transition">
+                <p class="text-sm text-tf-white">{{ page.title }}</p>
+                <p class="text-xs text-tf-muted">{{ page.category.name }}</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not total %}
+    <p class="text-sm text-tf-muted">No results found.</p>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}
