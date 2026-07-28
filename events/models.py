@@ -12,6 +12,10 @@ class Event(models.Model):
     description = models.TextField(blank=True)
     location = models.CharField(max_length=255, blank=True)
     event_date = models.DateField()
+    start_time = models.TimeField(
+        null=True, blank=True,
+        help_text='Used to compute the 24h/1h reminder notifications. Leave blank to skip reminders for this event.',
+    )
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.UPCOMING)
 
     coordinator = models.ForeignKey(
@@ -27,6 +31,9 @@ class Event(models.Model):
     # Equipment is tracked via inventory.EventEquipmentItem (Stage 5) —
     # see event.equipment_items related manager.
 
+    reminder_24h_sent = models.BooleanField(default=False)
+    reminder_1h_sent = models.BooleanField(default=False)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -40,6 +47,16 @@ class Event(models.Model):
     def is_past(self):
         from django.utils import timezone
         return self.event_date < timezone.localdate()
+
+    @property
+    def start_datetime(self):
+        """Combined date+time as a timezone-aware datetime, or None if no start_time is set."""
+        if not self.start_time:
+            return None
+        from datetime import datetime
+        from django.utils import timezone
+        naive = datetime.combine(self.event_date, self.start_time)
+        return timezone.make_aware(naive) if timezone.is_naive(naive) else naive
 
 
 class EventTimelineItem(models.Model):
@@ -76,3 +93,20 @@ class EventAssignment(models.Model):
 
     def __str__(self):
         return f'{self.user} on {self.event}'
+
+
+class EventAttendance(models.Model):
+    """A member checking themselves in as present at an event."""
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='attendance')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='event_attendance')
+    checked_in_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['event', 'user'], name='unique_event_attendance'),
+        ]
+        ordering = ['checked_in_at']
+        verbose_name_plural = 'Event attendance'
+
+    def __str__(self):
+        return f'{self.user} attended {self.event}'

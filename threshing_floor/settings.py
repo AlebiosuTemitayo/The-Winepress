@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'inventory',
     'sop',
     'sitesearch',
+    'reports',
 ]
 
 MIDDLEWARE = [

@@ -1,6 +1,6 @@
 # Threshing Floor — Progress
 
-_Last updated: Stage 6 complete_
+_Last updated: Stage 7 complete_
 
 ## ✅ Stage 1 — Foundation (DONE)
 Django project + `accounts` app, custom User model (role, status), email login, register/login/logout/forgot-reset password, pending approval enforced at login, dark theme + gold/white accents, sidebar/topbar shell.
@@ -46,14 +46,30 @@ New `sop` app + new `sitesearch` app:
 - Email: `admin@threshingfloor.local`
 - Password: `ThreshFloor2026!`
 
-## ⏭️ Stage 7 — Reports & Notifications (NEXT)
-- Report generators: tasks, attendance, equipment usage, missing equipment, inventory history, member performance, monthly activity
-- CSV export first, PDF/Excel after
-- **Full cross-app notification center** — Inventory (Stage 5) already reuses the Stage 3 task-notification system with a generic `link` field as a stopgap for damage report alerts; Stage 7 should properly generalize it to cover events, new pending members, SOP changes, etc. too, per the earlier "wait til Stage 7" decision
-- 24h/1h event reminders
+## ✅ Stage 7 — Reports & Notifications (DONE)
+
+New `reports` app + generalized notification system + scheduled reminders:
+
+- **Attendance tracking (added mid-stage, by request)**: `events.EventAttendance` — a "Check In" button on an event's detail page, only enabled on the day of the event while it's still Upcoming. Anyone approved (including Guests) can check themselves in.
+- **7 reports, each with an on-screen view and a "Download CSV" button** (`/reports/`, Admin-only): Tasks (status breakdown + list), Attendance (per-event and per-member), Equipment Usage (checkout frequency per item), Missing Equipment (Lost items + anything marked Missing after an event), Inventory History (the full immutable log, exportable), Member Performance (tasks completed / events assigned / events attended per member), Monthly Activity (tasks completed, events held, damage reports filed — grouped by month)
+- **Full cross-app notification center**: the `tasks.Notification` model gained a `category` field (Task/Event/Inventory/Damage Report/Member/SOP) and now every part of the app notifies through it — new pending registrations notify Admins, approvals/role changes notify the affected member, event assignment/edit/cancellation notifies assigned members and the coordinator, and publishing or editing an SOP page notifies every approved member (except whoever made the edit). The notifications page and topbar bell now show a category badge per entry.
+- **Scheduled 24h/1h event reminders — a real scheduled trigger, not a lazy on-page-load check**, per explicit request. Uses `APScheduler` running an in-process background job every 5 minutes (`events/scheduler.py`), checking every Upcoming event with a `start_time` set and firing a one-time notification to assigned members, the coordinator, and the creator when the event crosses the 24h and 1h marks (`Event.reminder_24h_sent` / `reminder_1h_sent` prevent duplicates). Startup guarding in `events/apps.py` correctly avoids double-starting under `runserver`'s dev autoreloader, while still starting normally in production (no `manage.py runserver` involved there) — this took a real fix mid-build, since the first version of the guard would have accidentally *never* started the scheduler in production.
+- Added `Event.start_time` (optional) — required for reminders to fire on a specific event; without it, an event simply has no scheduled reminders.
+- Global search (Stage 6) already covers everything reports touch, so no changes needed there.
+
+### Default admin login (dev only — change this before deploying)
+- Email: `admin@threshingfloor.local`
+- Password: `ThreshFloor2026!`
+
+## ⏭️ Stage 8 — Settings & Polish (NEXT)
+- WhatsApp link storage + redirect button
+- Full audit log views (currently Stage 2's audit log only covers permission/role changes — expand to more actions if desired)
+- Mobile responsiveness pass
+- Light/dark mode toggle
+- Final QA across all three roles (Admin/Member/Guest)
 
 ## Not started yet
-- Stage 8 — Settings & Polish
+Nothing — Stage 8 is the last one.
 
 ## Notes for future you (or another AI tool)
 - Tech stack is locked: Django + Django ORM + HTMX. No React/FastAPI/Java.
@@ -65,8 +81,8 @@ New `sop` app + new `sitesearch` app:
 - Template gotcha (Stage 3): chaining `|default:` filters where the fallback itself does attribute access on a possibly-`None` object throws a hard error instead of failing silently. Use `{% if %}` blocks instead.
 - Sidebar active-page highlighting uses `request.resolver_match.app_name` for Tasks/Calendar/Inventory (stays highlighted across all their sub-pages), and exact `request.path` matching for single-page Accounts sections.
 - Guest-safety pattern: every `can_create_X` / `can_manage_X` helper on the User model checks `if self.role == self.Role.GUEST: return False` FIRST, before checking Admin status or granted permissions — this guarantees a Guest stays fully read-only even if an Admin accidentally grants them a permission meant for Members. Follow this pattern for any new permission-gated capability.
-- New external dependency this stage: `qrcode` + `Pillow` (Python, for generating QR images server-side) and `html5-qrcode` (JS, loaded from unpkg CDN in `templates/inventory/scan.html`, for camera-based scanning in the browser). Both are already in `requirements.txt`.
-
-
+- New external dependency Stage 5: `qrcode` + `Pillow` (Python, for generating QR images server-side) and `html5-qrcode` (JS, loaded from unpkg CDN in `templates/inventory/scan.html`, for camera-based scanning in the browser).
+- New external dependency Stage 7: `APScheduler` (Python, in-process background job scheduler — no separate service/Celery/Redis needed). Runs `events.scheduler.check_event_reminders` every 5 minutes via `events/apps.py`'s `ready()`. If you ever need to disable it (e.g. running many `manage.py` management commands in a loop and don't want threads spinning up), set the env var `THRESHING_FLOOR_DISABLE_SCHEDULER=1`.
+- APScheduler + Django's dev autoreloader gotcha: `runserver` spawns a watcher process and a real one; only the real one sets `RUN_MAIN=true`. The scheduler startup code in `events/apps.py` accounts for this — but the check is scoped specifically to when `runserver` is the command being run, since a production WSGI server (gunicorn etc.) never sets `RUN_MAIN` and isn't invoked via `manage.py runserver`. Getting this check backwards would silently prevent the scheduler from ever starting in production — worth remembering if this logic ever gets touched again.
 
 

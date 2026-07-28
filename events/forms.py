@@ -19,12 +19,13 @@ SMALL_INPUT_CLASSES = (
 class EventForm(forms.ModelForm):
     class Meta:
         model = Event
-        fields = ['title', 'description', 'location', 'event_date', 'coordinator']
+        fields = ['title', 'description', 'location', 'event_date', 'start_time', 'coordinator']
         widgets = {
             'title': forms.TextInput(attrs={'class': TEXT_INPUT_CLASSES, 'placeholder': 'Event title'}),
             'description': forms.Textarea(attrs={'class': TEXT_INPUT_CLASSES, 'rows': 3}),
             'location': forms.TextInput(attrs={'class': TEXT_INPUT_CLASSES, 'placeholder': 'e.g. Main Auditorium'}),
             'event_date': forms.DateInput(attrs={'class': TEXT_INPUT_CLASSES, 'type': 'date'}),
+            'start_time': forms.TimeInput(attrs={'class': TEXT_INPUT_CLASSES, 'type': 'time'}),
             'coordinator': forms.Select(attrs={'class': TEXT_INPUT_CLASSES}),
         }
 
@@ -32,6 +33,7 @@ class EventForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['coordinator'].queryset = User.objects.filter(status=User.Status.APPROVED).order_by('first_name', 'last_name')
         self.fields['coordinator'].required = False
+        self.fields['start_time'].required = False
 
 
 class TimelineItemForm(forms.ModelForm):

@@ -9,7 +9,14 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .forms import AssignMemberForm, EventForm, TimelineItemForm
-from .models import Event, EventAssignment, EventTimelineItem
+from .models import Event, EventAssignment, EventAttendance, EventTimelineItem
+
+
+def _notify(recipient, message, link='', category='event'):
+    if recipient is None:
+        return
+    from tasks.models import Notification
+    Notification.objects.create(recipient=recipient, message=message, link=link, category=category)
 
 
 def can_create_events_check(user):
@@ -62,6 +69,12 @@ def event_edit_view(request, event_id):
         if form.is_valid():
             form.save()
             messages.success(request, 'Event updated.')
+            recipients = {a.user for a in event.assignments.all()}
+            if event.coordinator:
+                recipients.add(event.coordinator)
+            recipients.discard(request.user)
+            for person in recipients:
+                _notify(person, f'"{event.title}" was updated', link=reverse('events:event_detail', args=[event.id]))
             return redirect('events:event_detail', event_id=event.id)
     else:
         form = EventForm(instance=event)
@@ -88,6 +101,12 @@ def event_cancel_view(request, event_id):
         event.status = Event.Status.CANCELLED
         event.save()
         messages.info(request, 'Event cancelled.')
+        recipients = {a.user for a in event.assignments.all()}
+        if event.coordinator:
+            recipients.add(event.coordinator)
+        recipients.discard(request.user)
+        for person in recipients:
+            _notify(person, f'"{event.title}" was cancelled', link=reverse('events:event_detail', args=[event.id]))
     return redirect('events:event_detail', event_id=event.id)
 
 
@@ -104,6 +123,14 @@ def event_detail_view(request, event_id):
         1 for ei in equipment_items if ei.status in ('missing', 'damaged')
     )
 
+    is_checked_in = event.attendance.filter(user=request.user).exists()
+    can_check_in = (
+        request.user.status == request.user.Status.APPROVED
+        and event.event_date == timezone.localdate()
+        and event.status == Event.Status.UPCOMING
+        and not is_checked_in
+    )
+
     return render(request, 'events/event_detail.html', {
         'event': event,
         'can_edit': can_edit,
@@ -113,7 +140,28 @@ def event_detail_view(request, event_id):
         'assign_form': assign_form,
         'equipment_count': equipment_items.count(),
         'equipment_discrepancy_count': discrepancy_count,
+        'attendance': event.attendance.select_related('user'),
+        'is_checked_in': is_checked_in,
+        'can_check_in': can_check_in,
+        'today': timezone.localdate(),
     })
+
+
+@login_required
+def event_check_in_view(request, event_id):
+    event = get_object_or_404(Event, id=event_id)
+    if request.method == 'POST':
+        if event.event_date != timezone.localdate():
+            messages.error(request, "You can only check in on the day of the event.")
+        elif event.status != Event.Status.UPCOMING:
+            messages.error(request, "This event isn't open for check-in.")
+        else:
+            attendance, created = EventAttendance.objects.get_or_create(event=event, user=request.user)
+            if created:
+                messages.success(request, "Checked in — thanks for being here!")
+            else:
+                messages.info(request, "You're already checked in.")
+    return redirect('events:event_detail', event_id=event.id)
 
 
 @login_required
@@ -151,6 +199,11 @@ def event_assign_member_view(request, event_id):
                 event=event, user=form.cleaned_data['user'], note=form.cleaned_data['note'],
             )
             messages.success(request, f'{form.cleaned_data["user"].get_full_name() or form.cleaned_data["user"].email} added to the event.')
+            assigned_user = form.cleaned_data['user']
+_notify(
+    assigned_user, f'You were assigned to "{event.title}" on {event.event_date:%b %-d, %Y}',
+    link=reverse('events:event_detail', args=[event.id]),
+)
     return redirect('events:event_detail', event_id=event.id)
 
 

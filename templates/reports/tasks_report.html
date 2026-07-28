@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Tasks Report — Threshing Floor{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl">
+    <a href="{% url 'reports:dashboard' %}" class="text-xs text-tf-muted hover:text-tf-gold-light">&larr; Back to reports</a>
+    <div class="flex items-center justify-between mt-2 mb-6 flex-wrap gap-3">
+        <h1 class="text-2xl font-semibold text-tf-white">Tasks Report</h1>
+        <a href="?export=csv" class="bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium px-4 py-2 rounded-md transition">
+            Download CSV
+        </a>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-3 mb-6">
+        {% for row in status_counts %}
+        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-4">
+            <p class="text-2xl font-semibold text-tf-gold-light">{{ row.count }}</p>
+            <p class="text-xs text-tf-muted">{{ row.status|title }}</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <p class="text-xs text-tf-muted mb-2">Showing first 100 of {{ total }} tasks</p>
+    <div class="bg-tf-charcoal border border-tf-border rounded-xl overflow-hidden">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-tf-border text-left text-xs text-tf-muted uppercase tracking-wider">
+                    <th class="px-4 py-3">Title</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Priority</th>
+                    <th class="px-4 py-3">Assigned To</th>
+                    <th class="px-4 py-3">Due</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-tf-border">
+                {% for task in tasks %}
+                <tr>
+                    <td class="px-4 py-3 text-tf-white">{{ task.title }}</td>
+                    <td class="px-4 py-3 text-tf-muted">{{ task.get_status_display }}</td>
+                    <td class="px-4 py-3 text-tf-muted">{{ task.get_priority_display }}</td>
+                    <td class="px-4 py-3 text-tf-muted">{% if task.assigned_to %}{{ task.assigned_to.get_full_name|default:task.assigned_to.email }}{% else %}—{% endif %}</td>
+                    <td class="px-4 py-3 text-tf-muted">{{ task.due_date|default:"—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

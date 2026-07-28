@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Reports — Threshing Floor{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl">
+    <h1 class="text-2xl font-semibold text-tf-white mb-1">Reports</h1>
+    <p class="text-tf-muted text-sm mb-6">Admin-only. Each report can be downloaded as CSV.</p>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+        <a href="{% url 'reports:tasks' %}" class="bg-tf-charcoal border border-tf-border rounded-xl p-5 hover:border-tf-gold/50 transition">
+            <h2 class="text-sm font-medium text-tf-white mb-1">Tasks</h2>
+            <p class="text-xs text-tf-muted">Status breakdown and full task list.</p>
+        </a>
+        <a href="{% url 'reports:attendance' %}" class="bg-tf-charcoal border border-tf-border rounded-xl p-5 hover:border-tf-gold/50 transition">
+            <h2 class="text-sm font-medium text-tf-white mb-1">Attendance</h2>
+            <p class="text-xs text-tf-muted">Check-in counts per event and per member.</p>
+        </a>
+        <a href="{% url 'reports:equipment_usage' %}" class="bg-tf-charcoal border border-tf-border rounded-xl p-5 hover:border-tf-gold/50 transition">
+            <h2 class="text-sm font-medium text-tf-white mb-1">Equipment Usage</h2>
+            <p class="text-xs text-tf-muted">How often each item gets checked out.</p>
+        </a>
+        <a href="{% url 'reports:missing_equipment' %}" class="bg-tf-charcoal border border-tf-border rounded-xl p-5 hover:border-tf-gold/50 transition">
+            <h2 class="text-sm font-medium text-tf-white mb-1">Missing Equipment</h2>
+            <p class="text-xs text-tf-muted">Lost items and anything reported missing after an event.</p>
+        </a>
+        <a href="{% url 'reports:inventory_history' %}" class="bg-tf-charcoal border border-tf-border rounded-xl p-5 hover:border-tf-gold/50 transition">
+            <h2 class="text-sm font-medium text-tf-white mb-1">Inventory History</h2>
+            <p class="text-xs text-tf-muted">The full immutable activity log, exportable.</p>
+        </a>
+        <a href="{% url 'reports:member_performance' %}" class="bg-tf-charcoal border border-tf-border rounded-xl p-5 hover:border-tf-gold/50 transition">
+            <h2 class="text-sm font-medium text-tf-white mb-1">Member Performance</h2>
+            <p class="text-xs text-tf-muted">Tasks completed, events assigned, and attendance per member.</p>
+        </a>
+        <a href="{% url 'reports:monthly_activity' %}" class="bg-tf-charcoal border border-tf-border rounded-xl p-5 hover:border-tf-gold/50 transition sm:col-span-2">
+            <h2 class="text-sm font-medium text-tf-white mb-1">Monthly Activity</h2>
+            <p class="text-xs text-tf-muted">Tasks completed, events held, and damage reports filed, by month.</p>
+        </a>
+    </div>
+</div>
+{% endblock %}

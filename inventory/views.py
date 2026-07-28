@@ -343,11 +343,11 @@ def event_inventory_remove_view(request, event_id, eei_id):
     return redirect('inventory:event_inventory', event_id=event.id)
 
 
-def _notify_admins(message, link=''):
+def _notify_admins(message, link='', category='inventory'):
     from accounts.models import User
     admins = User.objects.filter(role=User.Role.ADMIN, status=User.Status.APPROVED)
     Notification.objects.bulk_create([
-        Notification(recipient=admin, message=message, link=link) for admin in admins
+        Notification(recipient=admin, message=message, link=link, category=category) for admin in admins
     ])
 
 
@@ -546,7 +546,7 @@ def damage_report_create_view(request):
             link = reverse('inventory:damage_report_list')
             _notify_admins(
                 f'Damage reported: {report.equipment_name} by {request.user.get_full_name() or request.user.email}',
-                link=link,
+                link=link, category='damage_report',
             )
             messages.success(request, 'Damage report filed. Thanks for letting us know.')
             if request.user.can_manage_inventory:

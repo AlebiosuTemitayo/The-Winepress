@@ -1,10 +1,24 @@
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
 from .forms import SOPCategoryForm, SOPPageForm
 from .models import SOPCategory, SOPPage
+
+User = get_user_model()
+
+
+def _notify_everyone(message, link='', exclude=None):
+    from tasks.models import Notification
+    recipients = User.objects.filter(status=User.Status.APPROVED)
+    if exclude:
+        recipients = recipients.exclude(id=exclude.id)
+    Notification.objects.bulk_create([
+        Notification(recipient=user, message=message, link=link, category='sop') for user in recipients
+    ])
 
 
 def admin_required(view_func):
@@ -36,6 +50,10 @@ def sop_page_create_view(request):
             page.created_by = request.user
             page.save()
             messages.success(request, f'"{page.title}" published.')
+            _notify_everyone(
+                f'New SOP page published: "{page.title}" ({page.category.name})',
+                link=reverse('sop:page_detail', args=[page.id]), exclude=request.user,
+            )
             return redirect('sop:page_detail', page_id=page.id)
     else:
         form = SOPPageForm()
@@ -52,6 +70,10 @@ def sop_page_edit_view(request, page_id):
             updated.updated_by = request.user
             updated.save()
             messages.success(request, 'Page updated.')
+            _notify_everyone(
+                f'SOP page updated: "{updated.title}" ({updated.category.name})',
+                link=reverse('sop:page_detail', args=[updated.id]), exclude=request.user,
+            )
             return redirect('sop:page_detail', page_id=page.id)
     else:
         form = SOPPageForm(instance=page)

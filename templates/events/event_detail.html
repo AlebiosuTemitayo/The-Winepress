@@ -10,7 +10,7 @@
             <h1 class="text-2xl font-semibold text-tf-white mb-1">{{ event.title }}</h1>
             <div class="flex items-center gap-2 text-xs">
                 <span class="px-2 py-0.5 rounded-full border border-tf-gold/40 text-tf-gold-light bg-tf-gold/10">{{ event.get_status_display }}</span>
-                <span class="text-tf-muted">{{ event.event_date|date:"l, M j, Y" }}{% if event.location %} · {{ event.location }}{% endif %}</span>
+                <span class="text-tf-muted">{{ event.event_date|date:"l, M j, Y" }}{% if event.start_time %} · {{ event.start_time|time:"g:i A" }}{% endif %}{% if event.location %} · {{ event.location }}{% endif %}</span>
             </div>
         </div>
         {% if can_edit %}
@@ -56,6 +56,30 @@
                class="text-sm border border-tf-border text-tf-white hover:bg-tf-surface px-4 py-2 rounded-md transition">
                 Manage Equipment
             </a>
+        </div>
+    </div>
+
+    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-5 mb-6">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+            <div>
+                <h2 class="text-sm font-medium text-tf-white mb-1">Attendance</h2>
+                <p class="text-xs text-tf-muted">
+                    {{ attendance.count }} checked in
+                    {% if attendance %} — {% for a in attendance|slice:":5" %}{{ a.user.get_full_name|default:a.user.email }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if attendance.count > 5 %} +{{ attendance.count|add:"-5" }} more{% endif %}{% endif %}
+                </p>
+            </div>
+            {% if is_checked_in %}
+            <span class="text-sm text-tf-gold-light">✓ You're checked in</span>
+            {% elif can_check_in %}
+            <form method="post" action="{% url 'events:event_check_in' event_id=event.id %}">
+                {% csrf_token %}
+                <button type="submit" class="text-sm bg-tf-gold hover:bg-tf-gold-light text-tf-black font-medium px-4 py-2 rounded-md transition">
+                    Check In
+                </button>
+            </form>
+            {% elif event.event_date != today %}
+            <span class="text-xs text-tf-muted">Check-in opens on the day of the event</span>
+            {% endif %}
         </div>
     </div>
 

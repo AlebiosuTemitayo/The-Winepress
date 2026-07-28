@@ -93,17 +93,26 @@ class TaskAttachment(models.Model):
 
 class Notification(models.Model):
     """
-    Minimal in-app notification. Stage 7 builds out a full notification
-    center + event reminders on top of this same model.
+    In-app notification, shared across every app (Stage 7 generalized this
+    from a task-only notification into a full cross-app center).
 
     `link` is a generic fallback URL for notifications that aren't about a
-    Task (e.g. a damage report filed in Inventory) — used when `task` is
-    blank, so other apps don't need a FK here to notify someone.
+    Task — used when `task` is blank, so other apps don't need a FK here
+    to notify someone.
     """
+    class Category(models.TextChoices):
+        TASK = 'task', 'Task'
+        EVENT = 'event', 'Event'
+        INVENTORY = 'inventory', 'Inventory'
+        DAMAGE_REPORT = 'damage_report', 'Damage Report'
+        MEMBER = 'member', 'Member'
+        SOP = 'sop', 'SOP'
+
     recipient = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='notifications',
     )
     message = models.CharField(max_length=255)
+    category = models.CharField(max_length=15, choices=Category.choices, default=Category.TASK)
     task = models.ForeignKey(Task, on_delete=models.CASCADE, null=True, blank=True, related_name='notifications')
     link = models.CharField(max_length=255, blank=True)
     is_read = models.BooleanField(default=False)

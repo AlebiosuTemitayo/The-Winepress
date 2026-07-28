@@ -19,6 +19,21 @@ from .models import AuditLogEntry, Permission
 User = get_user_model()
 
 
+def _notify(recipient, message, link='', category='member'):
+    if recipient is None:
+        return
+    from tasks.models import Notification
+    Notification.objects.create(recipient=recipient, message=message, link=link, category=category)
+
+
+def _notify_admins(message, link='', category='member'):
+    from tasks.models import Notification
+    admins = User.objects.filter(role=User.Role.ADMIN, status=User.Status.APPROVED)
+    Notification.objects.bulk_create([
+        Notification(recipient=admin, message=message, link=link, category=category) for admin in admins
+    ])
+
+
 def admin_required(view_func):
     """Only Approved Admins may pass; everyone else gets a 403."""
     def check(user):
@@ -35,7 +50,11 @@ def register_view(request):
     if request.method == 'POST':
         form = RegisterForm(request.POST)
         if form.is_valid():
-            form.save()
+            new_user = form.save()
+            _notify_admins(
+                f'{new_user.get_full_name() or new_user.email} registered and is awaiting approval',
+                link=reverse('accounts:pending_review'),
+            )
             messages.success(
                 request,
                 "Account created. It's now pending Admin approval — "
@@ -132,6 +151,7 @@ def pending_review_view(request):
                     detail=f'Approved as {target.get_role_display()}',
                 )
                 messages.success(request, f'{target.get_full_name() or target.email} approved as {target.get_role_display()}.')
+                _notify(target, f'Your account was approved as {target.get_role_display()}. Welcome!', link=reverse('dashboard'))
             elif action == 'reject':
                 target.status = User.Status.REJECTED
                 target.save()
@@ -177,6 +197,8 @@ def member_management_view(request):
                 detail=f'{old_role} → {target.get_role_display()}',
             )
             messages.success(request, f"{target.get_full_name() or target.email}'s role updated to {target.get_role_display()}.")
+            if target != request.user:
+                _notify(target, f'Your role was changed to {target.get_role_display()}.', link=reverse('dashboard'))
         return redirect('accounts:member_management')
 
     role_forms = {u.id: RoleChangeForm(initial={'role': u.role}) for u in members}

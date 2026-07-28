@@ -29,6 +29,7 @@ urlpatterns = [
     path('inventory/', include('inventory.urls')),
     path('sop/', include('sop.urls')),
     path('search/', include('sitesearch.urls')),
+    path('reports/', include('reports.urls')),
     path('', dashboard_view, name='dashboard'),
 ]
 

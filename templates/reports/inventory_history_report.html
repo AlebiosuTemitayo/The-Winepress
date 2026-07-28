@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Inventory History Report — Threshing Floor{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl">
+    <a href="{% url 'reports:dashboard' %}" class="text-xs text-tf-muted hover:text-tf-gold-light">&larr; Back to reports</a>
+    <div class="flex items-center justify-between mt-2 mb-6 flex-wrap gap-3">
+        <h1 class="text-2xl font-semibold text-tf-white">Inventory History Report</h1>
+        <a href="?export=csv" class="bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium px-4 py-2 rounded-md transition">
+            Download CSV
+        </a>
+    </div>
+    <p class="text-xs text-tf-muted mb-4">Showing the 500 most recent entries. Download the CSV for the full export.</p>
+
+    <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
+        {% for entry in entries %}
+        <div class="px-5 py-3 flex items-center justify-between gap-4 flex-wrap">
+            <div>
+                <p class="text-sm text-tf-white">{{ entry.get_action_display }} — {{ entry.item_name_snapshot }}</p>
+                {% if entry.notes %}<p class="text-xs text-tf-muted">{{ entry.notes }}</p>{% endif %}
+            </div>
+            <div class="text-right">
+                <p class="text-xs text-tf-muted">{{ entry.created_at|date:"M j, Y g:i A" }}</p>
+                {% if entry.by_user %}<p class="text-xs text-tf-muted">{{ entry.by_user.get_full_name|default:entry.by_user.email }}</p>{% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-sm text-tf-muted px-5 py-6">No history entries yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
