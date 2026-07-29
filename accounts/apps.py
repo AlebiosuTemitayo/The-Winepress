@@ -15,7 +15,7 @@ class AccountsConfig(AppConfig):
     def ready(self):
         import accounts.signals  # noqa: F401
 
-        if os.environ.get('THRESHING_FLOOR_DISABLE_SCHEDULER'):
+        if os.environ.get('WINEPRESS_DISABLE_SCHEDULER'):
             return
 
         command = sys.argv[1] if len(sys.argv) > 1 else ''

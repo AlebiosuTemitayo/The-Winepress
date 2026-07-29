@@ -1,5 +1,5 @@
 """
-URL configuration for threshing_floor project.
+URL configuration for winepress project.
 
 The `urlpatterns` list routes URLs to views. For more information please see:
     https://docs.djangoproject.com/en/6.0/topics/http/urls/
@@ -21,8 +21,12 @@ from django.urls import include, path
 
 from accounts.views import dashboard_view
 
+from .views import offline_view, service_worker_view
+
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('sw.js', service_worker_view, name='service_worker'),
+    path('offline/', offline_view, name='offline'),
     path('accounts/', include('accounts.urls')),
     path('tasks/', include('tasks.urls')),
     path('events/', include('events.urls')),
@@ -30,6 +34,7 @@ urlpatterns = [
     path('sop/', include('sop.urls')),
     path('search/', include('sitesearch.urls')),
     path('reports/', include('reports.urls')),
+    path('assistant/', include('assistant.urls')),
     path('', dashboard_view, name='dashboard'),
 ]
 

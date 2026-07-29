@@ -1,5 +1,5 @@
 """
-ASGI config for threshing_floor project.
+ASGI config for winepress project.
 
 It exposes the ASGI callable as a module-level variable named ``application``.
 
@@ -11,6 +11,6 @@ import os
 
 from django.core.asgi import get_asgi_application
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'threshing_floor.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'winepress.settings')
 
 application = get_asgi_application()

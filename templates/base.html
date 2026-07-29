@@ -6,83 +6,80 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}The Winepress{% endblock %}</title>
 
-    <script>
-        // Apply the saved theme before first paint, so there's no flash of
-        // the wrong theme while the rest of the page loads.
-        (function () {
-            var saved = localStorage.getItem('tf-theme');
-            var theme = saved === 'light' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', theme);
-        })();
-    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        // These map to CSS variables (defined below) instead of
-                        // fixed hex values, so every template that already uses
-                        // classes like bg-tf-black / text-tf-white automatically
-                        // follows the light/dark toggle with zero template edits.
-                        'tf-black': 'var(--tf-black)',
-                        'tf-charcoal': 'var(--tf-charcoal)',
-                        'tf-surface': 'var(--tf-surface)',
+                        // Mapped to the design system generated in Stitch (Google's AI UI tool),
+                        // built from CSS variables so every template using tf-* classes picks
+                        // up the palette automatically without per-template edits.
+                        'tf-black': 'var(--tf-black)',       // page background
+                        'tf-charcoal': 'var(--tf-charcoal)', // card/surface background (white)
+                        'tf-surface': 'var(--tf-surface)',   // low-emphasis surface (inputs, hover)
                         'tf-border': 'var(--tf-border)',
-                        'tf-gold': 'var(--tf-gold)',
-                        'tf-gold-light': 'var(--tf-gold-light)',
-                        'tf-white': 'var(--tf-white)',
-                        'tf-muted': 'var(--tf-muted)',
+                        'tf-gold': 'var(--tf-gold)',         // primary accent (burgundy)
+                        'tf-gold-light': 'var(--tf-gold-light)', // primary-container (deeper burgundy, hover)
+                        'tf-white': 'var(--tf-white)',       // primary text (near-black on light bg)
+                        'tf-muted': 'var(--tf-muted)',       // secondary text
                     },
                     fontFamily: {
                         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        // Soft, rounded corners (not Stitch's sharp 0px style) —
+                        // restored per feedback that sharp edges felt too harsh.
+                        'none': '0px',
+                        'sm': '0.25rem',
+                        DEFAULT: '0.375rem',
+                        'md': '0.5rem',
+                        'lg': '0.75rem',
+                        'xl': '1rem',
+                        '2xl': '1.25rem',
+                        '3xl': '1.5rem',
+                        'full': '9999px',
                     },
                 },
             },
         };
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 
     <style>
         body { font-family: 'Inter', sans-serif; }
-
-        :root,
-        [data-theme="dark"] {
-            --tf-black: #0b0b0c;
-            --tf-charcoal: #17181a;
-            --tf-surface: #1f2023;
-            --tf-border: #2c2d31;
-            --tf-gold: #c9a15a;
-            --tf-gold-light: #e0c07f;
-            --tf-white: #f5f4f2;
-            --tf-muted: #9a9a9d;
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+            line-height: 1;
         }
 
-        [data-theme="light"] {
-            --tf-black: #f5f4f2;
-            --tf-charcoal: #ffffff;
-            --tf-surface: #f0eee9;
-            --tf-border: #ddd8ce;
-            --tf-gold: #a9803f;
-            --tf-gold-light: #8a6a34;
-            --tf-white: #1c1b19;
-            --tf-muted: #6b6a66;
+        :root {
+            --tf-black: #faf8f3;      /* page background, warm off-white */
+            --tf-charcoal: #ffffff;   /* card background */
+            --tf-surface: #f5f1e8;    /* low surface / hover, warm */
+            --tf-border: #e8dfc8;     /* soft warm border */
+            --tf-gold: #b8860b;       /* primary gold accent */
+            --tf-gold-light: #9c7209; /* deeper gold, hover/highlight */
+            --tf-white: #2a2416;      /* primary text, warm near-black */
+            --tf-muted: #7a705c;      /* secondary text, warm gray */
         }
     </style>
     {% block extra_head %}{% endblock %}
 </head>
-<body class="h-full bg-tf-black text-tf-white antialiased transition-colors duration-200">
+<body class="h-full bg-tf-black text-tf-white antialiased">
     {% if user.is_authenticated %}
         <div class="flex h-screen overflow-hidden relative">
             {# Backdrop shown behind the sidebar on mobile when it's open #}
             <div id="tf-sidebar-overlay" onclick="tfToggleSidebar()"
-                 class="hidden fixed inset-0 bg-black/60 z-30 md:hidden"></div>
+                 class="hidden fixed inset-0 bg-black/20 backdrop-blur-sm z-30 md:hidden"></div>
             {% include 'partials/sidebar.html' %}
             <div class="flex-1 flex flex-col overflow-hidden min-w-0">
                 {% include 'partials/topbar.html' %}
-                <main class="flex-1 overflow-y-auto p-4 md:p-6">
+                <main class="flex-1 overflow-y-auto p-4 md:p-6 bg-tf-surface">
                     {% include 'partials/messages.html' %}
                     {% block content %}{% endblock %}
                 </main>
@@ -96,43 +93,144 @@
     {% endif %}
 
     {# Themed confirm modal — used instead of the browser's native confirm() #}
-    <div id="tf-confirm-overlay" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center px-4">
-        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6 max-w-sm w-full shadow-2xl">
+    <div id="tf-confirm-overlay" class="hidden fixed inset-0 bg-black/20 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6 max-w-sm w-full shadow-xl">
             <p id="tf-confirm-message" class="text-tf-white text-sm mb-5"></p>
             <div class="flex items-center justify-end gap-2">
                 <button id="tf-confirm-cancel" type="button"
-                    class="text-sm text-tf-muted hover:text-tf-white px-3 py-1.5 rounded-md transition">
+                    class="text-sm text-tf-muted hover:text-tf-white px-3 py-1.5 rounded-lg transition">
                     Cancel
                 </button>
                 <button id="tf-confirm-ok" type="button"
-                    class="bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium px-4 py-1.5 rounded-md transition">
+                    class="bg-tf-gold hover:bg-tf-gold-light text-white text-sm font-medium px-4 py-1.5 rounded-lg transition">
                     Yes, continue
                 </button>
             </div>
         </div>
     </div>
     <script>
-        function tfToggleTheme() {
-            var html = document.documentElement;
-            var next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-            html.setAttribute('data-theme', next);
-            localStorage.setItem('tf-theme', next);
-            document.querySelectorAll('[data-theme-icon]').forEach(function (el) {
-                el.textContent = next === 'light' ? '\u263E' : '\u2600';
-            });
-        }
-        document.addEventListener('DOMContentLoaded', function () {
-            document.querySelectorAll('[data-theme-icon]').forEach(function (el) {
-                var current = document.documentElement.getAttribute('data-theme');
-                el.textContent = current === 'light' ? '\u263E' : '\u2600';
-            });
-        });
-
         function tfToggleSidebar() {
             document.getElementById('tf-sidebar').classList.toggle('-translate-x-full');
             document.getElementById('tf-sidebar-overlay').classList.toggle('hidden');
         }
     </script>
+
+    {# Offline viewing support — registers the service worker (static/sw.js, served at /sw.js
+       for full-site scope) and shows a small banner when the connection drops. This is
+       read-only offline support: pages you've already visited keep working offline; nothing
+       can be created or edited without a connection. #}
+    <div id="wp-offline-banner" class="hidden fixed top-0 inset-x-0 z-50 bg-tf-gold text-white text-sm text-center py-1.5">
+        You're offline — showing previously loaded pages only.
+    </div>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('/sw.js').catch(function (err) {
+                    console.warn('Service worker registration failed:', err);
+                });
+            });
+        }
+
+        function wpUpdateOfflineBanner() {
+            var banner = document.getElementById('wp-offline-banner');
+            if (!banner) return;
+            banner.classList.toggle('hidden', navigator.onLine);
+        }
+        window.addEventListener('online', wpUpdateOfflineBanner);
+        window.addEventListener('offline', wpUpdateOfflineBanner);
+        document.addEventListener('DOMContentLoaded', wpUpdateOfflineBanner);
+    </script>
+
+    {% if user.is_authenticated %}
+    {# Floating AI assistant widget — available on every page #}
+    <div id="wp-ai-widget" class="fixed bottom-5 right-5 z-40">
+        <button id="wp-ai-fab" type="button"
+            class="w-14 h-14 rounded-full bg-tf-gold hover:bg-tf-gold-light text-white shadow-lg flex items-center justify-center transition"
+            title="Ask The Winepress AI">
+            <span class="material-symbols-outlined text-2xl">smart_toy</span>
+        </button>
+
+        <div id="wp-ai-panel" class="hidden absolute bottom-16 right-0 w-80 sm:w-96 bg-tf-charcoal border border-tf-border rounded-xl shadow-2xl flex flex-col h-[28rem]">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-tf-border">
+                <p class="text-sm font-bold text-tf-white">Ask The Winepress AI</p>
+                <button id="wp-ai-close" type="button" class="text-tf-muted hover:text-tf-white">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+            <div id="wp-ai-log" class="flex-1 overflow-y-auto p-3 space-y-2 text-sm">
+                <div class="flex justify-start">
+                    <div class="bg-tf-surface text-tf-white rounded-lg px-3 py-2 max-w-[85%]">
+                        Hi! Ask me about tasks, events, inventory, or SOP — I'll only answer with what your account can already see.
+                    </div>
+                </div>
+            </div>
+            <form id="wp-ai-form" class="border-t border-tf-border p-2 flex gap-2">
+                <input id="wp-ai-input" type="text" placeholder="Ask something..."
+                       class="flex-1 bg-tf-surface border border-tf-border rounded-lg px-3 py-2 text-sm text-tf-white placeholder-tf-muted focus:outline-none focus:ring-2 focus:ring-tf-gold">
+                <button type="submit" class="bg-tf-gold hover:bg-tf-gold-light text-white rounded-lg px-3 py-2 transition">
+                    <span class="material-symbols-outlined text-[18px]">send</span>
+                </button>
+            </form>
+        </div>
+    </div>
+    <script>
+    (function () {
+        function getCookie(name) {
+            const match = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+            return match ? match.pop() : '';
+        }
+        const csrftoken = getCookie('csrftoken');
+        const fab = document.getElementById('wp-ai-fab');
+        const panel = document.getElementById('wp-ai-panel');
+        const closeBtn = document.getElementById('wp-ai-close');
+        const log = document.getElementById('wp-ai-log');
+        const form = document.getElementById('wp-ai-form');
+        const input = document.getElementById('wp-ai-input');
+        let history = [];
+
+        fab.addEventListener('click', function () { panel.classList.toggle('hidden'); });
+        closeBtn.addEventListener('click', function () { panel.classList.add('hidden'); });
+
+        function addBubble(role, text) {
+            const wrap = document.createElement('div');
+            wrap.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+            const bubble = document.createElement('div');
+            bubble.className = role === 'user'
+                ? 'bg-tf-gold text-white rounded-lg px-3 py-2 max-w-[85%] whitespace-pre-wrap'
+                : 'bg-tf-surface text-tf-white rounded-lg px-3 py-2 max-w-[85%] whitespace-pre-wrap';
+            bubble.textContent = text;
+            wrap.appendChild(bubble);
+            log.appendChild(wrap);
+            log.scrollTop = log.scrollHeight;
+            return bubble;
+        }
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const q = input.value.trim();
+            if (!q) return;
+            addBubble('user', q);
+            history.push({ role: 'user', content: q });
+            input.value = '';
+            const thinking = addBubble('assistant', 'Thinking...');
+
+            fetch("{% url 'assistant:ask' %}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+                body: JSON.stringify({ question: q, history: history }),
+            })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                thinking.textContent = data.ok ? data.answer : (data.error || 'Something went wrong.');
+                if (data.ok) history.push({ role: 'assistant', content: data.answer });
+            })
+            .catch(function () {
+                thinking.textContent = 'Network error — could not reach the assistant.';
+            });
+        });
+    })();
+    </script>
+    {% endif %}
     <script>
         function tfConfirm(message, onConfirm) {
             const overlay = document.getElementById('tf-confirm-overlay');

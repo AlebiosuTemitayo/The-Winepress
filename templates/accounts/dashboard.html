@@ -2,28 +2,119 @@
 {% block title %}Dashboard — The Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-4xl">
-    <h1 class="text-2xl font-semibold text-tf-white mb-1">Dashboard</h1>
-    <p class="text-tf-muted text-sm mb-8">
-        You're logged in as <span class="text-tf-gold-light">{{ user.email }}</span>
-        ({{ user.get_role_display }}).
-    </p>
+<div class="max-w-6xl mx-auto">
+    <div class="flex items-center gap-4 mb-8">
+        <div class="w-14 h-14 bg-tf-gold rounded-full flex items-center justify-center text-white font-bold text-xl flex-shrink-0">
+            {{ user.first_name|first|default:user.email|first|upper }}
+        </div>
+        <div>
+            <h1 class="text-2xl font-bold text-tf-white leading-tight">Welcome, {{ user.first_name|default:user.email }}</h1>
+            <div class="flex items-center gap-2 mt-1">
+                <span class="px-2 py-0.5 bg-tf-gold text-white text-[10px] font-bold uppercase tracking-wider rounded-full">{{ user.get_role_display }}</span>
+                <span class="text-tf-muted text-sm">The Winepress Media Team</span>
+            </div>
+        </div>
+    </div>
 
-    <div class="grid sm:grid-cols-2 gap-4">
-        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-5">
-            <h2 class="text-sm text-tf-muted mb-1">Stage 7 status</h2>
-            <p class="text-tf-gold-light font-medium">Reports & Notifications ✓</p>
-            <p class="text-xs text-tf-muted mt-2">
-                7 reports with CSV export, event check-in/attendance, a full cross-app notification center, and scheduled 24h/1h event reminders are live.
-            </p>
+    <!-- Quick Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8">
+        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-4 flex flex-col items-center text-center">
+            <span class="text-tf-gold text-2xl font-bold">{{ open_tasks_count }}</span>
+            <span class="text-tf-muted text-sm mt-1">Open Tasks</span>
         </div>
-        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-5">
-            <h2 class="text-sm text-tf-muted mb-1">Coming next — Stage 8</h2>
-            <p class="text-tf-white font-medium">Settings & Polish</p>
-            <p class="text-xs text-tf-muted mt-2">
-                WhatsApp link, full audit log views, mobile responsiveness, light/dark toggle, final QA.
-            </p>
+        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-4 flex flex-col items-center text-center">
+            <span class="text-tf-gold text-2xl font-bold">{{ upcoming_events_count }}</span>
+            <span class="text-tf-muted text-sm mt-1">Upcoming Events</span>
         </div>
+        {% if user.is_admin_role %}
+        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-4 flex flex-col items-center text-center">
+            <span class="text-tf-gold text-2xl font-bold">{{ pending_approvals_count }}</span>
+            <span class="text-tf-muted text-sm mt-1">Pending Approvals</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-8">
+        <div>
+            <!-- My Tasks Summary -->
+            <section class="mb-8">
+                <h2 class="text-lg font-bold text-tf-white mb-3">My Tasks Summary</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-4">
+                        <p class="text-tf-muted text-xs uppercase tracking-widest font-bold">Pending</p>
+                        <p class="text-2xl font-bold text-tf-white mt-1">{{ task_counts.pending }}</p>
+                    </div>
+                    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-4">
+                        <p class="text-tf-muted text-xs uppercase tracking-widest font-bold">Accepted</p>
+                        <p class="text-2xl font-bold text-tf-white mt-1">{{ task_counts.accepted }}</p>
+                    </div>
+                    <div class="bg-tf-charcoal border border-tf-border border-l-4 border-l-tf-gold rounded-xl p-4">
+                        <p class="text-tf-muted text-xs uppercase tracking-widest font-bold">In Progress</p>
+                        <p class="text-2xl font-bold text-tf-white mt-1">{{ task_counts.in_progress }}</p>
+                    </div>
+                    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-4">
+                        <p class="text-tf-muted text-xs uppercase tracking-widest font-bold">Completed</p>
+                        <p class="text-2xl font-bold text-tf-white mt-1">{{ task_counts.completed }}</p>
+                    </div>
+                </div>
+                <a href="{% url 'tasks:task_kanban' %}" class="inline-block mt-4 text-sm font-bold text-tf-gold uppercase tracking-wider">View Task Board &rarr;</a>
+            </section>
+
+            <!-- Upcoming Events -->
+            <section>
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-lg font-bold text-tf-white">Upcoming Events</h2>
+                    <a href="{% url 'events:event_list' %}" class="text-tf-gold text-sm font-bold uppercase tracking-wider">View All</a>
+                </div>
+                <div class="space-y-3">
+                    {% for event in upcoming_events %}
+                    <a href="{% url 'events:event_detail' event_id=event.id %}" class="flex items-center gap-4 bg-tf-charcoal border border-tf-border rounded-xl p-4 hover:border-tf-gold transition">
+                        <div class="flex flex-col items-center justify-center bg-tf-surface rounded-lg w-12 h-12 flex-shrink-0">
+                            <span class="text-xs font-bold uppercase text-tf-muted leading-none">{{ event.event_date|date:"D" }}</span>
+                            <span class="text-lg font-bold text-tf-gold">{{ event.event_date|date:"j" }}</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-bold text-tf-white truncate">{{ event.title }}</p>
+                            <p class="text-tf-muted text-sm">
+                                {% if event.start_time %}{{ event.start_time|time:"g:i A" }} — {% endif %}{{ event.event_date|date:"M j, Y" }}
+                            </p>
+                        </div>
+                        <span class="material-symbols-outlined text-tf-muted">chevron_right</span>
+                    </a>
+                    {% empty %}
+                    <p class="text-sm text-tf-muted border border-dashed border-tf-border rounded-xl p-4">No upcoming events.</p>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+
+        <!-- Recent Activity -->
+        <section>
+            <h2 class="text-lg font-bold text-tf-white mb-3">Recent Activity</h2>
+            <div class="bg-tf-charcoal border border-tf-border rounded-xl overflow-hidden">
+                {% for entry in recent_activity %}
+                <div class="p-4 border-b border-tf-border last:border-0 flex gap-4">
+                    <div class="w-8 h-8 bg-tf-surface rounded-full flex items-center justify-center flex-shrink-0">
+                        <span class="material-symbols-outlined text-tf-gold text-lg">history</span>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-sm text-tf-white">
+                            <span class="font-bold">{{ entry.get_action_display }}</span>
+                            {% if entry.detail %} — {{ entry.detail }}{% endif %}
+                        </p>
+                        <p class="text-xs text-tf-muted mt-1">
+                            {% if entry.actor %}{{ entry.actor.get_full_name|default:entry.actor.email }} · {% endif %}{{ entry.created_at|timesince }} ago
+                        </p>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-sm text-tf-muted p-4">No recent activity yet.</p>
+                {% endfor %}
+            </div>
+            {% if user.is_admin_role %}
+            <a href="{% url 'accounts:audit_log' %}" class="inline-block mt-4 text-sm font-bold text-tf-gold uppercase tracking-wider">View Full Audit Log &rarr;</a>
+            {% endif %}
+        </section>
     </div>
 </div>
 {% endblock %}

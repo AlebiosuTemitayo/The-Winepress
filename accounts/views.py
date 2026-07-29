@@ -102,7 +102,39 @@ def logout_view(request):
 
 @login_required
 def dashboard_view(request):
-    return render(request, 'accounts/dashboard.html')
+    from django.utils import timezone
+
+    from events.models import Event
+    from tasks.models import Task
+
+    my_tasks = Task.objects.filter(assigned_to=request.user).exclude(status=Task.Status.CANCELLED)
+    task_counts = {
+        'pending': my_tasks.filter(status=Task.Status.PENDING).count(),
+        'accepted': my_tasks.filter(status=Task.Status.ACCEPTED).count(),
+        'in_progress': my_tasks.filter(status=Task.Status.IN_PROGRESS).count(),
+        'completed': my_tasks.filter(status=Task.Status.COMPLETED).count(),
+    }
+    open_tasks_count = task_counts['pending'] + task_counts['accepted'] + task_counts['in_progress']
+
+    upcoming_events = Event.objects.filter(
+        event_date__gte=timezone.now().date(), status=Event.Status.UPCOMING,
+    ).order_by('event_date')[:4]
+
+    recent_activity = AuditLogEntry.objects.select_related('actor', 'target_user')[:6]
+
+    context = {
+        'task_counts': task_counts,
+        'open_tasks_count': open_tasks_count,
+        'upcoming_events': upcoming_events,
+        'upcoming_events_count': Event.objects.filter(
+            event_date__gte=timezone.now().date(), status=Event.Status.UPCOMING,
+        ).count(),
+        'recent_activity': recent_activity,
+    }
+    if request.user.is_admin_role:
+        context['pending_approvals_count'] = User.objects.filter(status=User.Status.PENDING).count()
+
+    return render(request, 'accounts/dashboard.html', context)
 
 
 @login_required
