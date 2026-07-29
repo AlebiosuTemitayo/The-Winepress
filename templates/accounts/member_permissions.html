@@ -19,6 +19,9 @@
                     {% if perm.event %} — {{ perm.event.title }} ({{ perm.event.event_date|date:"M j" }}){% elif perm.event_reference %} — {{ perm.event_reference }}{% endif %}
                 </p>
                 <p class="text-xs text-tf-muted">Granted {{ perm.granted_at|date:"M j, Y" }}{% if perm.granted_by %} by {{ perm.granted_by.get_full_name|default:perm.granted_by.email }}{% endif %}</p>
+                {% if perm.expires_at %}
+                <p class="text-xs text-tf-gold-light">Expires {{ perm.expires_at|date:"M j, Y g:i A" }} (auto-revoked)</p>
+                {% endif %}
             </div>
             <form method="post">
                 {% csrf_token %}
@@ -51,13 +54,18 @@
                 <label class="block text-xs text-tf-muted mb-1">Or free-text label</label>
                 {{ grant_form.event_reference }}
             </div>
+            <div class="min-w-[200px]">
+                <label class="block text-xs text-tf-muted mb-1">Expires (optional)</label>
+                {{ grant_form.expires_at }}
+            </div>
             <button type="submit"
                 class="bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium px-4 py-2 rounded-md transition">
                 Grant
             </button>
         </form>
         <p class="text-xs text-tf-muted mt-3">
-            Permissions are manually revoked for now — auto-expiry is planned for a later stage.
+            Leave "Expires" blank for a permission that never expires. If set, it's auto-revoked around that time
+            (checked every few minutes) — no need to remember to manually revoke it.
         </p>
     </div>
 </div>

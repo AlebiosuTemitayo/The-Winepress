@@ -1,10 +1,11 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.utils import timezone
 
 
 class User(AbstractUser):
     """
-    Custom user for Threshing Floor.
+    Custom user for The Winepress.
 
     Adds a role (Admin / Member / Guest) and an approval status so new
     registrations sit as "Pending" until an Admin approves them, per the
@@ -62,7 +63,7 @@ class User(AbstractUser):
             return False
         if self.is_admin_role:
             return True
-        return self.permissions.filter(kind=Permission.Kind.TASK_CREATE, active=True).exists()
+        return self.permissions.filter(kind=Permission.Kind.TASK_CREATE, active=True).unexpired().exists()
 
     @property
     def can_create_events(self):
@@ -70,7 +71,7 @@ class User(AbstractUser):
             return False
         if self.is_admin_role:
             return True
-        return self.permissions.filter(kind=Permission.Kind.EVENT_CREATE, active=True).exists()
+        return self.permissions.filter(kind=Permission.Kind.EVENT_CREATE, active=True).unexpired().exists()
 
     def can_edit_event(self, event):
         if self.role == self.Role.GUEST:
@@ -81,7 +82,7 @@ class User(AbstractUser):
             return True
         return self.permissions.filter(
             kind=Permission.Kind.EVENT_EDIT, event=event, active=True,
-        ).exists()
+        ).unexpired().exists()
 
     @property
     def can_manage_inventory(self):
@@ -89,7 +90,7 @@ class User(AbstractUser):
             return False
         if self.is_admin_role:
             return True
-        return self.permissions.filter(kind=Permission.Kind.INVENTORY_UPLOAD, active=True).exists()
+        return self.permissions.filter(kind=Permission.Kind.INVENTORY_UPLOAD, active=True).unexpired().exists()
 
 
 class MemberProfile(models.Model):
@@ -122,6 +123,13 @@ class MemberProfile(models.Model):
         return [labels.get(s, s) for s in self.skills]
 
 
+class PermissionQuerySet(models.QuerySet):
+    def unexpired(self):
+        return self.filter(
+            models.Q(expires_at__isnull=True) | models.Q(expires_at__gt=timezone.now())
+        )
+
+
 class Permission(models.Model):
     """
     A permission grant to a Member, beyond their base role.
@@ -131,8 +139,14 @@ class Permission(models.Model):
         otherwise have access to (event FK added in Stage 4; for now we
         just store a free-text event reference/note)
 
-    Auto-expiry is deferred to a later stage per the v1 plan — these are
-    manually revoked for now.
+    Auto-expiry (added later): a Permission can optionally carry an
+    `expires_at`. Expired-but-still-`active=True` grants are treated as
+    inactive everywhere a permission is checked (see `is_currently_active`
+    and the `User.can_*` properties below), and a scheduled job
+    (`accounts/scheduler.py`) periodically flips `active=False` on expired
+    grants so the Audit Log and the member's permission list reflect reality
+    without needing a manual revoke. Grants with no `expires_at` never expire,
+    same as before.
     """
 
     class Kind(models.TextChoices):
@@ -159,7 +173,14 @@ class Permission(models.Model):
         related_name='permissions_granted',
     )
     granted_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(
+        null=True, blank=True,
+        help_text='Optional. If set, this permission is treated as inactive after this time, '
+                   'and a background job will auto-revoke it. Leave blank for a permission that never expires.',
+    )
     active = models.BooleanField(default=True)
+
+    objects = PermissionQuerySet.as_manager()
 
     class Meta:
         constraints = [
@@ -176,30 +197,104 @@ class Permission(models.Model):
             base += f' ({self.event_reference})'
         return base
 
+    @property
+    def is_expired(self):
+        return bool(self.expires_at) and self.expires_at <= timezone.now()
+
+    @property
+    def is_currently_active(self):
+        return self.active and not self.is_expired
+
 
 class AuditLogEntry(models.Model):
     """
-    Foundation for the full audit log (Stage 8 expands this to cover
-    more actions). v1 only logs high-stakes actions: approvals,
-    rejections, role changes, and permission grants/revokes.
+    Stage 8: expanded from the Stage 2 foundation (which only covered
+    approvals/rejections/role changes/permission grants) to cover
+    create/delete/cancel-level actions across every app. Still
+    deliberately scoped to high-stakes actions, not *every* action
+    (e.g. editing a task's description isn't logged) — per the v1
+    "high-stakes actions only" decision.
     """
 
+    class Category(models.TextChoices):
+        MEMBER = 'member', 'Member'
+        TASK = 'task', 'Task'
+        EVENT = 'event', 'Event'
+        INVENTORY = 'inventory', 'Inventory'
+        SOP = 'sop', 'SOP'
+
     class Action(models.TextChoices):
+        # Member / accounts (Stage 2)
         APPROVED = 'approved', 'Account Approved'
         REJECTED = 'rejected', 'Account Rejected'
         ROLE_CHANGED = 'role_changed', 'Role Changed'
         PERMISSION_GRANTED = 'permission_granted', 'Permission Granted'
         PERMISSION_REVOKED = 'permission_revoked', 'Permission Revoked'
+        PERMISSION_EXPIRED = 'permission_expired', 'Permission Auto-Expired'
+        # Tasks (Stage 8 addition)
+        TASK_CREATED = 'task_created', 'Task Created'
+        TASK_EDITED = 'task_edited', 'Task Edited'
+        TASK_DELETED = 'task_deleted', 'Task Deleted'
+        TASK_CANCELLED = 'task_cancelled', 'Task Cancelled'
+        # Events (Stage 8 addition)
+        EVENT_CREATED = 'event_created', 'Event Created'
+        EVENT_EDITED = 'event_edited', 'Event Edited'
+        EVENT_CANCELLED = 'event_cancelled', 'Event Cancelled'
+        EVENT_DELETED = 'event_deleted', 'Event Deleted'
+        # Inventory (Stage 8 addition)
+        INVENTORY_ITEM_CREATED = 'inventory_item_created', 'Inventory Item Added'
+        INVENTORY_ITEM_EDITED = 'inventory_item_edited', 'Inventory Item Edited'
+        INVENTORY_ITEM_DELETED = 'inventory_item_deleted', 'Inventory Item Deleted'
+        INVENTORY_CHECKED_OUT = 'inventory_checked_out', 'Item Checked Out'
+        INVENTORY_CHECKED_IN = 'inventory_checked_in', 'Item Checked In'
+        INVENTORY_STATUS_CHANGED = 'inventory_status_changed', 'Inventory Status Changed'
+        DAMAGE_REPORT_FILED = 'damage_report_filed', 'Damage Report Filed'
+        # SOP (Stage 8 addition)
+        SOP_PAGE_CREATED = 'sop_page_created', 'SOP Page Created'
+        SOP_PAGE_EDITED = 'sop_page_edited', 'SOP Page Edited'
+        SOP_PAGE_DELETED = 'sop_page_deleted', 'SOP Page Deleted'
+        SOP_CATEGORY_CREATED = 'sop_category_created', 'SOP Category Created'
+        SOP_CATEGORY_DELETED = 'sop_category_deleted', 'SOP Category Deleted'
+
+    # Which Category each Action belongs to, used for filtering in the UI.
+    ACTION_CATEGORY = {
+        Action.APPROVED: Category.MEMBER,
+        Action.REJECTED: Category.MEMBER,
+        Action.ROLE_CHANGED: Category.MEMBER,
+        Action.PERMISSION_GRANTED: Category.MEMBER,
+        Action.PERMISSION_REVOKED: Category.MEMBER,
+        Action.PERMISSION_EXPIRED: Category.MEMBER,
+        Action.TASK_CREATED: Category.TASK,
+        Action.TASK_EDITED: Category.TASK,
+        Action.TASK_DELETED: Category.TASK,
+        Action.TASK_CANCELLED: Category.TASK,
+        Action.EVENT_CREATED: Category.EVENT,
+        Action.EVENT_EDITED: Category.EVENT,
+        Action.EVENT_CANCELLED: Category.EVENT,
+        Action.EVENT_DELETED: Category.EVENT,
+        Action.INVENTORY_ITEM_CREATED: Category.INVENTORY,
+        Action.INVENTORY_ITEM_EDITED: Category.INVENTORY,
+        Action.INVENTORY_ITEM_DELETED: Category.INVENTORY,
+        Action.INVENTORY_CHECKED_OUT: Category.INVENTORY,
+        Action.INVENTORY_CHECKED_IN: Category.INVENTORY,
+        Action.INVENTORY_STATUS_CHANGED: Category.INVENTORY,
+        Action.DAMAGE_REPORT_FILED: Category.INVENTORY,
+        Action.SOP_PAGE_CREATED: Category.SOP,
+        Action.SOP_PAGE_EDITED: Category.SOP,
+        Action.SOP_PAGE_DELETED: Category.SOP,
+        Action.SOP_CATEGORY_CREATED: Category.SOP,
+        Action.SOP_CATEGORY_DELETED: Category.SOP,
+    }
 
     actor = models.ForeignKey(
         User, on_delete=models.SET_NULL, null=True, blank=True,
         related_name='audit_actions',
-        help_text='The Admin who performed this action.',
+        help_text='The user who performed this action.',
     )
     target_user = models.ForeignKey(
         User, on_delete=models.SET_NULL, null=True, blank=True,
         related_name='audit_entries',
-        help_text='The user this action was performed on.',
+        help_text='The user this action was performed on, if applicable.',
     )
     action = models.CharField(max_length=30, choices=Action.choices)
     detail = models.CharField(max_length=255, blank=True)
@@ -211,3 +306,19 @@ class AuditLogEntry(models.Model):
 
     def __str__(self):
         return f'{self.created_at:%Y-%m-%d %H:%M} — {self.get_action_display()} — {self.target_user}'
+
+    @property
+    def category(self):
+        return self.ACTION_CATEGORY.get(self.action, self.Category.MEMBER)
+
+    def get_category_display(self):
+        return self.Category(self.category).label
+
+    @classmethod
+    def log(cls, actor, action, target_user=None, detail=''):
+        """
+        Convenience shortcut used by other apps (tasks/events/inventory/sop)
+        so they don't need to import AuditLogEntry's full field set — just
+        `AuditLogEntry.log(request.user, AuditLogEntry.Action.EVENT_CREATED, detail=event.title)`.
+        """
+        return cls.objects.create(actor=actor, action=action, target_user=target_user, detail=detail)

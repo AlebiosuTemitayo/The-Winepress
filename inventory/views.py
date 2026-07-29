@@ -10,6 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
+from accounts.models import AuditLogEntry
 from events.models import Event
 from tasks.models import Notification
 
@@ -88,6 +89,10 @@ def inventory_create_view(request):
             item.save()
             form.save_m2m()
             _log(item, InventoryHistory.Action.ADDED, by_user=request.user)
+            AuditLogEntry.log(
+                request.user, AuditLogEntry.Action.INVENTORY_ITEM_CREATED,
+                detail=item.name,
+            )
             messages.success(request, f'"{item.name}" added to inventory. Its QR code is ready below.')
             return redirect('inventory:inventory_detail', item_id=item.id)
     else:
@@ -108,6 +113,15 @@ def inventory_edit_view(request, item_id):
                     updated_item, InventoryHistory.Action.STATUS_CHANGED, by_user=request.user,
                     notes=f'{dict(InventoryItem.Status.choices).get(old_status, old_status)} → {updated_item.get_status_display()}',
                 )
+                AuditLogEntry.log(
+                    request.user, AuditLogEntry.Action.INVENTORY_STATUS_CHANGED,
+                    detail=f'{updated_item.name}: {dict(InventoryItem.Status.choices).get(old_status, old_status)} → {updated_item.get_status_display()}',
+                )
+            else:
+                AuditLogEntry.log(
+                    request.user, AuditLogEntry.Action.INVENTORY_ITEM_EDITED,
+                    detail=updated_item.name,
+                )
             messages.success(request, 'Item updated.')
             return redirect('inventory:inventory_detail', item_id=item.id)
     else:
@@ -126,6 +140,10 @@ def inventory_delete_view(request, item_id):
         name = item.name
         InventoryHistory.objects.filter(item=item).delete()  # only the "Added" entry, safe to clear
         item.delete()
+        AuditLogEntry.log(
+            request.user, AuditLogEntry.Action.INVENTORY_ITEM_DELETED,
+            detail=name,
+        )
         messages.info(request, f'"{name}" removed from inventory.')
         return redirect('inventory:inventory_list')
     return render(request, 'inventory/inventory_confirm_delete.html', {'item': item, 'has_history': has_history})
@@ -206,6 +224,10 @@ def inventory_checkout_view(request, item_id):
             item.status = InventoryItem.Status.CHECKED_OUT
             item.save()
             _log(item, InventoryHistory.Action.CHECKED_OUT, by_user=request.user)
+            AuditLogEntry.log(
+                request.user, AuditLogEntry.Action.INVENTORY_CHECKED_OUT,
+                detail=item.name,
+            )
             messages.success(request, f'"{item.name}" checked out.')
     return redirect('inventory:inventory_detail', item_id=item.id)
 
@@ -226,6 +248,10 @@ def inventory_checkin_view(request, item_id):
                 item.status = InventoryItem.Status.LOST
             item.save()
             _log(item, InventoryHistory.Action.CHECKED_IN, by_user=request.user, notes=notes)
+            AuditLogEntry.log(
+                request.user, AuditLogEntry.Action.INVENTORY_CHECKED_IN,
+                detail=f'{item.name} ({item.get_status_display()})',
+            )
             messages.success(request, f'"{item.name}" checked in as {item.get_status_display()}.')
     return redirect('inventory:inventory_detail', item_id=item.id)
 
@@ -542,6 +568,11 @@ def damage_report_create_view(request):
                     report.item, InventoryHistory.Action.DAMAGE_REPORTED, by_user=request.user,
                     notes=report.description[:200],
                 )
+
+            AuditLogEntry.log(
+                request.user, AuditLogEntry.Action.DAMAGE_REPORT_FILED,
+                detail=report.equipment_name,
+            )
 
             link = reverse('inventory:damage_report_list')
             _notify_admins(

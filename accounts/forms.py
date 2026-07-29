@@ -137,6 +137,15 @@ class GrantPermissionForm(forms.Form):
             'placeholder': 'Or type a free-text label if the event isn\'t listed above',
         }),
     )
+    expires_at = forms.DateTimeField(
+        required=False,
+        widget=forms.DateTimeInput(attrs={
+            'class': TEXT_INPUT_CLASSES,
+            'type': 'datetime-local',
+        }),
+        help_text='Optional. Leave blank for a permission that never expires. '
+                   'If set, this is auto-revoked around this time (checked every few minutes).',
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

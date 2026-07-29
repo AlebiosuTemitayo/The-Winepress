@@ -8,6 +8,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
+from accounts.models import AuditLogEntry
+
 from .forms import AssignMemberForm, EventForm, TimelineItemForm
 from .models import Event, EventAssignment, EventAttendance, EventTimelineItem
 
@@ -49,6 +51,10 @@ def event_create_view(request):
             event = form.save(commit=False)
             event.created_by = request.user
             event.save()
+            AuditLogEntry.log(
+                request.user, AuditLogEntry.Action.EVENT_CREATED,
+                detail=event.title,
+            )
             messages.success(request, f'Event "{event.title}" created. Add a timeline and assign members next.')
             return redirect('events:event_detail', event_id=event.id)
     else:
@@ -68,6 +74,10 @@ def event_edit_view(request, event_id):
         form = EventForm(request.POST, instance=event)
         if form.is_valid():
             form.save()
+            AuditLogEntry.log(
+                request.user, AuditLogEntry.Action.EVENT_EDITED,
+                detail=event.title,
+            )
             messages.success(request, 'Event updated.')
             recipients = {a.user for a in event.assignments.all()}
             if event.coordinator:
@@ -88,6 +98,10 @@ def event_delete_view(request, event_id):
     if request.method == 'POST':
         title = event.title
         event.delete()
+        AuditLogEntry.log(
+            request.user, AuditLogEntry.Action.EVENT_DELETED,
+            detail=title,
+        )
         messages.info(request, f'Event "{title}" deleted.')
         return redirect('events:event_list')
     return render(request, 'events/event_confirm_delete.html', {'event': event})
@@ -100,6 +114,10 @@ def event_cancel_view(request, event_id):
     if request.method == 'POST':
         event.status = Event.Status.CANCELLED
         event.save()
+        AuditLogEntry.log(
+            request.user, AuditLogEntry.Action.EVENT_CANCELLED,
+            detail=event.title,
+        )
         messages.info(request, 'Event cancelled.')
         recipients = {a.user for a in event.assignments.all()}
         if event.coordinator:
@@ -200,10 +218,11 @@ def event_assign_member_view(request, event_id):
             )
             messages.success(request, f'{form.cleaned_data["user"].get_full_name() or form.cleaned_data["user"].email} added to the event.')
             assigned_user = form.cleaned_data['user']
-_notify(
-    assigned_user, f'You were assigned to "{event.title}" on {event.event_date:%b %-d, %Y}',
-    link=reverse('events:event_detail', args=[event.id]),
-)
+            if assigned_user != request.user:
+                _notify(
+                    assigned_user, f'You were assigned to "{event.title}" on {event.event_date:%b %-d, %Y}',
+                    link=reverse('events:event_detail', args=[event.id]),
+                )
     return redirect('events:event_detail', event_id=event.id)
 
 

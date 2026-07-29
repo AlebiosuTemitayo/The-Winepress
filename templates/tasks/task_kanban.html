@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
-{% block title %}Kanban — Threshing Floor{% endblock %}
+{% block title %}Kanban — The Winepress{% endblock %}
 
 {% block content %}
 <div class="max-w-6xl">
     <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
             <h1 class="text-2xl font-semibold text-tf-white mb-1">Task Board</h1>
-            <p class="text-tf-muted text-sm">Drag-and-drop is planned as a polish pass; use task detail to update status for now.</p>
+            <p class="text-tf-muted text-sm">Drag a card to a new column to update its status, or open it for full details.</p>
         </div>
         <div class="flex items-center gap-2">
             <a href="{% url 'tasks:task_list' %}"
@@ -22,32 +22,130 @@
         </div>
     </div>
 
-    <div class="flex gap-4 overflow-x-auto pb-4">
+    <div class="flex gap-4 overflow-x-auto pb-4" id="tf-kanban-board">
         {% for column in columns %}
-        <div class="flex-shrink-0 w-72">
+        <div class="flex-shrink-0 w-72 tf-kanban-column" data-status="{{ column.value }}">
             <div class="flex items-center justify-between mb-2">
                 <h2 class="text-sm font-medium text-tf-white">{{ column.label }}</h2>
-                <span class="text-xs text-tf-muted">{{ column.tasks|length }}</span>
+                <span class="text-xs text-tf-muted tf-column-count">{{ column.tasks|length }}</span>
             </div>
-            <div class="space-y-2">
+            <div class="space-y-2 min-h-[60px] tf-column-dropzone rounded-lg transition-colors" data-status="{{ column.value }}">
                 {% for task in column.tasks %}
-                <a href="{% url 'tasks:task_detail' task_id=task.id %}"
-                   class="block bg-tf-charcoal border border-tf-border rounded-lg p-3 hover:border-tf-gold/50 transition">
-                    <p class="text-sm text-tf-white font-medium mb-1">{{ task.title }}</p>
-                    <p class="text-xs text-tf-muted">
-                        {% if task.assigned_to %}{{ task.assigned_to.get_full_name|default:task.assigned_to.email }}{% else %}Unassigned{% endif %}
-                    </p>
-                    <div class="flex items-center justify-between mt-2">
-                        <span class="text-xs px-2 py-0.5 rounded-full border border-tf-border text-tf-muted">{{ task.get_priority_display }}</span>
-                        {% if task.due_date %}<span class="text-xs text-tf-muted">{{ task.due_date|date:"M j" }}</span>{% endif %}
-                    </div>
-                </a>
+                <div class="tf-kanban-card bg-tf-charcoal border border-tf-border rounded-lg p-3 hover:border-tf-gold/50 transition {% if task.can_move %}cursor-grab active:cursor-grabbing{% endif %}"
+                     data-task-id="{{ task.id }}"
+                     {% if task.can_move %}draggable="true"{% endif %}>
+                    <a href="{% url 'tasks:task_detail' task_id=task.id %}" class="block">
+                        <p class="text-sm text-tf-white font-medium mb-1">{{ task.title }}</p>
+                        <p class="text-xs text-tf-muted">
+                            {% if task.assigned_to %}{{ task.assigned_to.get_full_name|default:task.assigned_to.email }}{% else %}Unassigned{% endif %}
+                        </p>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="text-xs px-2 py-0.5 rounded-full border border-tf-border text-tf-muted">{{ task.get_priority_display }}</span>
+                            {% if task.due_date %}<span class="text-xs text-tf-muted">{{ task.due_date|date:"M j" }}</span>{% endif %}
+                        </div>
+                    </a>
+                </div>
                 {% empty %}
-                <p class="text-xs text-tf-muted border border-dashed border-tf-border rounded-lg p-3">Nothing here.</p>
+                <p class="text-xs text-tf-muted border border-dashed border-tf-border rounded-lg p-3 tf-empty-hint">Nothing here.</p>
                 {% endfor %}
             </div>
         </div>
         {% endfor %}
     </div>
 </div>
+
+<script>
+(function () {
+    function getCookie(name) {
+        const match = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+        return match ? match.pop() : '';
+    }
+    const csrftoken = getCookie('csrftoken');
+    let draggedCard = null;
+
+    document.querySelectorAll('.tf-kanban-card[draggable="true"]').forEach(function (card) {
+        card.addEventListener('dragstart', function (e) {
+            draggedCard = card;
+            e.dataTransfer.effectAllowed = 'move';
+            card.classList.add('opacity-40');
+        });
+        card.addEventListener('dragend', function () {
+            card.classList.remove('opacity-40');
+            draggedCard = null;
+        });
+        // Prevent the inner link from triggering a navigation mid-drag.
+        card.addEventListener('click', function (e) {
+            if (card.classList.contains('tf-just-dropped')) {
+                e.preventDefault();
+                card.classList.remove('tf-just-dropped');
+            }
+        });
+    });
+
+    document.querySelectorAll('.tf-column-dropzone').forEach(function (zone) {
+        zone.addEventListener('dragover', function (e) {
+            if (!draggedCard) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            zone.classList.add('bg-tf-surface');
+        });
+        zone.addEventListener('dragleave', function () {
+            zone.classList.remove('bg-tf-surface');
+        });
+        zone.addEventListener('drop', function (e) {
+            e.preventDefault();
+            zone.classList.remove('bg-tf-surface');
+            if (!draggedCard) return;
+
+            const taskId = draggedCard.dataset.taskId;
+            const newStatus = zone.dataset.status;
+            const originalZone = draggedCard.parentElement;
+            if (originalZone === zone) return;
+
+            const emptyHint = zone.querySelector('.tf-empty-hint');
+            if (emptyHint) emptyHint.remove();
+            zone.appendChild(draggedCard);
+            draggedCard.classList.add('tf-just-dropped');
+            updateCounts();
+
+            fetch(`/tasks/${taskId}/move/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `status=${encodeURIComponent(newStatus)}`,
+            })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                if (!data.ok) {
+                    // Revert on failure (e.g. permission changed mid-session).
+                    originalZone.appendChild(draggedCard);
+                    updateCounts();
+                    alert(data.error || "Couldn't move that task.");
+                }
+            })
+            .catch(function () {
+                originalZone.appendChild(draggedCard);
+                updateCounts();
+                alert('Network error — the move was not saved.');
+            });
+        });
+    });
+
+    function updateCounts() {
+        document.querySelectorAll('.tf-kanban-column').forEach(function (col) {
+            const count = col.querySelectorAll('.tf-kanban-card').length;
+            col.querySelector('.tf-column-count').textContent = count;
+            const zone = col.querySelector('.tf-column-dropzone');
+            if (count === 0 && !zone.querySelector('.tf-empty-hint')) {
+                const p = document.createElement('p');
+                p.className = 'text-xs text-tf-muted border border-dashed border-tf-border rounded-lg p-3 tf-empty-hint';
+                p.textContent = 'Nothing here.';
+                zone.appendChild(p);
+            }
+        });
+    }
+})();
+</script>
 {% endblock %}

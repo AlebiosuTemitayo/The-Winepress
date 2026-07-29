@@ -12,6 +12,7 @@ urlpatterns = [
     path('<int:task_id>/edit/', views.task_edit_view, name='task_edit'),
     path('<int:task_id>/delete/', views.task_delete_view, name='task_delete'),
     path('<int:task_id>/advance/', views.task_advance_status_view, name='task_advance'),
+    path('<int:task_id>/move/', views.task_move_view, name='task_move'),
     path('<int:task_id>/cancel/', views.task_cancel_view, name='task_cancel'),
     path('<int:task_id>/comment/', views.task_add_comment_view, name='task_add_comment'),
     path('<int:task_id>/attach/', views.task_add_attachment_view, name='task_add_attachment'),

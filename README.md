@@ -1,4 +1,4 @@
-# Threshing Floor
+# The Winepress
 
 Media department task/event/inventory hub for WinePress Church. Built with Django + HTMX.
 

@@ -4,6 +4,8 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
+from accounts.models import AuditLogEntry
+
 from .forms import TaskAttachmentForm, TaskCommentForm, TaskForm
 from .models import Notification, Task
 
@@ -44,9 +46,44 @@ def task_list_view(request):
 
 
 @login_required
+def task_move_view(request, task_id):
+    """
+    Backs the Kanban board's drag-and-drop: sets a task's status directly to
+    whichever column it was dropped on (unlike task_advance_status_view,
+    which only steps to the *next* status). Same permission rule as
+    advancing — assignee or Admin only. Cancelled isn't a droppable column
+    (it's excluded from the board), so this never sets Cancelled.
+    """
+    from django.http import JsonResponse
+
+    task = get_object_or_404(Task, id=task_id)
+    is_assignee = task.assigned_to_id == request.user.id
+    if not (is_assignee or request.user.is_admin_role):
+        return JsonResponse({'ok': False, 'error': "You can't move this task."}, status=403)
+
+    if request.method != 'POST':
+        return JsonResponse({'ok': False, 'error': 'POST required.'}, status=405)
+
+    new_status = request.POST.get('status')
+    valid_statuses = {v for v, _ in Task.Status.choices if v != Task.Status.CANCELLED}
+    if new_status not in valid_statuses:
+        return JsonResponse({'ok': False, 'error': 'Invalid status.'}, status=400)
+
+    if new_status != task.status:
+        task.status = new_status
+        task.save(update_fields=['status'])
+        if task.created_by and task.created_by_id != request.user.id:
+            notify(task.created_by, f'"{task.title}" is now {task.get_status_display()}', task)
+
+    return JsonResponse({'ok': True, 'status': task.status, 'status_label': task.get_status_display()})
+
+
+@login_required
 def task_kanban_view(request):
     columns = []
     all_tasks = Task.objects.select_related('created_by', 'assigned_to')
+    for task in all_tasks:
+        task.can_move = task.assigned_to_id == request.user.id or request.user.is_admin_role
     for value, label in Task.Status.choices:
         if value == Task.Status.CANCELLED:
             continue  # cancelled tasks stay out of the board, visible in list view
@@ -66,6 +103,10 @@ def task_create_view(request):
             task = form.save(commit=False)
             task.created_by = request.user
             task.save()
+            AuditLogEntry.log(
+                request.user, AuditLogEntry.Action.TASK_CREATED,
+                detail=task.title,
+            )
             if task.assigned_to:
                 notify(task.assigned_to, f'You were assigned a new task: "{task.title}"', task)
             messages.success(request, f'Task "{task.title}" created.')
@@ -91,6 +132,10 @@ def task_edit_view(request, task_id):
         form = TaskForm(request.POST, instance=task)
         if form.is_valid():
             task = form.save()
+            AuditLogEntry.log(
+                request.user, AuditLogEntry.Action.TASK_EDITED,
+                detail=task.title,
+            )
             if task.assigned_to and task.assigned_to != old_assignee:
                 notify(task.assigned_to, f'You were assigned a task: "{task.title}"', task)
             messages.success(request, 'Task updated.')
@@ -108,6 +153,10 @@ def task_delete_view(request, task_id):
     if request.method == 'POST':
         title = task.title
         task.delete()
+        AuditLogEntry.log(
+            request.user, AuditLogEntry.Action.TASK_DELETED,
+            detail=title,
+        )
         messages.info(request, f'Task "{title}" deleted.')
         return redirect('tasks:task_list')
     return render(request, 'tasks/task_confirm_delete.html', {'task': task})
@@ -167,6 +216,10 @@ def task_cancel_view(request, task_id):
     if request.method == 'POST':
         task.status = Task.Status.CANCELLED
         task.save()
+        AuditLogEntry.log(
+            request.user, AuditLogEntry.Action.TASK_CANCELLED,
+            detail=task.title,
+        )
         if task.assigned_to and task.assigned_to_id != request.user.id:
             notify(task.assigned_to, f'"{task.title}" was cancelled', task)
         messages.info(request, 'Task cancelled.')

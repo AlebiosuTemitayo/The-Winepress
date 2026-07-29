@@ -1,4 +1,4 @@
-# Threshing Floor — Progress
+# The Winepress — Progress
 
 _Last updated: Stage 7 complete_
 
@@ -30,8 +30,8 @@ New `inventory` app:
 - Access control tested thoroughly: Guests view-only everywhere and can't file damage reports; a Guest granted any inventory permission by mistake is still blocked (Guest safeguard pattern); regular Members can file damage reports but can't manage inventory, run audits, or manage categories; a real bug was caught and fixed where the audit scan-to-fill form silently failed validation (fields referenced in `initial` instead of actually being submitted) — now fixed by injecting the resolved item into the POST data before validating.
 
 ### Default admin login (dev only — change this before deploying)
-- Email: `admin@threshingfloor.local`
-- Password: `ThreshFloor2026!`
+- Email: `admin@thewinepress.local`
+- Password: `Winepress2026!`
 
 ## ✅ Stage 6 — SOP & Search (DONE)
 
@@ -43,8 +43,8 @@ New `sop` app + new `sitesearch` app:
 - **Global search** (`/search/`, also in the topbar on every page) — searches Tasks, Events, Members, Equipment, and SOP pages simultaneously, grouped by type, available to every approved user including Guests (read-only, consistent with the rest of the app)
 
 ### Default admin login (dev only — change this before deploying)
-- Email: `admin@threshingfloor.local`
-- Password: `ThreshFloor2026!`
+- Email: `admin@thewinepress.local`
+- Password: `Winepress2026!`
 
 ## ✅ Stage 7 — Reports & Notifications (DONE)
 
@@ -58,25 +58,73 @@ New `reports` app + generalized notification system + scheduled reminders:
 - Global search (Stage 6) already covers everything reports touch, so no changes needed there.
 
 ### Default admin login (dev only — change this before deploying)
-- Email: `admin@threshingfloor.local`
-- Password: `ThreshFloor2026!`
+- Email: `admin@thewinepress.local`
+- Password: `Winepress2026!`
 
-## ⏭️ Stage 8 — Settings & Polish (NEXT)
-- WhatsApp link storage + redirect button
-- Full audit log views (currently Stage 2's audit log only covers permission/role changes — expand to more actions if desired)
-- Mobile responsiveness pass
-- Light/dark mode toggle
-- Final QA across all three roles (Admin/Member/Guest)
+## ✅ Stage 8 — Settings & Polish (CODE COMPLETE — awaiting human QA pass)
+
+- **WhatsApp integration — removed from scope entirely** (was never actually built, so nothing to strip). Do not add it.
+- **Full audit log — expanded (DONE)**: `AuditLogEntry` now covers Task (deleted/cancelled), Event (created/cancelled/deleted), Inventory (item deleted, damage report filed), and SOP (page created/edited), on top of the original Stage 2 Member actions (approved/rejected/role changed/permission granted/revoked). Each action maps to a `Category` (Member/Task/Event/Inventory/SOP) via `AuditLogEntry.ACTION_CATEGORY`, and a `AuditLogEntry.log(actor, action, target_user=None, detail='')` classmethod is now the standard way any app logs an entry. `audit_log_view` supports filtering by category/actor/date range and is paginated (50/page). New migration: `accounts/migrations/0005_alter_auditlogentry_action_alter_auditlogentry_actor_and_more.py` — **run `python manage.py migrate` after pulling this in.**
+  - Deliberately NOT duplicated: Inventory status changes / checkout / checkin stay in `inventory.InventoryHistory` only (Stage 5's dedicated immutable log already covers this in more detail) — the account-level audit log only logs item deletion and damage reports for inventory, to avoid two overlapping logs.
+- **Light/dark mode toggle — DONE**: implemented via CSS custom properties. The `tf-*` Tailwind color tokens (`tf-black`, `tf-charcoal`, `tf-surface`, `tf-border`, `tf-gold`, `tf-gold-light`, `tf-white`, `tf-muted`) now resolve to `var(--tf-*)` instead of fixed hex values, with `:root`/`[data-theme="dark"]` and `[data-theme="light"]` blocks in `base.html` providing the two palettes. This means every existing template using `bg-tf-black`, `text-tf-white`, etc. automatically supports both themes — **no other templates needed editing**. Toggle button (sun/moon icon) lives in the topbar; `tfToggleTheme()` in `base.html` flips `data-theme` on `<html>` and persists to `localStorage['tf-theme']`. An inline script in `<head>` applies the saved theme before first paint (no flash of wrong theme).
+- **Mobile responsiveness pass — DONE**: sidebar (`templates/partials/sidebar.html`) is now a fixed off-canvas drawer below the `md` breakpoint (slides in via `tfToggleSidebar()`, backdrop click-to-close) and static on desktop as before. Topbar gets a hamburger button on mobile, the "Welcome back" line hides on very narrow screens, and search placeholder text shortens. Main content padding shrinks slightly on mobile (`p-4` vs `p-6`).
+- **Final QA across roles — checklist below; run through it after pulling this in.**
+- **Rename Threshing Floor → The Winepress — DONE.** Full text pass across every `.py`, `.html`, `.md`, `.txt` file: page titles, sidebar header, `DEFAULT_FROM_EMAIL`, comments/docstrings, this file, README. Dev admin email changed `admin@threshingfloor.local` → `admin@thewinepress.local`, dev password changed to `Winepress2026!`. **NOT renamed:** the Python package folder `threshing_floor/` (settings module, `manage.py`, `wsgi.py`, `asgi.py`) — left as-is since it's an internal technical name, not user-facing, and renaming it is a separate, riskier operation touching import paths. **Also not renamed:** the GitHub repo itself — being done manually.
+
+## Stage 8 Final QA Checklist
+Run through as each role (create/use a test account for each if you don't have one handy — Admin, Member, Guest):
+
+**Admin**
+- [ ] Audit log page loads, filters by category/actor/date work, pagination works past 50 entries
+- [ ] Deleting a task shows up in the audit log
+- [ ] Cancelling a task shows up in the audit log
+- [ ] Creating, cancelling, and deleting an event all show up in the audit log
+- [ ] Deleting an inventory item shows up in the audit log
+- [ ] Filing a damage report shows up in the audit log (test as a Member too, not just Admin)
+- [ ] Creating and editing an SOP page shows up in the audit log
+- [ ] Light/dark toggle works and persists after refresh/logout-login
+- [ ] Sidebar collapses to a hamburger drawer on a narrow browser window or real phone
+
+**Member**
+- [ ] Can still do everything they could before (task/event CRUD within their permissions, comments, attachments, inventory checkout/checkin if granted, damage reports)
+- [ ] Cannot see the Audit Log link in the sidebar (Admin-only)
+- [ ] Filing a damage report redirects correctly (not a 403)
+- [ ] Light/dark toggle and mobile drawer work the same as Admin
+
+**Guest**
+- [ ] Still fully read-only everywhere (no create/edit/delete buttons visible, and hitting a create/edit URL directly still 403s)
+- [ ] Cannot file a damage report
+- [ ] Search, SOP, calendar viewing all still work
+- [ ] Light/dark toggle and mobile drawer work the same as everyone else
+
+**Cross-cutting**
+- [ ] `python manage.py migrate` runs clean with no errors after pulling this in
+- [ ] No leftover "Threshing Floor" text anywhere in the UI (spot check dashboard, a task, an event, an SOP page, login screen)
+- [ ] Existing notification bell / unread count still works (untouched by this stage, but worth a quick look since AuditLogEntry and Notification are separate systems)
+
+## ✅ Post-v1 Additions (Stage 8+): 4 of 5 previously-deferred items now built
+
+These were originally scoped out of v1 (see "Deliberately deferred to post-v1" note below), then built by explicit request after Stage 8 wrapped:
+
+1. **Auto-expiring permissions (DONE)** — `accounts.Permission` gained `expires_at` (optional). All `User.can_*` permission checks now use `Permission.objects.unexpired()`, so an expired-but-still-`active=True` grant is treated as inactive immediately. A new background job (`accounts/scheduler.py`, `expire_permissions()`, same APScheduler pattern as event reminders, runs every 5 min via `accounts/apps.py`) actually flips `active=False` on expired grants and logs a `PERMISSION_EXPIRED` audit entry with `actor=None` (system action). The grant form (`/accounts/members/<id>/permissions/`) has a new optional "Expires" datetime field — leave blank for a permission that never expires, same as before.
+
+2. **Full audit log on (nearly) every action (DONE)** — `AuditLogEntry.Action` expanded again to also cover: Task created/edited, Event edited, Inventory item created/edited (separate from status-changed), inventory checked-out/checked-in, SOP page deleted, SOP category created/deleted. Combined with what Stage 8 already logged (deletions, cancellations, damage reports, member actions), this is now genuinely comprehensive — the only things still *not* logged are low-stakes stuff like comments and attachments. `AuditLogEntry.log(...)` classmethod remains the standard call site.
+
+3. **PDF/Excel export for all 7 Reports (DONE)** — new dependencies `openpyxl` (xlsx) and `reportlab` (pdf), added to `requirements.txt`. Two new shared helpers in `reports/views.py`: `_xlsx_response()` (styled header row, auto column widths) and `_pdf_response()` (landscape table, gold header matching the app's theme, via ReportLab's Platypus). Every report view now branches on `?export=csv|xlsx|pdf` from the same already-computed `header`/`rows`, so there's one source of truth per report — no drift between formats. All 7 report templates got their single "Download CSV" button replaced with a CSV/Excel/PDF button group. **Functionally tested** with Django's test client across all 7 reports × 3 formats (21 combinations) — all return 200 with the correct content-type.
+
+4. **Kanban drag-and-drop (DONE)** — `templates/tasks/task_kanban.html` rewritten with native HTML5 drag-and-drop (no external library — kept it dependency-free). Cards are `draggable` only for the assignee or an Admin (same permission rule as the existing "advance status" button). New endpoint `tasks:task_move` (`task_move_view`, AJAX POST, returns JSON) sets a task's status directly to whichever column it's dropped on — unlike the older "advance" endpoint, this isn't limited to the next sequential status. Optimistic UI: the card moves immediately on drop and reverts with an alert if the server call fails (permission changed mid-session, network error, etc). Task creator gets notified on status change via drag, same as other status-change paths.
+
+**Still deferred: offline-first sync.** This one was intentionally held back — real service-worker + local-storage + conflict-resolution work, meaningfully riskier than the four above, and the user asked for it to be a separate follow-up build rather than bundled in. Not started.
 
 ## Not started yet
-Nothing — Stage 8 is the last one.
+- Offline-first sync (post-v1, by request — separate build, come back to this deliberately)
 
 ## Notes for future you (or another AI tool)
 - Tech stack is locked: Django + Django ORM + HTMX. No React/FastAPI/Java.
 - Equipment tracking is QR-based, not RFID — confirmed built this way in Stage 5.
 - WhatsApp integration is link/redirect only — no in-app calling.
-- Naming is final: **Threshing Floor**.
-- Deliberately deferred to post-v1: offline-first sync, auto-expiring permissions (manual revoke for now), full audit log on every action (high-stakes actions only for now), PDF/Excel export (CSV first), Kanban drag-and-drop.
+- Naming is final: **The Winepress**.
+- Originally deferred to post-v1, now built (see "Post-v1 Additions" section above): auto-expiring permissions, full audit log on every action, PDF/Excel export, Kanban drag-and-drop. Still deferred: offline-first sync.
 - Running in GitHub Codespaces: `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` in `settings.py` already include `.app.github.dev` and `localhost:8000` — if you switch environments (e.g. deploy for real), revisit those two settings.
 - Template gotcha (Stage 3): chaining `|default:` filters where the fallback itself does attribute access on a possibly-`None` object throws a hard error instead of failing silently. Use `{% if %}` blocks instead.
 - Sidebar active-page highlighting uses `request.resolver_match.app_name` for Tasks/Calendar/Inventory (stays highlighted across all their sub-pages), and exact `request.path` matching for single-page Accounts sections.

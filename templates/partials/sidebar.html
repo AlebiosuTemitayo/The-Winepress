@@ -1,6 +1,14 @@
-<aside class="w-64 flex-shrink-0 bg-tf-charcoal border-r border-tf-border flex flex-col">
-    <div class="h-16 flex items-center px-6 border-b border-tf-border">
-        <span class="text-tf-gold font-semibold tracking-wide text-lg">Threshing Floor</span>
+<aside id="tf-sidebar"
+    class="w-64 flex-shrink-0 bg-tf-charcoal border-r border-tf-border flex flex-col
+           fixed inset-y-0 left-0 z-40 -translate-x-full transition-transform duration-200
+           md:static md:translate-x-0">
+    <div class="h-16 flex items-center justify-between px-6 border-b border-tf-border">
+        <span class="text-tf-gold font-semibold tracking-wide text-lg">The Winepress</span>
+        <button type="button" onclick="tfToggleSidebar()" class="md:hidden text-tf-muted hover:text-tf-white" aria-label="Close menu">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
     </div>
 
     {% url 'dashboard' as dashboard_url %}

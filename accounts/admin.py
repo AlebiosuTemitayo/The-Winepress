@@ -22,10 +22,10 @@ class UserAdmin(BaseUserAdmin):
     ordering = ('-created_at',)
 
     fieldsets = BaseUserAdmin.fieldsets + (
-        ('Threshing Floor', {'fields': ('role', 'status', 'phone_number')}),
+        ('The Winepress', {'fields': ('role', 'status', 'phone_number')}),
     )
     add_fieldsets = BaseUserAdmin.add_fieldsets + (
-        ('Threshing Floor', {'fields': ('email', 'role', 'status', 'phone_number')}),
+        ('The Winepress', {'fields': ('email', 'role', 'status', 'phone_number')}),
     )
 
 

@@ -5,6 +5,8 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
+from accounts.models import AuditLogEntry
+
 from .forms import SOPCategoryForm, SOPPageForm
 from .models import SOPCategory, SOPPage
 
@@ -49,6 +51,10 @@ def sop_page_create_view(request):
             page = form.save(commit=False)
             page.created_by = request.user
             page.save()
+            AuditLogEntry.log(
+                request.user, AuditLogEntry.Action.SOP_PAGE_CREATED,
+                detail=page.title,
+            )
             messages.success(request, f'"{page.title}" published.')
             _notify_everyone(
                 f'New SOP page published: "{page.title}" ({page.category.name})',
@@ -69,6 +75,10 @@ def sop_page_edit_view(request, page_id):
             updated = form.save(commit=False)
             updated.updated_by = request.user
             updated.save()
+            AuditLogEntry.log(
+                request.user, AuditLogEntry.Action.SOP_PAGE_EDITED,
+                detail=updated.title,
+            )
             messages.success(request, 'Page updated.')
             _notify_everyone(
                 f'SOP page updated: "{updated.title}" ({updated.category.name})',
@@ -86,6 +96,10 @@ def sop_page_delete_view(request, page_id):
     if request.method == 'POST':
         title = page.title
         page.delete()
+        AuditLogEntry.log(
+            request.user, AuditLogEntry.Action.SOP_PAGE_DELETED,
+            detail=title,
+        )
         messages.info(request, f'"{title}" deleted.')
         return redirect('sop:home')
     return render(request, 'sop/sop_page_confirm_delete.html', {'page': page})
@@ -100,6 +114,10 @@ def sop_category_list_view(request):
             category.created_by = request.user
             try:
                 category.save()
+                AuditLogEntry.log(
+                    request.user, AuditLogEntry.Action.SOP_CATEGORY_CREATED,
+                    detail=category.name,
+                )
                 messages.success(request, f'Category "{category.name}" added.')
             except Exception:
                 messages.error(request, f'"{category.name}" already exists.')
@@ -117,5 +135,9 @@ def sop_category_delete_view(request, category_id):
             messages.error(request, f'"{category.name}" still has pages in it — move or delete those first.')
         else:
             category.delete()
+            AuditLogEntry.log(
+                request.user, AuditLogEntry.Action.SOP_CATEGORY_DELETED,
+                detail=category.name,
+            )
             messages.info(request, f'"{category.name}" removed.')
     return redirect('sop:category_list')

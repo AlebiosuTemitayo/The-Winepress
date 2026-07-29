@@ -137,7 +137,7 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# --- Threshing Floor custom settings ---
+# --- The Winepress custom settings ---
 
 AUTH_USER_MODEL = 'accounts.User'
 
@@ -153,4 +153,4 @@ LOGOUT_REDIRECT_URL = 'accounts:login'
 # Dev email backend: password reset emails print to the console instead of
 # actually sending. Swap this for a real SMTP backend when deploying.
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-DEFAULT_FROM_EMAIL = 'Threshing Floor <no-reply@threshingfloor.local>'
+DEFAULT_FROM_EMAIL = 'The Winepress <no-reply@thewinepress.local>'

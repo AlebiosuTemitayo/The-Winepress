@@ -1,22 +1,60 @@
 {% extends 'base.html' %}
-{% block title %}Audit Log — Threshing Floor{% endblock %}
+{% block title %}Audit Log — The Winepress{% endblock %}
 
 {% block content %}
 <div class="max-w-4xl">
     <h1 class="text-2xl font-semibold text-tf-white mb-1">Audit Log</h1>
     <p class="text-tf-muted text-sm mb-6">
-        Permission and role changes, most recent first. Stage 8 expands this to cover more actions.
+        High-stakes actions across the app, most recent first.
     </p>
+
+    <form method="get" class="bg-tf-charcoal border border-tf-border rounded-xl p-4 mb-4 flex flex-wrap items-end gap-3">
+        <div>
+            <label class="block text-xs text-tf-muted mb-1">Category</label>
+            <select name="category" class="bg-tf-surface border border-tf-border rounded-md px-3 py-1.5 text-sm text-tf-white focus:outline-none focus:ring-2 focus:ring-tf-gold">
+                <option value="">All</option>
+                {% for value, label in categories %}
+                <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="block text-xs text-tf-muted mb-1">Actor</label>
+            <select name="actor" class="bg-tf-surface border border-tf-border rounded-md px-3 py-1.5 text-sm text-tf-white focus:outline-none focus:ring-2 focus:ring-tf-gold">
+                <option value="">Anyone</option>
+                {% for a in actors %}
+                <option value="{{ a.id }}" {% if selected_actor == a.id|stringformat:"s" %}selected{% endif %}>{{ a.get_full_name|default:a.email }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="block text-xs text-tf-muted mb-1">From</label>
+            <input type="date" name="from" value="{{ date_from }}"
+                   class="bg-tf-surface border border-tf-border rounded-md px-3 py-1.5 text-sm text-tf-white focus:outline-none focus:ring-2 focus:ring-tf-gold">
+        </div>
+        <div>
+            <label class="block text-xs text-tf-muted mb-1">To</label>
+            <input type="date" name="to" value="{{ date_to }}"
+                   class="bg-tf-surface border border-tf-border rounded-md px-3 py-1.5 text-sm text-tf-white focus:outline-none focus:ring-2 focus:ring-tf-gold">
+        </div>
+        <button type="submit" class="bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium px-4 py-1.5 rounded-md transition">
+            Filter
+        </button>
+        {% if selected_category or selected_actor or date_from or date_to %}
+        <a href="{% url 'accounts:audit_log' %}" class="text-sm text-tf-muted hover:text-tf-white px-2 py-1.5">Clear</a>
+        {% endif %}
+    </form>
 
     <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
         {% for entry in entries %}
         <div class="px-5 py-3 flex items-center justify-between gap-4 flex-wrap">
             <div>
                 <p class="text-sm text-tf-white">
+                    <span class="text-[10px] uppercase tracking-wider text-tf-gold-light border border-tf-gold/30 bg-tf-gold/10 rounded-full px-2 py-0.5 mr-2">{{ entry.get_category_display }}</span>
                     {{ entry.get_action_display }}
                     {% if entry.target_user %} — {{ entry.target_user.get_full_name|default:entry.target_user.email }}{% endif %}
                 </p>
-                {% if entry.detail %}<p class="text-xs text-tf-muted">{{ entry.detail }}</p>{% endif %}
+                {% if entry.detail %}<p class="text-xs text-tf-muted mt-1">{{ entry.detail }}</p>{% endif %}
             </div>
             <div class="text-right">
                 <p class="text-xs text-tf-muted">{{ entry.created_at|date:"M j, Y g:i A" }}</p>
@@ -24,8 +62,24 @@
             </div>
         </div>
         {% empty %}
-        <p class="text-sm text-tf-muted px-5 py-4">No audit entries yet.</p>
+        <p class="text-sm text-tf-muted px-5 py-4">No audit entries match these filters.</p>
         {% endfor %}
     </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <div class="flex items-center justify-between mt-4 text-sm text-tf-muted">
+        <p>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ page_obj.paginator.count }} entries)</p>
+        <div class="flex gap-2">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}&category={{ selected_category }}&actor={{ selected_actor }}&from={{ date_from }}&to={{ date_to }}"
+               class="px-3 py-1.5 rounded-md border border-tf-border hover:bg-tf-surface transition">Previous</a>
+            {% endif %}
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&category={{ selected_category }}&actor={{ selected_actor }}&from={{ date_from }}&to={{ date_to }}"
+               class="px-3 py-1.5 rounded-md border border-tf-border hover:bg-tf-surface transition">Next</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}

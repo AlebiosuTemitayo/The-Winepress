@@ -224,18 +224,24 @@ def member_permissions_view(request, user_id):
                     event=form.cleaned_data['event'],
                     event_reference=form.cleaned_data['event_reference'],
                     active=True,
-                    defaults={'granted_by': request.user},
+                    defaults={
+                        'granted_by': request.user,
+                        'expires_at': form.cleaned_data['expires_at'],
+                    },
                 )
                 if created:
                     detail = perm.get_kind_display()
                     if perm.event:
                         detail += f' — {perm.event.title}'
+                    if perm.expires_at:
+                        detail += f' (expires {perm.expires_at:%b %-d, %Y %-I:%M %p})'
                     AuditLogEntry.objects.create(
                         actor=request.user, target_user=target,
                         action=AuditLogEntry.Action.PERMISSION_GRANTED,
                         detail=detail,
                     )
-                    messages.success(request, f'Granted {perm.get_kind_display()} to {target.get_full_name() or target.email}.')
+                    expiry_note = f' (expires {perm.expires_at:%b %-d, %Y %-I:%M %p})' if perm.expires_at else ''
+                    messages.success(request, f'Granted {perm.get_kind_display()} to {target.get_full_name() or target.email}.{expiry_note}')
                 else:
                     messages.info(request, 'That permission is already active for this user.')
         elif action == 'revoke':
@@ -251,7 +257,7 @@ def member_permissions_view(request, user_id):
             messages.info(request, f'Revoked {perm.get_kind_display()} from {target.get_full_name() or target.email}.')
         return redirect('accounts:member_permissions', user_id=target.id)
 
-    active_permissions = target.permissions.filter(active=True).order_by('-granted_at')
+    active_permissions = target.permissions.filter(active=True).unexpired().order_by('-granted_at')
     grant_form = GrantPermissionForm()
     return render(request, 'accounts/member_permissions.html', {
         'target': target,
@@ -262,5 +268,41 @@ def member_permissions_view(request, user_id):
 
 @admin_required
 def audit_log_view(request):
-    entries = AuditLogEntry.objects.select_related('actor', 'target_user')[:200]
-    return render(request, 'accounts/audit_log.html', {'entries': entries})
+    from django.core.paginator import Paginator
+
+    entries = AuditLogEntry.objects.select_related('actor', 'target_user')
+
+    category = request.GET.get('category', '')
+    actor_id = request.GET.get('actor', '')
+    date_from = request.GET.get('from', '')
+    date_to = request.GET.get('to', '')
+
+    if category:
+        matching_actions = [
+            action for action, cat in AuditLogEntry.ACTION_CATEGORY.items()
+            if cat == category
+        ]
+        entries = entries.filter(action__in=matching_actions)
+    if actor_id:
+        entries = entries.filter(actor_id=actor_id)
+    if date_from:
+        entries = entries.filter(created_at__date__gte=date_from)
+    if date_to:
+        entries = entries.filter(created_at__date__lte=date_to)
+
+    paginator = Paginator(entries, 50)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
+    # Actors dropdown: anyone who has ever performed a logged action.
+    actors = User.objects.filter(audit_actions__isnull=False).distinct().order_by('first_name', 'last_name')
+
+    return render(request, 'accounts/audit_log.html', {
+        'page_obj': page_obj,
+        'entries': page_obj.object_list,
+        'categories': AuditLogEntry.Category.choices,
+        'actors': actors,
+        'selected_category': category,
+        'selected_actor': actor_id,
+        'date_from': date_from,
+        'date_to': date_to,
+    })
