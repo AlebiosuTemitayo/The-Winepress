@@ -13,6 +13,7 @@ from .forms import (
     MemberProfileForm,
     RegisterForm,
     RoleChangeForm,
+    UserNameForm,
 )
 from .models import AuditLogEntry, Permission
 
@@ -151,14 +152,17 @@ def directory_view(request):
 def profile_edit_view(request):
     profile = request.user.profile
     if request.method == 'POST':
-        form = MemberProfileForm(request.POST, instance=profile)
-        if form.is_valid():
+        name_form = UserNameForm(request.POST, instance=request.user)
+        form = MemberProfileForm(request.POST, request.FILES, instance=profile)
+        if name_form.is_valid() and form.is_valid():
+            name_form.save()
             form.save()
             messages.success(request, 'Your profile has been updated.')
             return redirect('accounts:profile_edit')
     else:
+        name_form = UserNameForm(instance=request.user)
         form = MemberProfileForm(instance=profile)
-    return render(request, 'accounts/profile_edit.html', {'form': form})
+    return render(request, 'accounts/profile_edit.html', {'form': form, 'name_form': name_form, 'profile': profile})
 
 
 @admin_required

@@ -2,33 +2,114 @@
 {% block title %}My Profile — The Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-lg">
-    <h1 class="text-2xl font-semibold text-tf-white mb-1">My Profile</h1>
-    <p class="text-tf-muted text-sm mb-6">{{ user.get_full_name|default:user.email }} · {{ user.get_role_display }}</p>
+<div class="max-w-2xl mx-auto">
 
-    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6">
-        <form method="post" class="space-y-5">
-            {% csrf_token %}
-            <div>
-                <label class="block text-sm text-tf-muted mb-2">Skills</label>
-                <div class="space-y-2">
-                    {% for checkbox in form.skills %}
-                    <label class="flex items-center gap-2 text-sm text-tf-white">
-                        {{ checkbox.tag }}
-                        {{ checkbox.choice_label }}
-                    </label>
-                    {% endfor %}
-                </div>
+    <!-- Cover + Avatar -->
+    <div class="relative mb-16">
+        <div class="h-32 md:h-40 rounded-xl bg-gradient-to-r from-tf-gold to-tf-gold-light"></div>
+        <div class="absolute -bottom-12 left-6 flex items-end gap-4">
+            <div class="w-24 h-24 rounded-full border-4 border-tf-surface bg-tf-gold overflow-hidden flex items-center justify-center flex-shrink-0">
+                {% if profile.avatar %}
+                <img src="{{ profile.avatar.url }}" alt="Your profile photo" class="w-full h-full object-cover">
+                {% else %}
+                <span class="text-white font-bold text-3xl">{{ user.first_name|first|default:user.email|first|upper }}</span>
+                {% endif %}
             </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1">Notes</label>
-                {{ form.notes }}
-            </div>
-            <button type="submit"
-                class="bg-tf-gold hover:bg-tf-gold-light text-tf-black font-medium px-5 py-2 rounded-md transition">
-                Save profile
-            </button>
-        </form>
+        </div>
+        <button type="button" onclick="wpToggleProfileEdit()" id="wp-edit-toggle-btn"
+            class="absolute -bottom-12 right-2 bg-tf-charcoal border border-tf-border hover:border-tf-gold text-tf-white text-sm font-medium px-4 py-2 rounded-lg transition flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">edit</span>
+            Edit Profile
+        </button>
     </div>
+
+    <!-- View mode -->
+    <div id="wp-profile-view">
+        <h1 class="text-2xl font-bold text-tf-white">{{ user.get_full_name|default:user.email }}</h1>
+        <div class="flex items-center gap-2 mt-1 mb-6">
+            <span class="px-2 py-0.5 bg-tf-gold text-white text-[10px] font-bold uppercase tracking-wider rounded-full">{{ user.get_role_display }}</span>
+            <span class="text-tf-muted text-sm">{{ user.email }}</span>
+        </div>
+
+        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6 mb-4">
+            <h2 class="text-sm font-bold uppercase tracking-widest text-tf-muted mb-3">Skills</h2>
+            {% if profile.skills %}
+            <div class="flex flex-wrap gap-2">
+                {% for skill in profile.skill_labels %}
+                <span class="px-3 py-1 bg-tf-surface border border-tf-border rounded-full text-sm text-tf-white">{{ skill }}</span>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-sm text-tf-muted">No skills added yet.</p>
+            {% endif %}
+        </div>
+
+        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6">
+            <h2 class="text-sm font-bold uppercase tracking-widest text-tf-muted mb-3">Notes</h2>
+            <p class="text-sm text-tf-white">{{ profile.notes|default:"No notes added yet."|linebreaksbr }}</p>
+        </div>
+    </div>
+
+    <!-- Edit mode (hidden by default) -->
+    <div id="wp-profile-edit" class="hidden">
+        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6">
+            <form method="post" enctype="multipart/form-data" class="space-y-5">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-sm text-tf-muted mb-1">Profile photo</label>
+                    {{ form.avatar }}
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm text-tf-muted mb-1">First name</label>
+                        {{ name_form.first_name }}
+                    </div>
+                    <div>
+                        <label class="block text-sm text-tf-muted mb-1">Last name</label>
+                        {{ name_form.last_name }}
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm text-tf-muted mb-2">Skills</label>
+                    <div class="space-y-2">
+                        {% for checkbox in form.skills %}
+                        <label class="flex items-center gap-2 text-sm text-tf-white">
+                            {{ checkbox.tag }}
+                            {{ checkbox.choice_label }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm text-tf-muted mb-1">Notes</label>
+                    {{ form.notes }}
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="submit"
+                        class="bg-tf-gold hover:bg-tf-gold-light text-white font-medium px-5 py-2 rounded-lg transition">
+                        Save profile
+                    </button>
+                    <button type="button" onclick="wpToggleProfileEdit()"
+                        class="text-sm text-tf-muted hover:text-tf-white px-4 py-2 transition">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
 </div>
+
+<script>
+    function wpToggleProfileEdit() {
+        document.getElementById('wp-profile-view').classList.toggle('hidden');
+        document.getElementById('wp-profile-edit').classList.toggle('hidden');
+        document.getElementById('wp-edit-toggle-btn').classList.toggle('hidden');
+    }
+    {% if form.errors or name_form.errors %}
+    // If the form was just submitted with errors, open edit mode automatically
+    // so the person can see what needs fixing instead of landing back on view mode.
+    wpToggleProfileEdit();
+    {% endif %}
+</script>
 {% endblock %}

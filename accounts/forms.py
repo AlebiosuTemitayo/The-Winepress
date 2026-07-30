@@ -83,6 +83,22 @@ class EmailLoginForm(forms.Form):
 CHECKBOX_CLASSES = 'rounded border-tf-border bg-tf-charcoal text-tf-gold focus:ring-tf-gold'
 
 
+class UserNameForm(forms.ModelForm):
+    """
+    Edits the User model's own first/last name — separate from
+    MemberProfileForm, which only ever touched the linked MemberProfile
+    (skills/notes). Without this, there was no way to set your name after
+    account creation via createsuperuser/shell, which don't ask for one.
+    """
+    class Meta:
+        model = User
+        fields = ('first_name', 'last_name')
+        widgets = {
+            'first_name': forms.TextInput(attrs={'class': TEXT_INPUT_CLASSES, 'placeholder': 'First name'}),
+            'last_name': forms.TextInput(attrs={'class': TEXT_INPUT_CLASSES, 'placeholder': 'Last name'}),
+        }
+
+
 class MemberProfileForm(forms.ModelForm):
     skills = forms.MultipleChoiceField(
         choices=MemberProfile.Skill.choices,
@@ -92,8 +108,14 @@ class MemberProfileForm(forms.ModelForm):
 
     class Meta:
         model = MemberProfile
-        fields = ('skills', 'notes')
+        fields = ('avatar', 'skills', 'notes')
         widgets = {
+            'avatar': forms.ClearableFileInput(attrs={
+                'class': 'text-sm text-tf-white file:mr-3 file:py-1.5 file:px-3 file:rounded-lg '
+                         'file:border-0 file:bg-tf-gold file:text-white file:text-sm file:font-medium '
+                         'hover:file:bg-tf-gold-light file:cursor-pointer cursor-pointer',
+                'accept': 'image/*',
+            }),
             'notes': forms.Textarea(attrs={
                 'class': TEXT_INPUT_CLASSES, 'rows': 3,
                 'placeholder': 'Anything else worth noting (optional)',

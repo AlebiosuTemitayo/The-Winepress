@@ -109,6 +109,7 @@ class MemberProfile(models.Model):
     user = models.OneToOneField(
         User, on_delete=models.CASCADE, related_name='profile',
     )
+    avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
     skills = models.JSONField(default=list, blank=True)
     notes = models.TextField(
         blank=True,
