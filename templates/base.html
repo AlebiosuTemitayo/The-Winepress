@@ -6,6 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}The Winepress{% endblock %}</title>
 
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <meta name="theme-color" content="#b8860b">
+    <link rel="apple-touch-icon" href="{% static 'icons/apple-touch-icon.png' %}">
+    <link rel="icon" type="image/png" href="{% static 'icons/icon-192.png' %}">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -130,6 +135,34 @@
                 });
             });
         }
+
+        // PWA install prompt — Chrome/Edge/Android fire this event when the
+        // app is installable (manifest + service worker + https all present).
+        // Safari/iOS doesn't support this event; there, "Add to Home Screen"
+        // via the Share menu is the only install path, which we can't
+        // trigger programmatically — the button simply won't appear there.
+        let wpDeferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            wpDeferredInstallPrompt = e;
+            const btn = document.getElementById('wp-install-btn');
+            if (btn) btn.classList.remove('hidden');
+        });
+
+        function wpInstallApp() {
+            if (!wpDeferredInstallPrompt) return;
+            wpDeferredInstallPrompt.prompt();
+            wpDeferredInstallPrompt.userChoice.finally(function () {
+                wpDeferredInstallPrompt = null;
+                const btn = document.getElementById('wp-install-btn');
+                if (btn) btn.classList.add('hidden');
+            });
+        }
+
+        window.addEventListener('appinstalled', function () {
+            const btn = document.getElementById('wp-install-btn');
+            if (btn) btn.classList.add('hidden');
+        });
 
         function wpUpdateOfflineBanner() {
             var banner = document.getElementById('wp-offline-banner');

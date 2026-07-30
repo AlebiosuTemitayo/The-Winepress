@@ -12,12 +12,18 @@
 // same-origin GET response is cached as you browse, so pages become
 // available offline automatically just by visiting them once while online.
 
-const CACHE_NAME = 'winepress-offline-v1';
+const CACHE_NAME = 'winepress-offline-v2';
 const OFFLINE_URL = '/offline/';
+const PRECACHE_URLS = [
+    OFFLINE_URL,
+    '/static/manifest.json',
+    '/static/icons/icon-192.png',
+    '/static/icons/icon-512.png',
+];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => cache.add(OFFLINE_URL))
+        caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS))
     );
     self.skipWaiting();
 });

@@ -97,6 +97,12 @@
         {% endif %}
     </nav>
 
+    <button id="wp-install-btn" onclick="wpInstallApp()" type="button"
+        class="hidden mx-4 mb-2 flex items-center justify-center gap-2 bg-tf-gold hover:bg-tf-gold-light text-white text-sm font-medium py-2 rounded-lg transition">
+        <span class="material-symbols-outlined text-[18px]">install_mobile</span>
+        Install App
+    </button>
+
     <div class="px-6 py-4 border-t border-tf-border flex items-center gap-3">
         <div class="w-8 h-8 bg-tf-gold rounded-full flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
             {{ user.first_name|first|default:user.email|first|upper }}

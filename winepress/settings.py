@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -20,15 +21,34 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-v)2&^p76@6pl$v&-q%#7vpfa^75khdjdnn)_+wj#(6=^-)w(x8'
+# In Codespaces (no SECRET_KEY env var set), falls back to the original dev
+# key so nothing changes locally. On Render, set a real SECRET_KEY env var —
+# the app will refuse to start with the fallback key if DEBUG is off, as a
+# safety net against accidentally deploying with the dev key.
+SECRET_KEY = os.environ.get(
+    'SECRET_KEY',
+    'django-insecure-v)2&^p76@6pl$v&-q%#7vpfa^75khdjdnn)_+wj#(6=^-)w(x8',
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Defaults to True (Codespace/local behavior unchanged). On Render, set the
+# env var DEBUG=False.
+DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver', '.app.github.dev']
+if not DEBUG and SECRET_KEY.startswith('django-insecure-'):
+    raise RuntimeError(
+        'DEBUG is False but SECRET_KEY is still the default dev key. '
+        'Set a real SECRET_KEY environment variable before deploying.'
+    )
+
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver', '.app.github.dev', '.onrender.com']
+_extra_hosts = os.environ.get('ALLOWED_HOSTS', '')
+if _extra_hosts:
+    ALLOWED_HOSTS += [h.strip() for h in _extra_hosts.split(',') if h.strip()]
 
 CSRF_TRUSTED_ORIGINS = [
     'https://*.app.github.dev',
+    'https://*.onrender.com',
     'https://localhost:8000',
     'http://localhost:8000',
 ]
@@ -55,6 +75,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -86,12 +107,20 @@ WSGI_APPLICATION = 'winepress.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
+#
+# Local/Codespace: no DATABASE_URL set, so this falls back to the same
+# SQLite file as always — nothing changes for local development.
+# Render + Neon: DATABASE_URL is set as an env var (Neon gives you this
+# connection string), and dj_database_url parses it automatically.
+
+import dj_database_url
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': dj_database_url.config(
+        default=f'sqlite:///{BASE_DIR / "db.sqlite3"}',
+        conn_max_age=600,
+        conn_health_checks=True,
+    )
 }
 
 
@@ -131,6 +160,17 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+# Where `collectstatic` gathers files for Whitenoise to serve in production.
+# Not used locally (runserver serves straight from STATICFILES_DIRS).
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
+    },
+}
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
