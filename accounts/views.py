@@ -246,6 +246,43 @@ def member_management_view(request):
 
 
 @admin_required
+def member_delete_view(request, user_id):
+    target = get_object_or_404(User, id=user_id)
+
+    if target == request.user:
+        messages.error(request, "You can't delete your own account while logged in as it.")
+        return redirect('accounts:member_management')
+
+    if target.is_admin_role:
+        other_admins = User.objects.filter(role=User.Role.ADMIN, status=User.Status.APPROVED).exclude(id=target.id)
+        if not other_admins.exists():
+            messages.error(request, "You can't delete the last remaining Admin account.")
+            return redirect('accounts:member_management')
+
+    if request.method == 'POST':
+        name = target.get_full_name() or target.email
+        email = target.email
+        target.delete()
+        AuditLogEntry.log(
+            request.user, AuditLogEntry.Action.ACCOUNT_DELETED,
+            detail=f'{name} ({email})',
+        )
+        messages.info(request, f'"{name}" has been permanently deleted.')
+        return redirect('accounts:member_management')
+
+    # Impact preview. As of this update, comments/event assignments/attendance
+    # are preserved (shown as "Removed user") rather than deleted along with
+    # the account — only their personal in-app notifications go away, since
+    # those aren't meaningful to anyone else.
+    from tasks.models import Notification
+
+    impact = {
+        'notifications': Notification.objects.filter(recipient=target).count(),
+    }
+    return render(request, 'accounts/member_confirm_delete.html', {'target': target, 'impact': impact})
+
+
+@admin_required
 def member_permissions_view(request, user_id):
     target = get_object_or_404(User, id=user_id, status=User.Status.APPROVED)
 

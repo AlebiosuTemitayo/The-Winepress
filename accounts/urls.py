@@ -17,6 +17,7 @@ urlpatterns = [
     path('pending/', views.pending_review_view, name='pending_review'),
     path('members/', views.member_management_view, name='member_management'),
     path('members/<int:user_id>/permissions/', views.member_permissions_view, name='member_permissions'),
+    path('members/<int:user_id>/delete/', views.member_delete_view, name='member_delete'),
     path('audit-log/', views.audit_log_view, name='audit_log'),
 
     # Forgot / reset password (Django's built-in flow, themed templates)

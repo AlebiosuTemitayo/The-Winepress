@@ -93,7 +93,10 @@
             {% for comment in task.comments.all %}
             <div class="text-sm">
                 <p class="text-tf-white">{{ comment.body }}</p>
-                <p class="text-xs text-tf-muted">{{ comment.author.get_full_name|default:comment.author.email }} · {{ comment.created_at|date:"M j, Y g:i A" }}</p>
+                <p class="text-xs text-tf-muted">
+                    {% if comment.author %}{{ comment.author.get_full_name|default:comment.author.email }}{% else %}Removed user{% endif %}
+                    · {{ comment.created_at|date:"M j, Y g:i A" }}
+                </p>
             </div>
             {% empty %}
             <p class="text-sm text-tf-muted">No comments yet.</p>

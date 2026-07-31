@@ -65,7 +65,7 @@
                 <h2 class="text-sm font-medium text-tf-white mb-1">Attendance</h2>
                 <p class="text-xs text-tf-muted">
                     {{ attendance.count }} checked in
-                    {% if attendance %} — {% for a in attendance|slice:":5" %}{{ a.user.get_full_name|default:a.user.email }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if attendance.count > 5 %} +{{ attendance.count|add:"-5" }} more{% endif %}{% endif %}
+                    {% if attendance %} — {% for a in attendance|slice:":5" %}{% if a.user %}{{ a.user.get_full_name|default:a.user.email }}{% else %}Removed user{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% if attendance.count > 5 %} +{{ attendance.count|add:"-5" }} more{% endif %}{% endif %}
                 </p>
             </div>
             {% if is_checked_in %}
@@ -133,7 +133,7 @@
             {% for assignment in assignments %}
             <div class="flex items-center justify-between text-sm py-1.5 border-b border-tf-border last:border-0">
                 <div>
-                    <span class="text-tf-white">{{ assignment.user.get_full_name|default:assignment.user.email }}</span>
+                    <span class="text-tf-white">{% if assignment.user %}{{ assignment.user.get_full_name|default:assignment.user.email }}{% else %}Removed user{% endif %}</span>
                     {% if assignment.note %}<span class="text-tf-muted ml-2">— {{ assignment.note }}</span>{% endif %}
                 </div>
                 {% if can_edit %}

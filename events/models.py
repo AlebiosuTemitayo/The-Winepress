@@ -81,7 +81,7 @@ class EventTimelineItem(models.Model):
 class EventAssignment(models.Model):
     """A member assigned to help with an event."""
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='assignments')
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='event_assignments')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='event_assignments')
     note = models.CharField(max_length=255, blank=True, help_text='Their role for this event, e.g. "Camera 2"')
     assigned_at = models.DateTimeField(auto_now_add=True)
 
@@ -98,7 +98,7 @@ class EventAssignment(models.Model):
 class EventAttendance(models.Model):
     """A member checking themselves in as present at an event."""
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='attendance')
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='event_attendance')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='event_attendance')
     checked_in_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

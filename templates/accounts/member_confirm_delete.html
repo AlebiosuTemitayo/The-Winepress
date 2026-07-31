@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Delete Account — The Winepress{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+    <h1 class="text-2xl font-semibold text-tf-white mb-1">Delete Account</h1>
+    <p class="text-tf-muted text-sm mb-6">
+        You're about to permanently delete <strong class="text-tf-white">{{ target.get_full_name|default:target.email }}</strong>
+        ({{ target.email }}, {{ target.get_role_display }}).
+    </p>
+
+    <p class="text-sm text-tf-muted mb-6">
+        The account itself cannot be recovered once deleted — they'd need to register again from scratch.
+    </p>
+
+    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-5 mb-5">
+        <h2 class="text-sm font-bold uppercase tracking-widest text-tf-muted mb-3">What happens to their data</h2>
+        <p class="text-sm text-tf-white mb-3">
+            Their tasks, events, comments, and inventory history all stay fully intact — anywhere they were
+            involved will simply show <span class="italic">"Removed user"</span> in place of their name.
+            Nothing they created or contributed gets deleted.
+        </p>
+        <p class="text-sm text-tf-white">
+            The only thing removed is their {{ impact.notifications }} personal in-app notification{{ impact.notifications|pluralize }},
+            since those aren't meaningful to anyone but them.
+        </p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="flex items-center gap-2">
+            <button type="submit"
+                class="bg-red-600 hover:bg-red-700 text-white font-medium px-5 py-2 rounded-lg transition">
+                Yes, permanently delete this account
+            </button>
+            <a href="{% url 'accounts:member_management' %}"
+                class="text-sm text-tf-muted hover:text-tf-white px-4 py-2 transition">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

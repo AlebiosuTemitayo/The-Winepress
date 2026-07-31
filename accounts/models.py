@@ -232,6 +232,7 @@ class AuditLogEntry(models.Model):
         PERMISSION_GRANTED = 'permission_granted', 'Permission Granted'
         PERMISSION_REVOKED = 'permission_revoked', 'Permission Revoked'
         PERMISSION_EXPIRED = 'permission_expired', 'Permission Auto-Expired'
+        ACCOUNT_DELETED = 'account_deleted', 'Account Deleted'
         # Tasks (Stage 8 addition)
         TASK_CREATED = 'task_created', 'Task Created'
         TASK_EDITED = 'task_edited', 'Task Edited'
@@ -265,6 +266,7 @@ class AuditLogEntry(models.Model):
         Action.PERMISSION_GRANTED: Category.MEMBER,
         Action.PERMISSION_REVOKED: Category.MEMBER,
         Action.PERMISSION_EXPIRED: Category.MEMBER,
+        Action.ACCOUNT_DELETED: Category.MEMBER,
         Action.TASK_CREATED: Category.TASK,
         Action.TASK_EDITED: Category.TASK,
         Action.TASK_DELETED: Category.TASK,
