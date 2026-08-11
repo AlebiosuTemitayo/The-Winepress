@@ -44,7 +44,7 @@
             <div class="space-y-1.5">
                 {% for event in day.events %}
                 <a href="{% url 'events:event_detail' event_id=event.id %}"
-                   class="block text-xs px-2 py-1.5 rounded bg-tf-gold/10 border border-tf-gold/30 text-tf-gold-light hover:bg-tf-gold/20">
+                   class="block text-xs px-2 py-1.5 rounded bg-amber-400/15 border border-amber-500/30 text-[#8a5a0a] hover:bg-amber-400/25 truncate">
                     {{ event.title }}
                 </a>
                 {% endfor %}

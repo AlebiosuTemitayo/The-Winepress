@@ -3,7 +3,7 @@
 
 {% block content %}
 <div class="max-w-2xl">
-    <a href="{% url 'accounts:member_management' %}" class="text-xs text-tf-muted hover:text-tf-gold-light">&larr; Back to members</a>
+    <a href="{% url 'accounts:member_management' %}" class="text-xs text-tf-muted hover:text-tf-gold transition">&larr; Back to members</a>
     <h1 class="text-2xl font-semibold text-tf-white mt-2 mb-1">
         Permissions — {{ target.get_full_name|default:target.email }}
     </h1>
@@ -20,14 +20,14 @@
                 </p>
                 <p class="text-xs text-tf-muted">Granted {{ perm.granted_at|date:"M j, Y" }}{% if perm.granted_by %} by {{ perm.granted_by.get_full_name|default:perm.granted_by.email }}{% endif %}</p>
                 {% if perm.expires_at %}
-                <p class="text-xs text-tf-gold-light">Expires {{ perm.expires_at|date:"M j, Y g:i A" }} (auto-revoked)</p>
+                <p class="text-xs text-tf-gold">Expires {{ perm.expires_at|date:"M j, Y g:i A" }} (auto-revoked)</p>
                 {% endif %}
             </div>
             <form method="post">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="revoke">
                 <input type="hidden" name="permission_id" value="{{ perm.id }}">
-                <button type="submit" class="text-xs border border-red-500/40 text-red-300 hover:bg-red-500/10 px-3 py-1 rounded-md transition">
+                <button type="submit" class="text-xs border border-red-500/40 text-tf-red hover:bg-red-500/10 px-3 py-1 rounded-md transition">
                     Revoke
                 </button>
             </form>

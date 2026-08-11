@@ -41,17 +41,33 @@ if not DEBUG and SECRET_KEY.startswith('django-insecure-'):
         'Set a real SECRET_KEY environment variable before deploying.'
     )
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver', '.app.github.dev', '.onrender.com']
+# Hostnames vary per environment (local, Codespaces, Render, the Freebuff
+# preview). Extra hosts can be added at runtime without editing code via the
+# ALLOWED_HOSTS env var (comma-separated).
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver', '.app.github.dev', '.onrender.com', '.daytonaproxy01.net']
 _extra_hosts = os.environ.get('ALLOWED_HOSTS', '')
 if _extra_hosts:
     ALLOWED_HOSTS += [h.strip() for h in _extra_hosts.split(',') if h.strip()]
 
+# Django checks the Origin header of HTTPS requests against this list for
+# every POST (login, forms, etc.), so the Freebuff preview origin must be
+# present here or the preview host gets CSRF rejections. Add preview origins
+# at runtime via the CSRF_TRUSTED_ORIGINS env var (comma-separated).
 CSRF_TRUSTED_ORIGINS = [
-    'https://*.app.github.dev',
-    'https://*.onrender.com',
+    # Leading-dot form matches the domain AND every subdomain (e.g.
+    # 8000-<workspace-id>.daytonaproxy01.net). Note: plain Django 6 treats
+    # these as exact origins and the 'https://*.host' form matches nothing;
+    # winepress.middleware.TrustedOriginCsrfMiddleware fixes both.
+    'https://.app.github.dev',
+    'https://.onrender.com',
+    # Freebuff preview hostname: <port>-<workspace-id>.daytonaproxy01.net
+    'https://.daytonaproxy01.net',
     'https://localhost:8000',
     'http://localhost:8000',
 ]
+_extra_origins = os.environ.get('CSRF_TRUSTED_ORIGINS', '')
+if _extra_origins:
+    CSRF_TRUSTED_ORIGINS += [o.strip() for o in _extra_origins.split(',') if o.strip()]
 
 
 # Application definition
@@ -78,7 +94,9 @@ MIDDLEWARE = [
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
+    # Subclass of CsrfViewMiddleware that matches wildcard
+    # CSRF_TRUSTED_ORIGINS entries (see winepress/middleware.py).
+    'winepress.middleware.TrustedOriginCsrfMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -97,6 +115,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'tasks.context_processors.unread_notifications',
+                'accounts.context_processors.active_theme',
             ],
         },
     },

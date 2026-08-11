@@ -1,0 +1,133 @@
+<div class="relative" id="tf-theme-wrap">
+    <button type="button" id="tf-theme-btn" title="Appearance" aria-label="Appearance"
+        class="relative text-tf-muted hover:text-tf-gold hover:bg-tf-surface transition p-2 rounded-lg flex items-center">
+        <span class="material-symbols-outlined text-[20px]">palette</span>
+    </button>
+
+    <div id="tf-theme-menu" class="hidden absolute right-0 top-full mt-2 tf-card p-2 w-56 z-50">
+        <p class="px-2.5 pt-1.5 pb-2 text-[9px] uppercase tracking-[0.2em] text-tf-muted font-bold">Appearance</p>
+
+        <button type="button" data-theme-key="golden" class="tf-theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-sm text-tf-white hover:bg-tf-surface transition">
+            <span class="flex -space-x-1.5">
+                <span class="w-3.5 h-3.5 rounded-full border border-black/10 shadow-sm" style="background:#f6f2e9"></span>
+                <span class="w-3.5 h-3.5 rounded-full border border-black/10 shadow-sm" style="background:#b47a16"></span>
+            </span>
+            <span class="flex-1">Golden Hour</span>
+            <span class="material-symbols-outlined text-[16px] text-tf-gold tf-theme-check" style="display:none">check</span>
+        </button>
+        <button type="button" data-theme-key="midnight" class="tf-theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-sm text-tf-white hover:bg-tf-surface transition">
+            <span class="flex -space-x-1.5">
+                <span class="w-3.5 h-3.5 rounded-full border border-white/30 shadow-sm" style="background:#0b1220"></span>
+                <span class="w-3.5 h-3.5 rounded-full border border-white/30 shadow-sm" style="background:#e3ae4a"></span>
+            </span>
+            <span class="flex-1">Midnight</span>
+            <span class="material-symbols-outlined text-[16px] text-tf-gold tf-theme-check" style="display:none">check</span>
+        </button>
+        <button type="button" data-theme-key="emerald" class="tf-theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-sm text-tf-white hover:bg-tf-surface transition">
+            <span class="flex -space-x-1.5">
+                <span class="w-3.5 h-3.5 rounded-full border border-white/30 shadow-sm" style="background:#0b1512"></span>
+                <span class="w-3.5 h-3.5 rounded-full border border-white/30 shadow-sm" style="background:#34d399"></span>
+            </span>
+            <span class="flex-1">Emerald</span>
+            <span class="material-symbols-outlined text-[16px] text-tf-gold tf-theme-check" style="display:none">check</span>
+        </button>
+        <button type="button" data-theme-key="royal" class="tf-theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-sm text-tf-white hover:bg-tf-surface transition">
+            <span class="flex -space-x-1.5">
+                <span class="w-3.5 h-3.5 rounded-full border border-white/30 shadow-sm" style="background:#100d1f"></span>
+                <span class="w-3.5 h-3.5 rounded-full border border-white/30 shadow-sm" style="background:#a78bfa"></span>
+            </span>
+            <span class="flex-1">Royal</span>
+            <span class="material-symbols-outlined text-[16px] text-tf-gold tf-theme-check" style="display:none">check</span>
+        </button>
+        <button type="button" data-theme-key="dawn" class="tf-theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-sm text-tf-white hover:bg-tf-surface transition">
+            <span class="flex -space-x-1.5">
+                <span class="w-3.5 h-3.5 rounded-full border border-black/10 shadow-sm" style="background:#f4f6fa"></span>
+                <span class="w-3.5 h-3.5 rounded-full border border-black/10 shadow-sm" style="background:#3b76c4"></span>
+            </span>
+            <span class="flex-1">Dawn</span>
+            <span class="material-symbols-outlined text-[16px] text-tf-gold tf-theme-check" style="display:none">check</span>
+        </button>
+        <button type="button" data-theme-key="sunset" class="tf-theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-sm text-tf-white hover:bg-tf-surface transition">
+            <span class="flex -space-x-1.5">
+                <span class="w-3.5 h-3.5 rounded-full border border-white/30 shadow-sm" style="background:#1b0f16"></span>
+                <span class="w-3.5 h-3.5 rounded-full border border-white/30 shadow-sm" style="background:#f0a06a"></span>
+            </span>
+            <span class="flex-1">Sunset</span>
+            <span class="material-symbols-outlined text-[16px] text-tf-gold tf-theme-check" style="display:none">check</span>
+        </button>
+        <button type="button" data-theme-key="paper" class="tf-theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-sm text-tf-white hover:bg-tf-surface transition">
+            <span class="flex -space-x-1.5">
+                <span class="w-3.5 h-3.5 rounded-full border border-black/10 shadow-sm" style="background:#fafafa"></span>
+                <span class="w-3.5 h-3.5 rounded-full border border-black/10 shadow-sm" style="background:#55637a"></span>
+            </span>
+            <span class="flex-1">Paper</span>
+            <span class="material-symbols-outlined text-[16px] text-tf-gold tf-theme-check" style="display:none">check</span>
+        </button>
+    </div>
+</div>
+
+<script>
+(function () {
+    var btn = document.getElementById('tf-theme-btn');
+    var menu = document.getElementById('tf-theme-menu');
+    if (!btn || !menu) return;
+
+    function current() {
+        return document.documentElement.getAttribute('data-theme') || 'golden';
+    }
+    function syncChecks() {
+        var active = current();
+        menu.querySelectorAll('.tf-theme-opt').forEach(function (opt) {
+            var check = opt.querySelector('.tf-theme-check');
+            if (check) check.style.display = opt.getAttribute('data-theme-key') === active ? '' : 'none';
+        });
+    }
+
+    btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        menu.classList.toggle('hidden');
+        if (!menu.classList.contains('hidden')) syncChecks();
+    });
+    document.addEventListener('click', function (e) {
+        var wrap = document.getElementById('tf-theme-wrap');
+        if (wrap && !wrap.contains(e.target)) menu.classList.add('hidden');
+    });
+
+    function getCookie(name) {
+        var match = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+        return match ? match.pop() : '';
+    }
+
+    menu.querySelectorAll('.tf-theme-opt').forEach(function (opt) {
+        opt.addEventListener('click', function () {
+            var key = opt.getAttribute('data-theme-key');
+            document.documentElement.setAttribute('data-theme', key);
+            try { localStorage.setItem('tf-theme', key); } catch (e) {}
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) {
+                var bg = getComputedStyle(document.documentElement).getPropertyValue('--tf-black').trim();
+                if (bg) meta.setAttribute('content', bg);
+            }
+            syncChecks();
+            menu.classList.add('hidden');
+
+            // Signed-in: persist on the account too, so the theme follows the
+            // user across devices. The CSRF cookie is always present wherever
+            // this picker renders (the topbar logout form / auth forms set it).
+            {% if user.is_authenticated %}
+            var csrftoken = getCookie('csrftoken');
+            if (csrftoken) {
+                fetch("{% url 'accounts:set_theme' %}", {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken,
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: 'theme=' + encodeURIComponent(key),
+                });
+            }
+            {% endif %}
+        });
+    });
+})();
+</script>

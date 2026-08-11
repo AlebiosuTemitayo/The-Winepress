@@ -15,7 +15,7 @@
 
     {% if results.tasks %}
     <div class="mb-6">
-        <h2 class="text-xs font-medium text-tf-gold-light uppercase tracking-wider mb-2">Tasks</h2>
+        <h2 class="text-xs font-medium text-tf-gold uppercase tracking-wider mb-2">Tasks</h2>
         <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
             {% for task in results.tasks %}
             <a href="{% url 'tasks:task_detail' task_id=task.id %}" class="block px-5 py-3 hover:bg-tf-surface transition">
@@ -29,7 +29,7 @@
 
     {% if results.events %}
     <div class="mb-6">
-        <h2 class="text-xs font-medium text-tf-gold-light uppercase tracking-wider mb-2">Events</h2>
+        <h2 class="text-xs font-medium text-tf-gold uppercase tracking-wider mb-2">Events</h2>
         <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
             {% for event in results.events %}
             <a href="{% url 'events:event_detail' event_id=event.id %}" class="block px-5 py-3 hover:bg-tf-surface transition">
@@ -43,7 +43,7 @@
 
     {% if results.members %}
     <div class="mb-6">
-        <h2 class="text-xs font-medium text-tf-gold-light uppercase tracking-wider mb-2">Members</h2>
+        <h2 class="text-xs font-medium text-tf-gold uppercase tracking-wider mb-2">Members</h2>
         <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
             {% for member in results.members %}
             <div class="px-5 py-3">
@@ -57,7 +57,7 @@
 
     {% if results.equipment %}
     <div class="mb-6">
-        <h2 class="text-xs font-medium text-tf-gold-light uppercase tracking-wider mb-2">Equipment</h2>
+        <h2 class="text-xs font-medium text-tf-gold uppercase tracking-wider mb-2">Equipment</h2>
         <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
             {% for item in results.equipment %}
             <a href="{% url 'inventory:inventory_detail' item_id=item.id %}" class="block px-5 py-3 hover:bg-tf-surface transition">
@@ -71,7 +71,7 @@
 
     {% if results.sop %}
     <div class="mb-6">
-        <h2 class="text-xs font-medium text-tf-gold-light uppercase tracking-wider mb-2">SOP</h2>
+        <h2 class="text-xs font-medium text-tf-gold uppercase tracking-wider mb-2">SOP</h2>
         <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
             {% for page in results.sop %}
             <a href="{% url 'sop:page_detail' page_id=page.id %}" class="block px-5 py-3 hover:bg-tf-surface transition">

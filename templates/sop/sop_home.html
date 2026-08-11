@@ -25,7 +25,7 @@
     <div class="space-y-6">
         {% for category in categories %}
         <div>
-            <h2 class="text-sm font-medium text-tf-gold-light uppercase tracking-wider mb-2">{{ category.name }}</h2>
+            <h2 class="text-sm font-semibold text-tf-gold uppercase tracking-wider mb-2">{{ category.name }}</h2>
             <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
                 {% for page in category.pages.all %}
                 <a href="{% url 'sop:page_detail' page_id=page.id %}"

@@ -7,23 +7,23 @@
 
 {% block content %}
 <div class="max-w-md">
-    <h1 class="text-2xl font-semibold text-tf-white mb-1">Scan QR Code</h1>
+    <h1 class="font-display text-2xl font-bold text-tf-white mb-1">Scan QR Code</h1>
     <p class="text-tf-muted text-sm mb-6">
-        {% if event %}Scanning for <span class="text-tf-gold-light">{{ event.title }}</span>{% else %}Point your camera at an item's QR code{% endif %}
+        {% if event %}Scanning for <span class="text-tf-gold font-semibold">{{ event.title }}</span>{% else %}Point your camera at an item's QR code{% endif %}
     </p>
 
-    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-4 mb-4">
+    <div class="tf-card p-4 mb-4">
         <div id="qr-reader" class="rounded-lg overflow-hidden"></div>
         <p id="qr-reader-status" class="text-xs text-tf-muted text-center mt-3">Requesting camera access…</p>
     </div>
 
-    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-5">
+    <div class="tf-card p-5">
         <form method="get" action="{% url 'inventory:scan_result' %}" class="space-y-3">
-            <label class="block text-sm text-tf-muted">{{ manual_form.code.label }}</label>
+            <label class="block text-sm text-tf-muted font-medium">{{ manual_form.code.label }}</label>
             {{ manual_form.code }}
             {% if event %}<input type="hidden" name="event" value="{{ event.id }}">{% endif %}
-            <button type="submit" class="w-full bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium py-2 rounded-md transition">
-                Look up code
+            <button type="submit" class="w-full tf-btn-primary justify-center !py-2 text-sm">
+                <span class="material-symbols-outlined text-[16px]">search</span> Look up code
             </button>
         </form>
         <p class="text-xs text-tf-muted mt-3">No camera? Type the item's code (printed under its QR label) instead.</p>

@@ -14,7 +14,7 @@
                 <div>
                     <label class="block text-sm text-tf-muted mb-1">Category</label>
                     {{ form.category }}
-                    {% for error in form.category.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+                    {% for error in form.category.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
                 </div>
                 <div>
                     <label class="block text-sm text-tf-muted mb-1">Order (lower shows first)</label>
@@ -24,7 +24,7 @@
             <div>
                 <label class="block text-sm text-tf-muted mb-1">Title</label>
                 {{ form.title }}
-                {% for error in form.title.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+                {% for error in form.title.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
             </div>
             <div>
                 <label class="block text-sm text-tf-muted mb-1">Content (HTML)</label>
@@ -32,7 +32,7 @@
                 <p class="text-xs text-tf-muted mt-1">
                     Use &lt;h2&gt;, &lt;h3&gt;, &lt;p&gt;, &lt;ul&gt;/&lt;li&gt;, &lt;table&gt; — it's styled automatically to match the app.
                 </p>
-                {% for error in form.content.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+                {% for error in form.content.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
             </div>
 
             <div class="flex items-center gap-2 pt-2">
@@ -41,9 +41,9 @@
                     {% if mode == 'edit' %}Save changes{% else %}Publish page{% endif %}
                 </button>
                 {% if mode == 'edit' %}
-                <a href="{% url 'sop:page_detail' page_id=page.id %}" class="text-sm text-tf-muted hover:text-tf-gold-light">Cancel</a>
+                <a href="{% url 'sop:page_detail' page_id=page.id %}" class="text-sm text-tf-muted hover:text-tf-gold">Cancel</a>
                 {% else %}
-                <a href="{% url 'sop:home' %}" class="text-sm text-tf-muted hover:text-tf-gold-light">Cancel</a>
+                <a href="{% url 'sop:home' %}" class="text-sm text-tf-muted hover:text-tf-gold">Cancel</a>
                 {% endif %}
             </div>
         </form>

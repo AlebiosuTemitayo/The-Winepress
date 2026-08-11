@@ -3,6 +3,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
@@ -15,7 +16,7 @@ from .forms import (
     RoleChangeForm,
     UserNameForm,
 )
-from .models import AuditLogEntry, Permission
+from .models import AuditLogEntry, MemberProfile, Permission
 
 User = get_user_model()
 
@@ -101,6 +102,74 @@ def logout_view(request):
     return redirect('accounts:login')
 
 
+def _build_output_chart(weeks=8):
+    """Weekly content-output series for the dashboard glow chart.
+
+    Maps what the system actually tracks onto the team's content pipeline:
+      edited     = tasks completed that week (media work finished)
+      recordings = events held that week (service recordings)
+      activity   = audit-log actions that week (team actions)
+    """
+    from datetime import datetime, timedelta, time as dt_time
+
+    from django.utils import timezone
+
+    from events.models import Event
+    from tasks.models import Task
+
+    today = timezone.localdate()
+    buckets = []
+    for i in range(weeks - 1, -1, -1):
+        end = today - timedelta(days=i * 7)              # last day of the bucket (for labels)
+        start = timezone.make_aware(datetime.combine(end - timedelta(days=6), dt_time.min))
+        stop = timezone.make_aware(datetime.combine(end + timedelta(days=1), dt_time.min))
+        buckets.append((start, stop, end))
+
+    def count(qs, field, lo, hi):
+        return qs.filter(**{f'{field}__gte': lo, f'{field}__lt': hi}).count()
+
+    completed_tasks = Task.objects.filter(status=Task.Status.COMPLETED)
+    held_events = Event.objects.filter(status=Event.Status.COMPLETED)
+    audit = AuditLogEntry.objects.all()
+
+    edited = [count(completed_tasks, 'updated_at', lo, hi) for lo, hi, _ in buckets]
+    recordings = [count(held_events, 'event_date', lo, hi) for lo, hi, _ in buckets]
+    activity = [count(audit, 'created_at', lo, hi) for lo, hi, _ in buckets]
+
+    labels = [end.strftime('%b %d') for _, _, end in buckets]
+    return _render_chart(labels, [
+        ('edited', 'Videos edited', '#d99a2b', edited),
+        ('recordings', 'Service recordings', '#1e7a5f', recordings),
+        ('activity', 'Team actions', '#2f7fb8', activity),
+    ])
+
+
+def _render_chart(labels, series):
+    W, H, PAD_T, PAD_B, PAD_X = 640.0, 230.0, 20.0, 22.0, 12.0
+    n = len(labels)
+    all_values = [v for _, _, _, v in series]
+    max_v = max([max(values) for values in all_values] + [1])
+
+    def x(i):
+        return PAD_X + i * ((W - 2 * PAD_X) / max(n - 1, 1))
+
+    def y(v):
+        return H - PAD_B - (v / max_v) * (H - PAD_T - PAD_B)
+
+    out = []
+    for key, label, color, values in series:
+        pts = [{'x': round(x(i), 1), 'y': round(y(v), 1), 'v': v} for i, v in enumerate(values)]
+        line = 'M ' + ' L '.join(f"{p['x']},{p['y']}" for p in pts)
+        area = line + f" L {pts[-1]['x']},{H - PAD_B:.1f} L {pts[0]['x']},{H - PAD_B:.1f} Z"
+        out.append({
+            'key': key, 'label': label, 'color': color, 'values': values,
+            'line': line, 'area': area, 'points': pts,
+        })
+    gridlines = [round(H - PAD_B - (f / 100) * (H - PAD_T - PAD_B), 1) for f in (0, 25, 50, 75, 100)]
+    ticks = [{'x': round(x(i), 1), 'label': labels[i]} for i in range(n)]
+    return {'labels': labels, 'series': out, 'max': max_v, 'gridlines': gridlines, 'ticks': ticks}
+
+
 @login_required
 def dashboard_view(request):
     from django.utils import timezone
@@ -119,7 +188,52 @@ def dashboard_view(request):
 
     upcoming_events = Event.objects.filter(
         event_date__gte=timezone.now().date(), status=Event.Status.UPCOMING,
-    ).order_by('event_date')[:4]
+    ).order_by('event_date')[:5]
+    upcoming_events_count = Event.objects.filter(
+        event_date__gte=timezone.now().date(), status=Event.Status.UPCOMING,
+    ).count()
+
+    # Team by media role, derived from MemberProfile skills.
+    role_labels = {'camera': 'Camera', 'audio': 'Sound', 'livestream': 'Streaming', 'editing': 'Editing', 'setup': 'Setup'}
+    role_icons = {'camera': 'photo_camera', 'audio': 'graphic_eq', 'livestream': 'podcasts', 'editing': 'movie_edit', 'setup': 'handyman'}
+    role_order = ['camera', 'audio', 'livestream', 'editing', 'setup']
+    by_role = {r: [] for r in role_order}
+    done = {Task.Status.COMPLETED, Task.Status.CANCELLED}
+    profiles = MemberProfile.objects.select_related('user').filter(user__status=User.Status.APPROVED)
+    for profile in profiles:
+        for skill in profile.skills:
+            if skill not in by_role:
+                continue
+            open_for = Task.objects.filter(assigned_to=profile.user).exclude(status__in=done).count()
+            name = profile.user.get_full_name() or profile.user.email
+            by_role[skill].append({
+                'name': name,
+                'initials': ''.join(p[0] for p in name.split()[:2]).upper() or '?',
+                'id': profile.user.id,
+                'open_tasks': open_for,
+            })
+    team_by_role = [
+        {'key': r, 'label': role_labels[r], 'icon': role_icons[r],
+         'members': by_role[r][:4], 'count': len(by_role[r])}
+        for r in role_order
+    ]
+
+    # Availability: who's assigned to each upcoming service.
+    availability = []
+    for ev in upcoming_events[:4]:
+        assignments = ev.assignments.select_related('user').all()
+        availability.append({
+            'event': ev,
+            'assignments': [
+                {'name': (a.user.get_full_name() or a.user.email) if a.user else 'Removed user',
+                 'note': a.note, 'id': a.user_id}
+                for a in assignments
+            ],
+            'count': assignments.count(),
+        })
+
+    # Upload / editing pipeline: most recently touched tasks.
+    pipeline_tasks = Task.objects.select_related('assigned_to').order_by('-updated_at')[:6]
 
     recent_activity = AuditLogEntry.objects.select_related('actor', 'target_user')[:6]
 
@@ -127,10 +241,13 @@ def dashboard_view(request):
         'task_counts': task_counts,
         'open_tasks_count': open_tasks_count,
         'upcoming_events': upcoming_events,
-        'upcoming_events_count': Event.objects.filter(
-            event_date__gte=timezone.now().date(), status=Event.Status.UPCOMING,
-        ).count(),
+        'upcoming_events_count': upcoming_events_count,
         'recent_activity': recent_activity,
+        'team_by_role': team_by_role,
+        'availability': availability,
+        'pipeline_tasks': pipeline_tasks,
+        'members_count': User.objects.filter(status=User.Status.APPROVED).count(),
+        'chart': _build_output_chart(),
     }
     if request.user.is_admin_role:
         context['pending_approvals_count'] = User.objects.filter(status=User.Status.PENDING).count()
@@ -149,8 +266,47 @@ def directory_view(request):
 
 
 @login_required
+def set_theme_view(request):
+    """
+    Persists the signed-in user's chosen theme on their account so it
+    follows them across devices. This is a one-field, idempotent
+    preference write, and the picker JS sends it with the CSRF token
+    like every other POST in the app.
+    """
+    if request.method != 'POST':
+        return JsonResponse({'ok': False, 'error': 'POST only.'}, status=405)
+
+    theme = request.POST.get('theme', '')
+    valid = {value for value, _ in MemberProfile.Theme.choices}
+    if theme not in valid:
+        return JsonResponse({'ok': False, 'error': 'Unknown theme.'}, status=400)
+
+    profile = request.user.profile
+    profile.theme = theme
+    profile.save(update_fields=['theme'])
+    return JsonResponse({'ok': True})
+
+
+@login_required
 def profile_edit_view(request):
     profile = request.user.profile
+
+    # Real per-member stats for the profile header — computed from the same
+    # models the reports use, so the numbers always match the rest of the app.
+    from events.models import EventAssignment, EventAttendance
+    from tasks.models import Task
+
+    done = {Task.Status.COMPLETED, Task.Status.CANCELLED}
+    stats = {
+        'tasks_completed': Task.objects.filter(
+            assigned_to=request.user, status=Task.Status.COMPLETED,
+        ).count(),
+        'open_tasks': Task.objects.filter(assigned_to=request.user).exclude(status__in=done).count(),
+        'events_attended': EventAttendance.objects.filter(user=request.user).count(),
+        'events_assigned': EventAssignment.objects.filter(user=request.user).count(),
+        'member_since': request.user.date_joined,
+    }
+
     if request.method == 'POST':
         name_form = UserNameForm(request.POST, instance=request.user)
         form = MemberProfileForm(request.POST, request.FILES, instance=profile)
@@ -162,7 +318,9 @@ def profile_edit_view(request):
     else:
         name_form = UserNameForm(instance=request.user)
         form = MemberProfileForm(instance=profile)
-    return render(request, 'accounts/profile_edit.html', {'form': form, 'name_form': name_form, 'profile': profile})
+    return render(request, 'accounts/profile_edit.html', {
+        'form': form, 'name_form': name_form, 'profile': profile, 'stats': stats,
+    })
 
 
 @admin_required

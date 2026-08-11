@@ -3,7 +3,7 @@
 
 {% block content %}
 <div class="max-w-4xl">
-    <a href="{% url 'reports:dashboard' %}" class="text-xs text-tf-muted hover:text-tf-gold-light">&larr; Back to reports</a>
+    <a href="{% url 'reports:dashboard' %}" class="text-xs text-tf-muted hover:text-tf-gold">&larr; Back to reports</a>
     <div class="flex items-center justify-between mt-2 mb-6 flex-wrap gap-3">
         <h1 class="text-2xl font-semibold text-tf-white">Attendance Report</h1>
         <div class="flex items-center gap-2">
@@ -19,7 +19,7 @@
         </div>
     </div>
 
-    <h2 class="text-sm font-medium text-tf-gold-light uppercase tracking-wider mb-2">By Event</h2>
+    <h2 class="text-sm font-medium text-tf-gold uppercase tracking-wider mb-2">By Event</h2>
     <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border mb-8">
         {% for event in events %}
         <div class="flex items-center justify-between px-5 py-3">
@@ -27,19 +27,19 @@
                 <p class="text-sm text-tf-white">{{ event.title }}</p>
                 <p class="text-xs text-tf-muted">{{ event.event_date|date:"M j, Y" }}</p>
             </div>
-            <span class="text-sm text-tf-gold-light">{{ event.attendee_count }} checked in</span>
+            <span class="text-sm text-tf-gold">{{ event.attendee_count }} checked in</span>
         </div>
         {% empty %}
         <p class="text-sm text-tf-muted px-5 py-6">No events yet.</p>
         {% endfor %}
     </div>
 
-    <h2 class="text-sm font-medium text-tf-gold-light uppercase tracking-wider mb-2">By Member</h2>
+    <h2 class="text-sm font-medium text-tf-gold uppercase tracking-wider mb-2">By Member</h2>
     <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
         {% for row in member_counts %}
         <div class="flex items-center justify-between px-5 py-3">
             <p class="text-sm text-tf-white">{{ row.user__first_name }} {{ row.user__last_name }}</p>
-            <span class="text-sm text-tf-gold-light">{{ row.count }} event{{ row.count|pluralize }}</span>
+            <span class="text-sm text-tf-gold">{{ row.count }} event{{ row.count|pluralize }}</span>
         </div>
         {% empty %}
         <p class="text-sm text-tf-muted px-5 py-6">No check-ins yet.</p>

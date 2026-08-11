@@ -4,38 +4,38 @@
 {% block content %}
 <div class="max-w-3xl">
     <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
-        <h1 class="text-2xl font-semibold text-tf-white">{{ the_day|date:"l, F j, Y" }}</h1>
+        <h1 class="font-display text-2xl font-bold text-tf-white">{{ the_day|date:"l, F j, Y" }}</h1>
         <div class="flex items-center gap-2 text-sm">
-            <a href="{% url 'events:calendar_day' year=prev_day.year month=prev_day.month day=prev_day.day %}" class="border border-tf-border text-tf-white hover:bg-tf-surface px-3 py-1.5 rounded-md transition">&larr;</a>
-            <a href="{% url 'events:calendar_day' %}" class="border border-tf-border text-tf-white hover:bg-tf-surface px-3 py-1.5 rounded-md transition">Today</a>
-            <a href="{% url 'events:calendar_day' year=next_day.year month=next_day.month day=next_day.day %}" class="border border-tf-border text-tf-white hover:bg-tf-surface px-3 py-1.5 rounded-md transition">&rarr;</a>
+            <a href="{% url 'events:calendar_day' year=prev_day.year month=prev_day.month day=prev_day.day %}" class="tf-btn-ghost !py-1.5 !px-2.5">&larr;</a>
+            <a href="{% url 'events:calendar_day' %}" class="tf-btn-ghost !py-1.5">Today</a>
+            <a href="{% url 'events:calendar_day' year=next_day.year month=next_day.month day=next_day.day %}" class="tf-btn-ghost !py-1.5 !px-2.5">&rarr;</a>
             <span class="mx-2 text-tf-border">|</span>
-            <a href="{% url 'events:calendar_month' %}" class="text-tf-muted hover:text-tf-gold-light">Month</a>
-            <a href="{% url 'events:calendar_week' %}" class="text-tf-muted hover:text-tf-gold-light">Week</a>
+            <a href="{% url 'events:calendar_month' %}" class="text-tf-muted hover:text-tf-gold transition">Month</a>
+            <a href="{% url 'events:calendar_week' %}" class="text-tf-muted hover:text-tf-gold transition">Week</a>
         </div>
     </div>
 
     {% if user.can_create_events %}
     <a href="{% url 'events:event_create' %}?date={{ the_day|date:'Y-m-d' }}"
-       class="inline-block bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium px-4 py-2 rounded-md transition mb-4">
-        + New Event on this day
+       class="tf-btn-primary mb-5 !py-2 text-sm">
+        <span class="material-symbols-outlined text-[16px]">add</span> New Event on this day
     </a>
     {% endif %}
 
     {% for event in events %}
-    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-5 mb-4">
-        <a href="{% url 'events:event_detail' event_id=event.id %}" class="text-tf-gold-light font-medium hover:underline">{{ event.title }}</a>
+    <div class="tf-card p-5 mb-4">
+        <a href="{% url 'events:event_detail' event_id=event.id %}" class="text-tf-gold font-semibold hover:text-amber-800 transition">{{ event.title }}</a>
         {% if event.location %}<p class="text-xs text-tf-muted mt-0.5">{{ event.location }}</p>{% endif %}
         <div class="mt-3 space-y-1">
             {% for item in event.timeline_items.all %}
-            <p class="text-sm text-tf-white"><span class="text-tf-gold-light">{{ item.time|time:"g:i A" }}</span> — {{ item.label }}</p>
+            <p class="text-sm text-tf-white"><span class="text-tf-gold font-semibold">{{ item.time|time:"g:i A" }}</span> — {{ item.label }}</p>
             {% empty %}
             <p class="text-xs text-tf-muted">No timeline set yet.</p>
             {% endfor %}
         </div>
     </div>
     {% empty %}
-    <p class="text-sm text-tf-muted">No events on this day.</p>
+    <p class="text-sm text-tf-muted border border-dashed border-tf-border rounded-xl p-6 text-center">No events on this day.</p>
     {% endfor %}
 </div>
 {% endblock %}

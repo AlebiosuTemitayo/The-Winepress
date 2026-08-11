@@ -3,33 +3,33 @@
 
 {% block content %}
 <div class="max-w-lg">
-    <a href="{% url 'inventory:inventory_list' %}" class="text-xs text-tf-muted hover:text-tf-gold-light">&larr; Back to inventory</a>
-    <h1 class="text-2xl font-semibold text-tf-white mt-2 mb-6">Manage Categories</h1>
+    <a href="{% url 'inventory:inventory_list' %}" class="text-xs text-tf-muted hover:text-tf-gold transition">&larr; Back to inventory</a>
+    <h1 class="font-display text-2xl font-bold text-tf-white mt-2 mb-6">Manage Categories</h1>
 
-    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-5 mb-6">
-        <h2 class="text-sm font-medium text-tf-white mb-3">Add a new category</h2>
+    <div class="tf-card p-5 mb-6">
+        <h2 class="tf-section-title mb-4">Add a new category</h2>
         <form method="post" class="flex items-end gap-2">
             {% csrf_token %}
             <div class="flex-1">
                 {{ form.name }}
-                {% for error in form.name.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+                {% for error in form.name.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
             </div>
-            <button type="submit" class="bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium px-4 py-2 rounded-md transition">
-                Add
+            <button type="submit" class="tf-btn-primary !py-2 text-sm">
+                <span class="material-symbols-outlined text-[15px]">add</span> Add
             </button>
         </form>
     </div>
 
-    <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
+    <div class="tf-card divide-y divide-tf-border overflow-hidden">
         {% for category in categories %}
         <div class="flex items-center justify-between px-5 py-3">
             <div>
-                <p class="text-sm text-tf-white">{{ category.name }}</p>
+                <p class="text-sm text-tf-white font-medium">{{ category.name }}</p>
                 <p class="text-xs text-tf-muted">{{ category.items.count }} item{{ category.items.count|pluralize }}</p>
             </div>
             <form method="post" action="{% url 'inventory:category_delete' category_id=category.id %}">
                 {% csrf_token %}
-                <button type="submit" class="text-xs border border-red-500/40 text-red-300 hover:bg-red-500/10 px-3 py-1 rounded-md transition">
+                <button type="submit" class="text-xs border border-red-500/40 text-tf-red hover:bg-red-500/10 px-3 py-1 rounded-md transition">
                     Remove
                 </button>
             </form>
