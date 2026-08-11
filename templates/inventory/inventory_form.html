@@ -3,24 +3,24 @@
 
 {% block content %}
 <div class="max-w-lg">
-    <h1 class="text-2xl font-semibold text-tf-white mb-6">
+    <h1 class="font-display text-2xl font-bold text-tf-white mb-6">
         {% if mode == 'edit' %}Edit Item{% else %}New Inventory Item{% endif %}
     </h1>
 
-    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6">
+    <div class="tf-card p-6">
         <form method="post" class="space-y-4">
             {% csrf_token %}
             <div>
-                <label class="block text-sm text-tf-muted mb-1">Name</label>
+                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Name</label>
                 {{ form.name }}
-                {% for error in form.name.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+                {% for error in form.name.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
             </div>
             <div>
-                <div class="flex items-center justify-between mb-1">
-                    <label class="block text-sm text-tf-muted">Categories</label>
-                    <a href="{% url 'inventory:category_list' %}" class="text-xs text-tf-gold-light hover:underline">+ Manage categories</a>
+                <div class="flex items-center justify-between mb-1.5">
+                    <label class="block text-sm text-tf-muted font-medium">Categories</label>
+                    <a href="{% url 'inventory:category_list' %}" class="text-xs text-tf-gold hover:text-amber-800 transition">+ Manage categories</a>
                 </div>
-                <div class="flex flex-wrap gap-x-4 gap-y-2">
+                <div class="flex flex-wrap gap-x-4 gap-y-2 rounded-xl border border-tf-border bg-tf-surface p-3">
                     {% for checkbox in form.categories %}
                     <label class="flex items-center gap-2 text-sm text-tf-white">
                         {{ checkbox.tag }}
@@ -32,25 +32,25 @@
             </div>
             {% if form.status %}
             <div>
-                <label class="block text-sm text-tf-muted mb-1">Status</label>
+                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Status</label>
                 {{ form.status }}
                 <p class="text-xs text-tf-muted mt-1">Check-in/out and event equipment marking usually keep this in sync automatically — change it manually here for things like sending an item for Maintenance.</p>
             </div>
             {% endif %}
             <div>
-                <label class="block text-sm text-tf-muted mb-1">Description</label>
+                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Description</label>
                 {{ form.description }}
             </div>
 
-            <div class="flex items-center gap-2 pt-2">
-                <button type="submit"
-                    class="bg-tf-gold hover:bg-tf-gold-light text-tf-black font-medium px-5 py-2 rounded-md transition">
+            <div class="flex items-center gap-3 pt-2">
+                <button type="submit" class="tf-btn-primary">
+                    <span class="material-symbols-outlined text-[17px]">{% if mode == 'edit' %}save{% else %}add_box{% endif %}</span>
                     {% if mode == 'edit' %}Save changes{% else %}Add item{% endif %}
                 </button>
                 {% if mode == 'edit' %}
-                <a href="{% url 'inventory:inventory_detail' item_id=item.id %}" class="text-sm text-tf-muted hover:text-tf-gold-light">Cancel</a>
+                <a href="{% url 'inventory:inventory_detail' item_id=item.id %}" class="text-sm text-tf-muted hover:text-tf-gold transition">Cancel</a>
                 {% else %}
-                <a href="{% url 'inventory:inventory_list' %}" class="text-sm text-tf-muted hover:text-tf-gold-light">Cancel</a>
+                <a href="{% url 'inventory:inventory_list' %}" class="text-sm text-tf-muted hover:text-tf-gold transition">Cancel</a>
                 {% endif %}
             </div>
         </form>

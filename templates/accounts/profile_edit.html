@@ -2,22 +2,26 @@
 {% block title %}My Profile — The Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-2xl mx-auto">
+<div class="max-w-3xl mx-auto relative">
 
     <!-- Cover + Avatar -->
-    <div class="relative mb-16">
-        <div class="h-32 md:h-40 rounded-xl bg-gradient-to-r from-tf-gold to-tf-gold-light"></div>
-        <div class="absolute -bottom-12 left-6 flex items-end gap-4">
-            <div class="w-24 h-24 rounded-full border-4 border-tf-surface bg-tf-gold overflow-hidden flex items-center justify-center flex-shrink-0">
+    <div class="relative mb-20">
+        <div class="h-36 md:h-44 rounded-2xl bg-gradient-to-r from-tf-gold via-tf-gold-light to-amber-500 opacity-90 shadow-[0_18px_40px_-18px_rgba(180,122,22,0.55)] relative overflow-hidden">
+            <div class="absolute -right-8 -top-10 w-48 h-48 rounded-full border border-white/25"></div>
+            <div class="absolute -right-2 -top-4 w-28 h-28 rounded-full border border-white/20"></div>
+            <div class="absolute right-16 -bottom-14 w-40 h-40 rounded-full border border-white/15"></div>
+        </div>
+        <div class="absolute -bottom-14 left-6 md:left-8 flex items-end gap-4">
+            <div class="w-24 h-24 md:w-28 md:h-28 rounded-2xl border-4 border-[var(--tf-black)] bg-gradient-to-br from-tf-gold to-tf-gold-light overflow-hidden flex items-center justify-center flex-shrink-0 shadow-[0_16px_30px_-12px_rgba(120,90,40,0.5)]">
                 {% if profile.avatar %}
                 <img src="{{ profile.avatar.url }}" alt="Your profile photo" class="w-full h-full object-cover">
                 {% else %}
-                <span class="text-white font-bold text-3xl">{{ user.first_name|first|default:user.email|first|upper }}</span>
+                <span class="text-white font-bold text-4xl drop-shadow">{{ user.first_name|first|default:user.email|first|upper }}</span>
                 {% endif %}
             </div>
         </div>
         <button type="button" onclick="wpToggleProfileEdit()" id="wp-edit-toggle-btn"
-            class="absolute -bottom-12 right-2 bg-tf-charcoal border border-tf-border hover:border-tf-gold text-tf-white text-sm font-medium px-4 py-2 rounded-lg transition flex items-center gap-2">
+            class="absolute -bottom-10 right-2 md:right-6 tf-btn-ghost !py-2">
             <span class="material-symbols-outlined text-[18px]">edit</span>
             Edit Profile
         </button>
@@ -25,72 +29,241 @@
 
     <!-- View mode -->
     <div id="wp-profile-view">
-        <h1 class="text-2xl font-bold text-tf-white">{{ user.get_full_name|default:user.email }}</h1>
-        <div class="flex items-center gap-2 mt-1 mb-6">
-            <span class="px-2 py-0.5 bg-tf-gold text-white text-[10px] font-bold uppercase tracking-wider rounded-full">{{ user.get_role_display }}</span>
-            <span class="text-tf-muted text-sm">{{ user.email }}</span>
-        </div>
-
-        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6 mb-4">
-            <h2 class="text-sm font-bold uppercase tracking-widest text-tf-muted mb-3">Skills</h2>
-            {% if profile.skills %}
-            <div class="flex flex-wrap gap-2">
-                {% for skill in profile.skill_labels %}
-                <span class="px-3 py-1 bg-tf-surface border border-tf-border rounded-full text-sm text-tf-white">{{ skill }}</span>
-                {% endfor %}
+        <div class="flex items-start justify-between gap-4 flex-wrap">
+            <div class="min-w-0">
+                <h1 class="font-display text-3xl font-bold text-tf-white tracking-tight">{{ user.get_full_name|default:user.email }}</h1>
+                <div class="flex items-center gap-2 mt-2 flex-wrap">
+                    <span class="tf-pill tf-pill-amber"><span class="dot"></span>{{ user.get_role_display }}</span>
+                    <span class="text-sm text-tf-muted flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[15px]">mail</span>{{ user.email }}
+                    </span>
+                    {% if user.phone_number %}
+                    <span class="text-sm text-tf-muted flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[15px]">call</span>{{ user.phone_number }}
+                    </span>
+                    {% endif %}
+                    {% if profile.location %}
+                    <span class="text-sm text-tf-muted flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[15px]">location_on</span>{{ profile.location }}
+                    </span>
+                    {% endif %}
+                </div>
+                <p class="text-xs text-tf-muted mt-2">
+                    Member since {{ stats.member_since|date:"F j, Y" }}
+                </p>
             </div>
-            {% else %}
-            <p class="text-sm text-tf-muted">No skills added yet.</p>
+            {% if profile.experience_years %}
+            <div class="tf-card px-5 py-3 text-center flex-shrink-0">
+                <p class="font-display text-2xl font-bold text-tf-gold">{{ profile.experience_years }}<span class="text-base">yrs</span></p>
+                <p class="text-[10px] uppercase tracking-[0.18em] text-tf-muted font-bold">Experience</p>
+            </div>
             {% endif %}
         </div>
 
-        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6">
-            <h2 class="text-sm font-bold uppercase tracking-widest text-tf-muted mb-3">Notes</h2>
-            <p class="text-sm text-tf-white">{{ profile.notes|default:"No notes added yet."|linebreaksbr }}</p>
+        <!-- Stats row -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+            <div class="tf-card p-4 text-center">
+                <p class="font-display text-2xl font-bold text-tf-white">{{ stats.tasks_completed }}</p>
+                <p class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mt-0.5">Tasks completed</p>
+            </div>
+            <div class="tf-card p-4 text-center">
+                <p class="font-display text-2xl font-bold text-tf-white">{{ stats.open_tasks }}</p>
+                <p class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mt-0.5">Open tasks</p>
+            </div>
+            <div class="tf-card p-4 text-center">
+                <p class="font-display text-2xl font-bold text-tf-white">{{ stats.events_attended }}</p>
+                <p class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mt-0.5">Services attended</p>
+            </div>
+            <div class="tf-card p-4 text-center">
+                <p class="font-display text-2xl font-bold text-tf-white">{{ stats.events_assigned }}</p>
+                <p class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mt-0.5">Events assigned</p>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4 mt-6">
+            <div class="tf-card p-6 md:col-span-2">
+                <h2 class="tf-section-title mb-3">About</h2>
+                <p class="text-sm text-tf-white leading-relaxed">{{ profile.bio|default:"No bio yet — tell the team a little about yourself."|linebreaksbr }}</p>
+            </div>
+
+            <div class="tf-card p-6 md:col-span-2">
+                <h2 class="tf-section-title mb-3">Personal details</h2>
+                <dl class="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-4 text-sm">
+                    <div>
+                        <dt class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mb-1">Date of birth</dt>
+                        <dd class="text-tf-white">{{ profile.date_of_birth|date:"M j, Y"|default:"—" }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mb-1">Gender</dt>
+                        <dd class="text-tf-white">{{ profile.get_gender_display|default:"—" }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mb-1">Marital status</dt>
+                        <dd class="text-tf-white">{{ profile.get_marital_status_display|default:"—" }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mb-1">Nationality</dt>
+                        <dd class="text-tf-white">{{ profile.nationality|default:"—" }}</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="tf-card p-6">
+                <h2 class="tf-section-title mb-3">Skills</h2>
+                {% if profile.skills %}
+                <div class="flex flex-wrap gap-2">
+                    {% for skill in profile.skill_labels %}
+                    <span class="tf-chip border-tf-gold/30 text-tf-gold">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-sm text-tf-muted">No skills added yet.</p>
+                {% endif %}
+            </div>
+
+            <div class="tf-card p-6">
+                <h2 class="tf-section-title mb-3">My Gear</h2>
+                {% if profile.gear %}
+                <p class="text-sm text-tf-white leading-relaxed">{{ profile.gear }}</p>
+                {% else %}
+                <p class="text-sm text-tf-muted">No gear listed yet.</p>
+                {% endif %}
+            </div>
+
+            <div class="tf-card p-6 md:col-span-2">
+                <h2 class="tf-section-title mb-3">Emergency contact</h2>
+                <dl class="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
+                    <div>
+                        <dt class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mb-1">Name</dt>
+                        <dd class="text-tf-white">{{ profile.emergency_contact_name|default:"—" }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mb-1">Phone</dt>
+                        <dd class="text-tf-white">{{ profile.emergency_contact_phone|default:"—" }}</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="tf-card p-6 md:col-span-2">
+                <h2 class="tf-section-title mb-3">Notes</h2>
+                <p class="text-sm text-tf-white leading-relaxed">{{ profile.notes|default:"No notes added yet."|linebreaksbr }}</p>
+            </div>
         </div>
     </div>
 
     <!-- Edit mode (hidden by default) -->
     <div id="wp-profile-edit" class="hidden">
-        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6">
+        <div class="tf-card p-6 md:p-8">
+            <h1 class="font-display text-2xl font-bold text-tf-white mb-6">Edit your profile</h1>
             <form method="post" enctype="multipart/form-data" class="space-y-5">
                 {% csrf_token %}
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1">Profile photo</label>
-                    {{ form.avatar }}
+                <div class="flex items-center gap-4 flex-wrap">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-tf-gold to-tf-gold-light overflow-hidden flex items-center justify-center flex-shrink-0">
+                        {% if profile.avatar %}
+                        <img src="{{ profile.avatar.url }}" alt="Your profile photo" class="w-full h-full object-cover">
+                        {% else %}
+                        <span class="text-white font-bold text-2xl">{{ user.first_name|first|default:user.email|first|upper }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="min-w-0">
+                        <label class="block text-sm text-tf-muted mb-1 font-medium">Profile photo</label>
+                        {{ form.avatar }}
+                    </div>
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+
+                <div class="grid sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-sm text-tf-muted mb-1">First name</label>
+                        <label class="block text-sm text-tf-muted mb-1 font-medium">First name</label>
                         {{ name_form.first_name }}
                     </div>
                     <div>
-                        <label class="block text-sm text-tf-muted mb-1">Last name</label>
+                        <label class="block text-sm text-tf-muted mb-1 font-medium">Last name</label>
                         {{ name_form.last_name }}
                     </div>
-                </div>
+                    <div>
+                        <label class="block text-sm text-tf-muted mb-1 font-medium">Phone number</label>
+                        {{ name_form.phone_number }}
+                    </div>
+                    <div>
+                        <label class="block text-sm text-tf-muted mb-1 font-medium">Location</label>
+                        {{ form.location }}
+                    </div>
                 <div>
-                    <label class="block text-sm text-tf-muted mb-2">Skills</label>
-                    <div class="space-y-2">
+                    <label class="block text-sm text-tf-muted mb-1 font-medium">Years of experience</label>
+                    {{ form.experience_years }}
+                </div>
+            </div>
+
+                <div class="border-t border-tf-border pt-4">
+                    <h3 class="tf-section-title mb-3">Personal details</h3>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm text-tf-muted mb-1 font-medium">Date of birth</label>
+                            {{ form.date_of_birth }}
+                        </div>
+                        <div>
+                            <label class="block text-sm text-tf-muted mb-1 font-medium">Nationality</label>
+                            {{ form.nationality }}
+                        </div>
+                        <div>
+                            <label class="block text-sm text-tf-muted mb-1 font-medium">Gender</label>
+                            {{ form.gender }}
+                        </div>
+                        <div>
+                            <label class="block text-sm text-tf-muted mb-1 font-medium">Marital status</label>
+                            {{ form.marital_status }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-tf-border pt-4">
+                    <h3 class="tf-section-title mb-3">Emergency contact</h3>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm text-tf-muted mb-1 font-medium">Name</label>
+                            {{ form.emergency_contact_name }}
+                        </div>
+                        <div>
+                            <label class="block text-sm text-tf-muted mb-1 font-medium">Phone</label>
+                            {{ form.emergency_contact_phone }}
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm text-tf-muted mb-1 font-medium">About you</label>
+                    {{ form.bio }}
+                </div>
+
+                <div>
+                    <label class="block text-sm text-tf-muted mb-1 font-medium">Gear you own / can bring</label>
+                    {{ form.gear }}
+                    <p class="text-xs text-tf-muted mt-1">e.g. Sony A7III, Rode Wireless Go — helps planners know what's available.</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm text-tf-muted mb-2 font-medium">Skills</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         {% for checkbox in form.skills %}
-                        <label class="flex items-center gap-2 text-sm text-tf-white">
+                        <label class="flex items-center gap-2 text-sm text-tf-white bg-tf-surface/50 border border-tf-border rounded-xl px-3 py-2 cursor-pointer hover:border-tf-gold/40 transition">
                             {{ checkbox.tag }}
                             {{ checkbox.choice_label }}
                         </label>
                         {% endfor %}
                     </div>
                 </div>
+
                 <div>
-                    <label class="block text-sm text-tf-muted mb-1">Notes</label>
+                    <label class="block text-sm text-tf-muted mb-1 font-medium">Notes</label>
                     {{ form.notes }}
                 </div>
-                <div class="flex items-center gap-2">
-                    <button type="submit"
-                        class="bg-tf-gold hover:bg-tf-gold-light text-white font-medium px-5 py-2 rounded-lg transition">
+
+                <div class="flex items-center gap-3 pt-1">
+                    <button type="submit" class="tf-btn-primary">
+                        <span class="material-symbols-outlined text-[18px]">save</span>
                         Save profile
                     </button>
-                    <button type="button" onclick="wpToggleProfileEdit()"
-                        class="text-sm text-tf-muted hover:text-tf-white px-4 py-2 transition">
+                    <button type="button" onclick="wpToggleProfileEdit()" class="text-sm text-tf-muted hover:text-tf-white px-3 py-2 transition">
                         Cancel
                     </button>
                 </div>

@@ -3,53 +3,53 @@
 
 {% block content %}
 <div class="max-w-lg">
-    <h1 class="text-2xl font-semibold text-tf-white mb-6">
+    <h1 class="font-display text-2xl font-bold text-tf-white mb-6">
         {% if mode == 'edit' %}Edit Event{% else %}New Event{% endif %}
     </h1>
 
-    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6">
+    <div class="tf-card p-6">
         <form method="post" class="space-y-4">
             {% csrf_token %}
             <div>
-                <label class="block text-sm text-tf-muted mb-1">Title</label>
+                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Title</label>
                 {{ form.title }}
-                {% for error in form.title.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+                {% for error in form.title.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
             </div>
             <div>
-                <label class="block text-sm text-tf-muted mb-1">Description</label>
+                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Description</label>
                 {{ form.description }}
             </div>
             <div class="grid grid-cols-3 gap-3">
                 <div>
-                    <label class="block text-sm text-tf-muted mb-1">Date</label>
+                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Date</label>
                     {{ form.event_date }}
-                    {% for error in form.event_date.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+                    {% for error in form.event_date.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
                 </div>
                 <div>
-                    <label class="block text-sm text-tf-muted mb-1">Start time</label>
+                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Start time</label>
                     {{ form.start_time }}
                     <p class="text-xs text-tf-muted mt-1">Enables 24h/1h reminders.</p>
                 </div>
                 <div>
-                    <label class="block text-sm text-tf-muted mb-1">Location</label>
+                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Location</label>
                     {{ form.location }}
                 </div>
             </div>
             <div>
-                <label class="block text-sm text-tf-muted mb-1">Coordinator</label>
+                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Coordinator</label>
                 {{ form.coordinator }}
                 <p class="text-xs text-tf-muted mt-1">Automatically gets edit rights to this event.</p>
             </div>
 
-            <div class="flex items-center gap-2 pt-2">
-                <button type="submit"
-                    class="bg-tf-gold hover:bg-tf-gold-light text-tf-black font-medium px-5 py-2 rounded-md transition">
+            <div class="flex items-center gap-3 pt-2">
+                <button type="submit" class="tf-btn-primary">
+                    <span class="material-symbols-outlined text-[17px]">{% if mode == 'edit' %}save{% else %}event{% endif %}</span>
                     {% if mode == 'edit' %}Save changes{% else %}Create event{% endif %}
                 </button>
                 {% if mode == 'edit' %}
-                <a href="{% url 'events:event_detail' event_id=event.id %}" class="text-sm text-tf-muted hover:text-tf-gold-light">Cancel</a>
+                <a href="{% url 'events:event_detail' event_id=event.id %}" class="text-sm text-tf-muted hover:text-tf-gold transition">Cancel</a>
                 {% else %}
-                <a href="{% url 'events:event_list' %}" class="text-sm text-tf-muted hover:text-tf-gold-light">Cancel</a>
+                <a href="{% url 'events:event_list' %}" class="text-sm text-tf-muted hover:text-tf-gold transition">Cancel</a>
                 {% endif %}
             </div>
         </form>

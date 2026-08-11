@@ -3,7 +3,7 @@
 
 {% block content %}
 <div class="max-w-lg">
-    <a href="{% url 'sop:home' %}" class="text-xs text-tf-muted hover:text-tf-gold-light">&larr; Back to SOP</a>
+    <a href="{% url 'sop:home' %}" class="text-xs text-tf-muted hover:text-tf-gold transition">&larr; Back to SOP</a>
     <h1 class="text-2xl font-semibold text-tf-white mt-2 mb-6">Manage Categories</h1>
 
     <div class="bg-tf-charcoal border border-tf-border rounded-xl p-5 mb-6">
@@ -33,7 +33,7 @@
             </div>
             <form method="post" action="{% url 'sop:category_delete' category_id=category.id %}">
                 {% csrf_token %}
-                <button type="submit" class="text-xs border border-red-500/40 text-red-300 hover:bg-red-500/10 px-3 py-1 rounded-md transition">
+                <button type="submit" class="text-xs border border-red-500/40 text-tf-red hover:bg-red-500/10 px-3 py-1 rounded-md transition">
                     Remove
                 </button>
             </form>

@@ -3,7 +3,7 @@
 
 {% block content %}
 <div class="max-w-4xl">
-    <a href="{% url 'reports:dashboard' %}" class="text-xs text-tf-muted hover:text-tf-gold-light">&larr; Back to reports</a>
+    <a href="{% url 'reports:dashboard' %}" class="text-xs text-tf-muted hover:text-tf-gold">&larr; Back to reports</a>
     <div class="flex items-center justify-between mt-2 mb-6 flex-wrap gap-3">
         <h1 class="text-2xl font-semibold text-tf-white">Missing Equipment Report</h1>
         <div class="flex items-center gap-2">
@@ -19,7 +19,7 @@
         </div>
     </div>
 
-    <h2 class="text-sm font-medium text-tf-gold-light uppercase tracking-wider mb-2">Lost Items (Catalog Status)</h2>
+    <h2 class="text-sm font-medium text-tf-gold uppercase tracking-wider mb-2">Lost Items (Catalog Status)</h2>
     <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border mb-8">
         {% for item in lost_items %}
         <div class="px-5 py-3">
@@ -31,7 +31,7 @@
         {% endfor %}
     </div>
 
-    <h2 class="text-sm font-medium text-tf-gold-light uppercase tracking-wider mb-2">Missing After an Event</h2>
+    <h2 class="text-sm font-medium text-tf-gold uppercase tracking-wider mb-2">Missing After an Event</h2>
     <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
         {% for ei in missing_event_items %}
         <div class="px-5 py-3">

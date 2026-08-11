@@ -1,40 +1,40 @@
 {% extends 'base.html' %}
-{% block title %}Inventory — The Winepress{% endblock %}
+{% block title %}Equipment — Winepress Media{% endblock %}
 
 {% block content %}
-<div class="max-w-5xl">
-    <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+<div class="max-w-5xl relative">
+    <div class="tf3d-wrap hidden lg:block" data-depth="0.12" style="top: 0.5rem; right: -1rem;"><div class="tf3d tf3d-d tf3d-sm"><span class="material-symbols-outlined">inventory_2</span></div></div>
+
+    <div class="flex items-center justify-between mb-6 flex-wrap gap-3 relative z-10">
         <div>
-            <h1 class="text-2xl font-semibold text-tf-white mb-1">Inventory</h1>
-            <p class="text-tf-muted text-sm">{{ items.count }} item{{ items.count|pluralize }}</p>
+            <h1 class="font-display text-3xl font-bold text-white tracking-tight">Equipment</h1>
+            <p class="text-tf-muted text-sm mt-1">{{ items.count }} item{{ items.count|pluralize }} tracked</p>
         </div>
         <div class="flex items-center gap-2">
             {% if user.role != 'guest' %}
             <a href="{% url 'inventory:damage_report_create' %}"
-               class="border border-red-500/40 text-red-300 hover:bg-red-500/10 text-sm font-medium px-4 py-2 rounded-md transition">
-                File Damage Report
+               class="tf-btn-ghost !text-red-300 !border-red-500/40 hover:!bg-red-500/10 hover:!border-red-500/60">
+                <span class="material-symbols-outlined text-[18px]">report</span> File Damage Report
             </a>
             {% endif %}
 
             {% if user.can_manage_inventory %}
-            <a href="{% url 'inventory:audit_create' %}"
-               class="bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium px-4 py-2 rounded-md transition">
-                + Add Inventory
+            <a href="{% url 'inventory:audit_create' %}" class="tf-btn-primary">
+                <span class="material-symbols-outlined text-[18px]">fact_check</span> New Audit
             </a>
 
-            {# Overflow menu: Add Item, Scan QR, History, Categories, Damage Reports list #}
             <div class="relative">
                 <button type="button" onclick="tfToggleMenu('inv-overflow-menu')"
-                    class="bg-tf-charcoal border border-tf-border text-tf-white hover:bg-tf-surface w-9 h-9 rounded-md transition flex items-center justify-center">
-                    &#8942;
+                    class="tf-btn-ghost !px-2.5 !py-2.5" aria-label="More options">
+                    <span class="material-symbols-outlined text-[18px]">more_vert</span>
                 </button>
-                <div id="inv-overflow-menu" class="hidden absolute right-0 mt-2 w-48 bg-tf-charcoal border border-tf-border rounded-md shadow-xl z-20 py-1 text-sm">
+                <div id="inv-overflow-menu" class="hidden absolute right-0 mt-2 w-52 tf-card !rounded-xl z-20 py-1.5 text-sm shadow-2xl">
                     <a href="{% url 'inventory:inventory_create' %}" class="block px-4 py-2 text-tf-white hover:bg-tf-surface">+ Add Item</a>
                     <a href="{% url 'inventory:scan' %}" class="block px-4 py-2 text-tf-white hover:bg-tf-surface">Scan QR (Check In/Out)</a>
                     <a href="{% url 'inventory:audit_list' %}" class="block px-4 py-2 text-tf-white hover:bg-tf-surface">Inventory Sheets</a>
                     <a href="{% url 'inventory:damage_report_list' %}" class="block px-4 py-2 text-tf-white hover:bg-tf-surface">Damage Reports</a>
                     <a href="{% url 'inventory:category_list' %}" class="block px-4 py-2 text-tf-white hover:bg-tf-surface">Manage Categories</a>
-                    <div class="border-t border-tf-border my-1"></div>
+                    <div class="border-t border-tf-border my-1.5"></div>
                     <a href="{% url 'inventory:history' %}" class="block px-4 py-2 text-tf-white hover:bg-tf-surface">History</a>
                 </div>
             </div>
@@ -42,44 +42,53 @@
         </div>
     </div>
 
-    <div class="flex items-center gap-2 mb-4 flex-wrap text-sm">
+    <div class="flex items-center gap-2 mb-4 flex-wrap text-sm relative z-10">
         <a href="{% url 'inventory:inventory_list' %}"
-           class="px-3 py-1 rounded-full border {% if not current_category and not current_status %}border-tf-gold text-tf-gold-light{% else %}border-tf-border text-tf-muted{% endif %}">
+           class="tf-chip {% if not current_category and not current_status %}tf-pill-blue{% endif %} hover:border-tf-gold/50 transition">
             All
         </a>
         {% for value, label in status_choices %}
         <a href="?status={{ value }}"
-           class="px-3 py-1 rounded-full border {% if current_status == value %}border-tf-gold text-tf-gold-light{% else %}border-tf-border text-tf-muted{% endif %}">
+           class="tf-chip {% if current_status == value %}tf-pill-cyan{% endif %} hover:border-tf-gold/50 transition">
             {{ label }}
         </a>
         {% endfor %}
     </div>
-    <div class="flex items-center gap-2 mb-6 flex-wrap text-xs">
+    <div class="flex items-center gap-2 mb-6 flex-wrap text-xs relative z-10">
         {% for category in categories %}
         <a href="?category={{ category.id }}"
-           class="px-2.5 py-1 rounded-full border {% if current_category == category.id|stringformat:'s' %}border-tf-gold text-tf-gold-light{% else %}border-tf-border text-tf-muted{% endif %}">
+           class="tf-chip {% if current_category == category.id|stringformat:'s' %}tf-pill-violet{% endif %} hover:border-tf-gold/50 transition">
             {{ category.name }}
         </a>
         {% endfor %}
     </div>
 
-    <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
+    <div class="space-y-2.5 relative z-10">
         {% for item in items %}
         <a href="{% url 'inventory:inventory_detail' item_id=item.id %}"
-           class="flex items-center justify-between gap-4 px-5 py-4 hover:bg-tf-surface transition flex-wrap">
-            <div>
-                <p class="text-tf-white font-medium">{{ item.name }}</p>
-                <p class="text-xs text-tf-muted mt-0.5">{{ item.category_names }} · Code {{ item.code }}</p>
+           class="tf-card tf-card-hover flex items-center justify-between gap-4 px-5 py-4 flex-wrap">
+            <div class="flex items-center gap-3 min-w-0">
+                <span class="w-10 h-10 rounded-xl bg-indigo-500/12 border border-indigo-400/25 flex items-center justify-center flex-shrink-0 text-tf-gold-light">
+                    <span class="material-symbols-outlined text-[20px]" style="font-variation-settings:'FILL' 1;">
+                        {% if item.status == 'available' %}videocam{% elif item.status == 'checked_out' %}sync_alt{% else %}build{% endif %}
+                    </span>
+                </span>
+                <div class="min-w-0">
+                    <p class="text-tf-white font-semibold truncate">{{ item.name }}</p>
+                    <p class="text-xs text-tf-muted mt-0.5 truncate">{{ item.category_names }} · Code {{ item.code }}</p>
+                </div>
             </div>
-            <span class="text-xs px-2 py-0.5 rounded-full border
-                {% if item.status == 'available' %}border-tf-gold/40 text-tf-gold-light bg-tf-gold/10
-                {% elif item.status == 'checked_out' %}border-tf-border text-tf-white
-                {% else %}border-red-500/40 text-red-300{% endif %}">
-                {{ item.get_status_display }}
+            <span class="tf-pill {% if item.status == 'available' %}tf-pill-green{% elif item.status == 'checked_out' %}tf-pill-blue{% elif item.status == 'maintenance' %}tf-pill-amber{% else %}tf-pill-red{% endif %}">
+                <span class="dot"></span>{{ item.get_status_display }}
             </span>
         </a>
         {% empty %}
-        <p class="text-sm text-tf-muted px-5 py-6">No items match this filter.</p>
+        <div class="tf-card p-10 text-center">
+            <div class="mx-auto w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-400/20 flex items-center justify-center mb-3">
+                <span class="material-symbols-outlined text-tf-gold-light" style="font-variation-settings:'FILL' 1;">inventory_2</span>
+            </div>
+            <p class="text-sm text-tf-muted">No items match this filter.</p>
+        </div>
         {% endfor %}
     </div>
 </div>

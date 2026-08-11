@@ -106,11 +106,67 @@ class MemberProfile(models.Model):
         EDITING = 'editing', 'Editing'
         SETUP = 'setup', 'Setup'
 
+    class Theme(models.TextChoices):
+        GOLDEN = 'golden', 'Golden Hour'
+        MIDNIGHT = 'midnight', 'Midnight'
+        EMERALD = 'emerald', 'Emerald'
+        ROYAL = 'royal', 'Royal'
+        DAWN = 'dawn', 'Dawn'
+        SUNSET = 'sunset', 'Sunset'
+        PAPER = 'paper', 'Paper'
+
+    class Gender(models.TextChoices):
+        MALE = 'male', 'Male'
+        FEMALE = 'female', 'Female'
+        UNDISCLOSED = 'undisclosed', 'Prefer not to say'
+
+    class MaritalStatus(models.TextChoices):
+        SINGLE = 'single', 'Single'
+        MARRIED = 'married', 'Married'
+        ENGAGED = 'engaged', 'Engaged'
+        UNDISCLOSED = 'undisclosed', 'Prefer not to say'
+
     user = models.OneToOneField(
         User, on_delete=models.CASCADE, related_name='profile',
     )
     avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
+    theme = models.CharField(
+        max_length=12, choices=Theme.choices, default=Theme.GOLDEN,
+        help_text='App appearance — follows the account across devices.',
+    )
     skills = models.JSONField(default=list, blank=True)
+    bio = models.TextField(
+        blank=True,
+        help_text='A short "about you" for the team directory.',
+    )
+    location = models.CharField(
+        max_length=120, blank=True,
+        help_text='City / area, e.g. Ibadan',
+    )
+    experience_years = models.PositiveIntegerField(
+        null=True, blank=True,
+        help_text='Years of experience in media production.',
+    )
+    gear = models.CharField(
+        max_length=255, blank=True,
+        help_text='Gear you personally own / can bring to services, e.g. Sony A7III, Rode Wireless Go.',
+    )
+    date_of_birth = models.DateField(
+        null=True, blank=True,
+        help_text='Used for Admin records; never shown publicly.',
+    )
+    gender = models.CharField(
+        max_length=12, choices=Gender.choices, blank=True, default='',
+    )
+    marital_status = models.CharField(
+        max_length=12, choices=MaritalStatus.choices, blank=True, default='',
+    )
+    nationality = models.CharField(
+        max_length=80, blank=True,
+        help_text='e.g. Nigerian',
+    )
+    emergency_contact_name = models.CharField(max_length=120, blank=True)
+    emergency_contact_phone = models.CharField(max_length=20, blank=True)
     notes = models.TextField(
         blank=True,
         help_text='Anything not covered by the skill checkboxes.',

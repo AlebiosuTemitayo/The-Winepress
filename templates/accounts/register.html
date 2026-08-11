@@ -1,19 +1,30 @@
 {% extends 'base.html' %}
-{% block title %}Register — The Winepress{% endblock %}
+{% load static %}
+{% block title %}Register — Winepress Media{% endblock %}
 
 {% block auth_content %}
-<div class="w-full max-w-sm">
+<div class="tf3d-wrap" data-depth="0.12" style="top: 16%; right: 10%;"><div class="tf3d tf3d-a"><span class="material-symbols-outlined">photo_camera</span></div></div>
+<div class="tf3d-wrap hidden md:block" data-depth="0.18" style="bottom: 14%; left: 9%;"><div class="tf3d tf3d-e tf3d-sm"><span class="material-symbols-outlined">headphones</span></div></div>
+
+<div class="w-full max-w-sm relative z-10">
     <div class="text-center mb-8">
-        <h1 class="text-2xl font-semibold text-tf-gold-light tracking-wide">The Winepress</h1>
-        <p class="text-tf-muted text-sm mt-1">WinePress Church Media Department</p>
+        <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-3 mb-4">
+            <img src="{% static 'icons/emblem.png' %}" alt="Winepress Media emblem"
+                 class="w-16 h-16 rounded-2xl shadow-[0_16px_34px_-10px_rgba(180,122,22,0.55)] object-cover">
+        </a>
+        <h1 class="font-display text-3xl font-bold text-tf-white tracking-tight">Join the <span class="bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">studio</span></h1>
+        <p class="text-tf-muted text-sm mt-2">Winepress Media · WinePress Church</p>
     </div>
 
-    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6">
-        <h2 class="text-lg font-medium mb-1">Create an account</h2>
-        <p class="text-xs text-tf-muted mb-4">New accounts require Admin approval before you can log in.</p>
+    <div class="tf-card p-6 md:p-7">
+        <h2 class="font-display text-lg font-semibold text-tf-white mb-1 flex items-center gap-2">
+            <span class="material-symbols-outlined text-tf-gold" style="font-variation-settings:'FILL' 1;">person_add</span>
+            Create an account
+        </h2>
+        <p class="text-xs text-tf-muted mb-5">New accounts need Admin approval before you can log in.</p>
 
         {% if form.non_field_errors %}
-        <div class="mb-4 rounded-md border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+        <div class="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-tf-red">
             {% for error in form.non_field_errors %}{{ error }}{% endfor %}
         </div>
         {% endif %}
@@ -22,47 +33,68 @@
             {% csrf_token %}
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-sm text-tf-muted mb-1">First name</label>
+                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">First name</label>
                     {{ form.first_name }}
-                    {% for error in form.first_name.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+                    {% for error in form.first_name.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
                 </div>
                 <div>
-                    <label class="block text-sm text-tf-muted mb-1">Last name</label>
+                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Last name</label>
                     {{ form.last_name }}
-                    {% for error in form.last_name.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+                    {% for error in form.last_name.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
                 </div>
             </div>
             <div>
-                <label class="block text-sm text-tf-muted mb-1">Email</label>
+                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Email</label>
                 {{ form.email }}
-                {% for error in form.email.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+                {% for error in form.email.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
             </div>
             <div>
-                <label class="block text-sm text-tf-muted mb-1">Phone number</label>
+                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Phone number</label>
                 {{ form.phone_number }}
-                {% for error in form.phone_number.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+                {% for error in form.phone_number.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
             </div>
             <div>
-                <label class="block text-sm text-tf-muted mb-1">Password</label>
+                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Date of birth</label>
+                {{ form.date_of_birth }}
+                {% for error in form.date_of_birth.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Gender</label>
+                    {{ form.gender }}
+                    {% for error in form.gender.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
+                </div>
+                <div>
+                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Marital status</label>
+                    {{ form.marital_status }}
+                    {% for error in form.marital_status.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Nationality</label>
+                {{ form.nationality }}
+                {% for error in form.nationality.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
+            </div>
+            <div>
+                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Password</label>
                 {{ form.password1 }}
-                {% for error in form.password1.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+                {% for error in form.password1.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
             </div>
             <div>
-                <label class="block text-sm text-tf-muted mb-1">Confirm password</label>
+                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Confirm password</label>
                 {{ form.password2 }}
-                {% for error in form.password2.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+                {% for error in form.password2.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
             </div>
 
-            <button type="submit"
-                class="w-full bg-tf-gold hover:bg-tf-gold-light text-tf-black font-medium py-2 rounded-md transition">
-                Create account
+            <button type="submit" class="tf-btn-primary w-full justify-center !py-2.5 !text-sm">
+                <span class="material-symbols-outlined text-[18px]">rocket_launch</span> Create account
             </button>
         </form>
     </div>
 
     <p class="text-center text-sm text-tf-muted mt-6">
         Already have an account?
-        <a href="{% url 'accounts:login' %}" class="text-tf-gold-light hover:underline">Log in</a>
+        <a href="{% url 'accounts:login' %}" class="text-tf-gold font-semibold hover:text-amber-800 transition">Log in</a>
     </p>
 </div>
 {% endblock %}

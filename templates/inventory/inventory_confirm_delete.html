@@ -3,28 +3,38 @@
 
 {% block content %}
 <div class="max-w-md">
-    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6">
+    <div class="tf-card p-6">
         {% if has_history %}
-        <h1 class="text-lg font-medium text-tf-white mb-2">Can't delete this item</h1>
-        <p class="text-sm text-tf-muted mb-5">
-            "{{ item.name }}" has activity history (checked out, used on an event, etc.), so it can't be deleted —
+        <div class="flex items-center gap-3 mb-3">
+            <span class="w-11 h-11 rounded-xl bg-amber-400/18 border border-amber-500/30 flex items-center justify-center text-tf-amber">
+                <span class="material-symbols-outlined text-[22px]" style="font-variation-settings:'FILL' 1;">lock</span>
+            </span>
+            <h1 class="font-display text-lg font-semibold text-tf-white">Can't delete this item</h1>
+        </div>
+        <p class="text-sm text-tf-muted mb-5 leading-relaxed">
+            "<span class="text-tf-white font-medium">{{ item.name }}</span>" has activity history (checked out, used on an event, etc.), so it can't be deleted —
             this keeps the inventory history record intact. If it's no longer usable, edit it and mark it Lost or Damaged instead.
         </p>
-        <a href="{% url 'inventory:inventory_detail' item_id=item.id %}" class="text-sm text-tf-gold-light hover:underline">
+        <a href="{% url 'inventory:inventory_detail' item_id=item.id %}" class="text-sm text-tf-gold hover:text-amber-800 transition font-medium">
             Back to item
         </a>
         {% else %}
-        <h1 class="text-lg font-medium text-tf-white mb-2">Delete this item?</h1>
-        <p class="text-sm text-tf-muted mb-5">
-            "{{ item.name }}" has no activity history yet, so it can be safely deleted. This can't be undone.
+        <div class="flex items-center gap-3 mb-3">
+            <span class="w-11 h-11 rounded-xl bg-red-500/12 border border-red-500/30 flex items-center justify-center text-tf-red">
+                <span class="material-symbols-outlined text-[22px]" style="font-variation-settings:'FILL' 1;">delete</span>
+            </span>
+            <h1 class="font-display text-lg font-semibold text-tf-white">Delete this item?</h1>
+        </div>
+        <p class="text-sm text-tf-muted mb-5 leading-relaxed">
+            "<span class="text-tf-white font-medium">{{ item.name }}</span>" has no activity history yet, so it can be safely deleted. This can't be undone.
         </p>
         <form method="post" class="flex items-center gap-2">
             {% csrf_token %}
             <button type="submit"
-                class="bg-red-500/20 border border-red-500/40 text-red-300 hover:bg-red-500/30 text-sm font-medium px-4 py-2 rounded-md transition">
-                Yes, delete it
+                class="inline-flex items-center gap-1.5 border border-red-500/40 text-tf-red hover:bg-red-500/10 text-sm font-medium px-4 py-2 rounded-lg transition">
+                <span class="material-symbols-outlined text-[16px]">delete_forever</span> Yes, delete it
             </button>
-            <a href="{% url 'inventory:inventory_detail' item_id=item.id %}" class="text-sm text-tf-muted hover:text-tf-gold-light px-2">
+            <a href="{% url 'inventory:inventory_detail' item_id=item.id %}" class="text-sm text-tf-muted hover:text-tf-gold transition px-2">
                 Cancel
             </a>
         </form>

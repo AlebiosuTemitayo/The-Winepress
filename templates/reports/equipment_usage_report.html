@@ -3,7 +3,7 @@
 
 {% block content %}
 <div class="max-w-4xl">
-    <a href="{% url 'reports:dashboard' %}" class="text-xs text-tf-muted hover:text-tf-gold-light">&larr; Back to reports</a>
+    <a href="{% url 'reports:dashboard' %}" class="text-xs text-tf-muted hover:text-tf-gold">&larr; Back to reports</a>
     <div class="flex items-center justify-between mt-2 mb-6 flex-wrap gap-3">
         <h1 class="text-2xl font-semibold text-tf-white">Equipment Usage Report</h1>
         <div class="flex items-center gap-2">
@@ -34,7 +34,7 @@
                 <tr>
                     <td class="px-4 py-3 text-tf-white">{{ item.name }}</td>
                     <td class="px-4 py-3 text-tf-muted">{{ item.category_names }}</td>
-                    <td class="px-4 py-3 text-tf-gold-light">{{ item.checkout_count }}</td>
+                    <td class="px-4 py-3 text-tf-gold">{{ item.checkout_count }}</td>
                     <td class="px-4 py-3 text-tf-muted">{{ item.get_status_display }}</td>
                 </tr>
                 {% empty %}

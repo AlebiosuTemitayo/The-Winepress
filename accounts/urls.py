@@ -14,6 +14,7 @@ urlpatterns = [
     # Stage 2 — Member Directory & Permissions
     path('directory/', views.directory_view, name='directory'),
     path('profile/', views.profile_edit_view, name='profile_edit'),
+    path('theme/', views.set_theme_view, name='set_theme'),
     path('pending/', views.pending_review_view, name='pending_review'),
     path('members/', views.member_management_view, name='member_management'),
     path('members/<int:user_id>/permissions/', views.member_permissions_view, name='member_permissions'),

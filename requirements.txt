@@ -1,4 +1,8 @@
 Django==6.0.7
+# Timezone database: required on containers without /usr/share/zoneinfo
+# (e.g. the Freebuff preview sandbox) or any page rendering a DateTimeField
+# 500s with "No time zone found with key UTC".
+tzdata==2026.3
 qrcode==8.2
 Pillow==12.1.1
 APScheduler==3.11.3

@@ -1,41 +1,45 @@
 {% load static %}
-<header class="h-16 flex items-center justify-between px-3 md:px-6 border-b border-tf-border bg-tf-charcoal gap-2">
+<header class="h-16 flex items-center justify-between px-3 md:px-6 border-b border-tf-border bg-[var(--tf-panel)] backdrop-blur-xl gap-2 relative z-20">
     <div class="flex items-center gap-3 min-w-0">
         <button type="button" onclick="tfToggleSidebar()" class="md:hidden text-tf-gold flex-shrink-0" aria-label="Open menu">
             <span class="material-symbols-outlined">menu</span>
         </button>
         <div class="min-w-0 hidden sm:block">
-            <h1 class="text-sm text-tf-muted">Welcome back,</h1>
-            <p class="font-medium text-tf-white truncate">{{ user.get_full_name|default:user.email }}</p>
+            <h1 class="text-[11px] text-tf-muted">Welcome back,</h1>
+            <p class="font-medium text-tf-white truncate text-sm">{{ user.get_full_name|default:user.email }}</p>
         </div>
     </div>
 
     <div class="flex-1 max-w-md mx-1 md:mx-6">
         <form method="get" action="{% url 'sitesearch:search' %}">
-            <div class="relative flex items-center bg-tf-surface border border-tf-border px-3 py-1.5 gap-2 rounded-lg">
+            <div class="relative flex items-center bg-[var(--tf-input-bg)] border border-tf-border pl-3 pr-2 py-1.5 gap-2 rounded-xl transition focus-within:border-tf-gold/60 focus-within:shadow-[0_0_0_3px_rgba(217,154,43,0.18),0_0_18px_-4px_rgba(217,154,43,0.4)]">
                 <span class="material-symbols-outlined text-tf-muted text-[18px]">search</span>
-                <input type="text" name="q" placeholder="Search..."
-                       class="w-full bg-transparent border-none focus:ring-0 text-sm text-tf-white placeholder-tf-muted p-0">
+                <input type="text" name="q" placeholder="Search tasks, events, equipment, SOP..."
+                       class="w-full bg-transparent border-none focus:ring-0 text-sm text-tf-white placeholder-tf-muted p-0 focus:outline-none">
+                <kbd class="hidden md:inline text-[9px] font-bold text-tf-muted border border-tf-border rounded-md px-1.5 py-0.5">/</kbd>
             </div>
         </form>
     </div>
 
-    <div class="flex items-center gap-2 md:gap-4 flex-shrink-0">
-        <a href="{% url 'tasks:notifications' %}" class="relative text-tf-muted hover:bg-tf-surface transition p-2" title="Notifications">
+    <div class="flex items-center gap-1.5 md:gap-3 flex-shrink-0">
+        {% include 'partials/theme_picker.html' %}
+        <a href="{% url 'tasks:notifications' %}" class="relative text-tf-muted hover:text-tf-gold hover:bg-tf-surface transition p-2 rounded-lg" title="Notifications">
             <span class="material-symbols-outlined">notifications</span>
             {% if unread_notifications_count > 0 %}
-            <span class="absolute top-0.5 right-0.5 bg-tf-gold text-white text-[10px] font-semibold w-4 h-4 rounded-full flex items-center justify-center">
+            <span class="absolute top-1 right-1 bg-gradient-to-br from-amber-500 to-orange-600 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-[0_0_8px_rgba(217,154,43,0.8)]">
                 {{ unread_notifications_count }}
             </span>
             {% endif %}
         </a>
-        <span class="hidden sm:inline text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 bg-tf-gold text-white rounded-full">
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-amber-400/15 text-[#8a5a0a] border border-amber-500/30">
+            <span class="w-1 h-1 rounded-full bg-tf-gold shadow-[0_0_6px_var(--tf-gold)]"></span>
             {{ user.get_role_display }}
         </span>
         <form method="post" action="{% url 'accounts:logout' %}">
             {% csrf_token %}
-            <button type="submit" class="text-sm text-tf-muted hover:text-tf-gold font-medium transition">
-                Log out
+            <button type="submit" class="text-sm text-tf-muted hover:text-tf-gold font-medium transition flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-tf-surface">
+                <span class="material-symbols-outlined text-[18px]">logout</span>
+                <span class="hidden lg:inline">Log out</span>
             </button>
         </form>
     </div>

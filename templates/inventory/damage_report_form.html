@@ -3,53 +3,53 @@
 
 {% block content %}
 <div class="max-w-lg">
-    <a href="{% url 'inventory:inventory_list' %}" class="text-xs text-tf-muted hover:text-tf-gold-light">&larr; Back to inventory</a>
-    <h1 class="text-2xl font-semibold text-tf-white mt-2 mb-1">File Damage Report</h1>
+    <a href="{% url 'inventory:inventory_list' %}" class="text-xs text-tf-muted hover:text-tf-gold transition">&larr; Back to inventory</a>
+    <h1 class="font-display text-2xl font-bold text-tf-white mt-2 mb-1">File Damage Report</h1>
     <p class="text-tf-muted text-sm mb-6">Filing this as {{ user.get_full_name|default:user.email }}.</p>
 
-    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6">
+    <div class="tf-card p-6">
         {% if form.non_field_errors %}
-        <div class="mb-4 rounded-md border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+        <div class="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-tf-red">
             {% for error in form.non_field_errors %}{{ error }}{% endfor %}
         </div>
         {% endif %}
         <form method="post" class="space-y-4">
             {% csrf_token %}
             <div>
-                <label class="block text-sm text-tf-muted mb-1">Unit</label>
+                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Unit</label>
                 {{ form.unit }}
             </div>
             <div>
-                <label class="block text-sm text-tf-muted mb-1">Equipment (from catalog)</label>
+                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Equipment (from catalog)</label>
                 {{ form.item }}
             </div>
             <div>
-                <label class="block text-sm text-tf-muted mb-1">Or type equipment name</label>
+                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Or type equipment name</label>
                 {{ form.equipment_text }}
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-sm text-tf-muted mb-1">Date it happened</label>
+                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Date it happened</label>
                     {{ form.date_occurred }}
-                    {% for error in form.date_occurred.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+                    {% for error in form.date_occurred.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
                 </div>
                 <div>
-                    <label class="block text-sm text-tf-muted mb-1">Time (optional)</label>
+                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Time (optional)</label>
                     {{ form.time_occurred }}
                 </div>
             </div>
             <div>
-                <label class="block text-sm text-tf-muted mb-1">What happened?</label>
+                <label class="block text-sm text-tf-muted mb-1.5 font-medium">What happened?</label>
                 {{ form.description }}
-                {% for error in form.description.errors %}<p class="text-red-300 text-xs mt-1">{{ error }}</p>{% endfor %}
+                {% for error in form.description.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
             </div>
 
-            <div class="flex items-center gap-2 pt-2">
+            <div class="flex items-center gap-3 pt-2">
                 <button type="submit"
-                    class="bg-red-500/20 border border-red-500/40 text-red-300 hover:bg-red-500/30 font-medium px-5 py-2 rounded-md transition">
-                    Submit report
+                    class="inline-flex items-center gap-1.5 border border-red-500/40 text-tf-red hover:bg-red-500/10 font-medium px-5 py-2 rounded-lg transition">
+                    <span class="material-symbols-outlined text-[16px]">warning</span> Submit report
                 </button>
-                <a href="{% url 'inventory:inventory_list' %}" class="text-sm text-tf-muted hover:text-tf-gold-light">Cancel</a>
+                <a href="{% url 'inventory:inventory_list' %}" class="text-sm text-tf-muted hover:text-tf-gold transition">Cancel</a>
             </div>
         </form>
     </div>

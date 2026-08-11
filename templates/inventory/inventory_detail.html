@@ -3,29 +3,23 @@
 
 {% block content %}
 <div class="max-w-2xl">
-    <a href="{% url 'inventory:inventory_list' %}" class="text-xs text-tf-muted hover:text-tf-gold-light">&larr; Back to inventory</a>
+    <a href="{% url 'inventory:inventory_list' %}" class="text-xs text-tf-muted hover:text-tf-gold transition">&larr; Back to inventory</a>
 
     <div class="flex items-start justify-between gap-4 mt-2 mb-6 flex-wrap">
         <div>
-            <h1 class="text-2xl font-semibold text-tf-white mb-1">{{ item.name }}</h1>
-            <div class="flex items-center gap-2 text-xs">
-                <span class="px-2 py-0.5 rounded-full border border-tf-border text-tf-muted">{{ item.category_names }}</span>
-                <span class="px-2 py-0.5 rounded-full border
-                    {% if item.status == 'available' %}border-tf-gold/40 text-tf-gold-light bg-tf-gold/10
-                    {% elif item.status == 'checked_out' %}border-tf-border text-tf-white
-                    {% else %}border-red-500/40 text-red-300{% endif %}">
-                    {{ item.get_status_display }}
-                </span>
+            <h1 class="font-display text-2xl font-bold text-tf-white mb-2">{{ item.name }}</h1>
+            <div class="flex items-center gap-2 text-xs flex-wrap">
+                <span class="tf-chip">{{ item.category_names }}</span>
+                <span class="tf-pill {% if item.status == 'available' %}tf-pill-green{% elif item.status == 'checked_out' %}tf-pill-blue{% else %}tf-pill-red{% endif %}"><span class="dot"></span>{{ item.get_status_display }}</span>
             </div>
         </div>
         {% if can_manage %}
         <div class="flex items-center gap-2">
-            <a href="{% url 'inventory:inventory_edit' item_id=item.id %}"
-               class="text-sm border border-tf-border text-tf-white hover:bg-tf-surface px-3 py-1.5 rounded-md transition">
-                Edit
+            <a href="{% url 'inventory:inventory_edit' item_id=item.id %}" class="tf-btn-ghost !py-2 text-sm">
+                <span class="material-symbols-outlined text-[16px]">edit</span> Edit
             </a>
             <a href="{% url 'inventory:inventory_delete' item_id=item.id %}"
-               class="text-sm border border-red-500/40 text-red-300 hover:bg-red-500/10 px-3 py-1.5 rounded-md transition">
+               class="text-sm border border-red-500/40 text-tf-red hover:bg-red-500/10 px-3 py-2 rounded-lg transition">
                 Delete
             </a>
         </div>
@@ -33,10 +27,10 @@
     </div>
 
     <div class="grid sm:grid-cols-2 gap-4 mb-6">
-        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-5">
-            {% if item.description %}<p class="text-sm text-tf-white whitespace-pre-line mb-4">{{ item.description }}</p>{% endif %}
-            <p class="text-sm text-tf-muted">Code <span class="text-tf-white font-mono">{{ item.code }}</span></p>
-            <p class="text-sm text-tf-muted mt-1">Added by <span class="text-tf-white">{% if item.added_by %}{{ item.added_by.get_full_name|default:item.added_by.email }}{% else %}—{% endif %}</span></p>
+        <div class="tf-card p-5">
+            {% if item.description %}<p class="text-sm text-tf-white whitespace-pre-line mb-4 leading-relaxed">{{ item.description }}</p>{% endif %}
+            <p class="text-sm text-tf-muted">Code <span class="text-tf-white font-mono font-semibold">{{ item.code }}</span></p>
+            <p class="text-sm text-tf-muted mt-1">Added by <span class="text-tf-white font-medium">{% if item.added_by %}{{ item.added_by.get_full_name|default:item.added_by.email }}{% else %}—{% endif %}</span></p>
             <p class="text-sm text-tf-muted mt-1">Added {{ item.created_at|date:"M j, Y" }}</p>
 
             {% if can_manage %}
@@ -44,23 +38,23 @@
                 {% if item.status == 'available' %}
                 <form method="post" action="{% url 'inventory:inventory_checkout' item_id=item.id %}">
                     {% csrf_token %}
-                    <button type="submit" class="bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium px-4 py-2 rounded-md transition">
-                        Check out
+                    <button type="submit" class="tf-btn-primary !py-2 text-sm">
+                        <span class="material-symbols-outlined text-[16px]">logout</span> Check out
                     </button>
                 </form>
                 {% elif item.status == 'checked_out' %}
                 <form method="post" action="{% url 'inventory:inventory_checkin' item_id=item.id %}" class="space-y-2">
                     {% csrf_token %}
-                    <label class="block text-xs text-tf-muted">Check in as:</label>
-                    <select name="condition" class="w-full rounded-md bg-tf-charcoal border border-tf-border px-3 py-2 text-sm text-tf-white">
+                    <label class="block text-xs text-tf-muted font-medium">Check in as:</label>
+                    <select name="condition" class="w-full rounded-xl bg-[var(--tf-input-bg)] border border-tf-border px-3 py-2 text-sm text-tf-white focus:outline-none focus:ring-2 focus:ring-tf-gold/30 focus:border-tf-gold">
                         <option value="good">Good condition</option>
                         <option value="damaged">Damaged</option>
                         <option value="lost">Lost / not returned</option>
                     </select>
                     <input type="text" name="notes" placeholder="Optional note"
-                        class="w-full rounded-md bg-tf-charcoal border border-tf-border px-3 py-2 text-sm text-tf-white placeholder-tf-muted">
-                    <button type="submit" class="bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium px-4 py-2 rounded-md transition">
-                        Check in
+                        class="w-full rounded-xl bg-[var(--tf-input-bg)] border border-tf-border px-3 py-2 text-sm text-tf-white placeholder-tf-muted focus:outline-none focus:ring-2 focus:ring-tf-gold/30 focus:border-tf-gold">
+                    <button type="submit" class="tf-btn-primary !py-2 text-sm">
+                        <span class="material-symbols-outlined text-[16px]">login</span> Check in
                     </button>
                 </form>
                 {% else %}
@@ -70,23 +64,23 @@
             {% endif %}
         </div>
 
-        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-5 flex flex-col items-center justify-center text-center">
-            <img src="{% url 'inventory:inventory_qr_image' item_id=item.id %}" alt="QR code for {{ item.name }}" class="w-40 h-40 bg-white rounded-lg p-2 mb-3">
+        <div class="tf-card p-5 flex flex-col items-center justify-center text-center">
+            <img src="{% url 'inventory:inventory_qr_image' item_id=item.id %}" alt="QR code for {{ item.name }}" class="w-40 h-40 bg-white rounded-lg p-2 mb-3 border border-tf-border">
             <p class="text-xs text-tf-muted">Scan this to check {{ item.name }} in or out</p>
         </div>
     </div>
 
-    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-5">
-        <h2 class="text-sm font-medium text-tf-white mb-3">History</h2>
+    <div class="tf-card p-5">
+        <h2 class="tf-section-title mb-4">History</h2>
         <div class="space-y-2">
             {% for entry in history %}
-            <div class="text-sm py-1.5 border-b border-tf-border last:border-0">
+            <div class="text-sm py-2 border-b border-tf-border/60 last:border-0">
                 <p class="text-tf-white">
                     {{ entry.get_action_display }}
                     {% if entry.event %}<span class="text-tf-muted"> — {{ entry.event.title }}</span>{% endif %}
                     {% if entry.notes %}<span class="text-tf-muted"> ({{ entry.notes }})</span>{% endif %}
                 </p>
-                <p class="text-xs text-tf-muted">
+                <p class="text-xs text-tf-muted mt-0.5">
                     {{ entry.created_at|date:"M j, Y g:i A" }}
                     {% if entry.by_user %} · {{ entry.by_user.get_full_name|default:entry.by_user.email }}{% endif %}
                 </p>
