@@ -1,0 +1,283 @@
+[1mdiff --git a/templates/base.html b/templates/base.html[m
+[1mindex 461a87e..aac5aaa 100644[m
+[1m--- a/templates/base.html[m
+[1m+++ b/templates/base.html[m
+[36m@@ -21,16 +21,19 @@[m
+                         // built from CSS variables so every template using tf-* classes picks[m
+                         // up the palette automatically without per-template edits.[m
+                         'tf-black': 'var(--tf-black)',       // page background[m
+[31m-                        'tf-charcoal': 'var(--tf-charcoal)', // card/surface background (white)[m
+[32m+[m[32m                        'tf-charcoal': 'var(--tf-charcoal)', // card/surface background (glass panel)[m
+                         'tf-surface': 'var(--tf-surface)',   // low-emphasis surface (inputs, hover)[m
+                         'tf-border': 'var(--tf-border)',[m
+[31m-                        'tf-gold': 'var(--tf-gold)',         // primary accent (burgundy)[m
+[31m-                        'tf-gold-light': 'var(--tf-gold-light)', // primary-container (deeper burgundy, hover)[m
+[32m+[m[32m                        'tf-gold': 'var(--tf-gold)',         // primary accent[m
+[32m+[m[32m                        'tf-gold-light': 'var(--tf-gold-light)', // deeper gold, hover[m
+[32m+[m[32m                        'tf-wine': 'var(--tf-wine)',         // secondary accent — active states, hero panels[m
+[32m+[m[32m                        'tf-wine-deep': 'var(--tf-wine-deep)',[m
+                         'tf-white': 'var(--tf-white)',       // primary text (near-black on light bg)[m
+                         'tf-muted': 'var(--tf-muted)',       // secondary text[m
+                     },[m
+                     fontFamily: {[m
+                         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],[m
+[32m+[m[32m                        display: ['Fraunces', 'ui-serif', 'serif'],[m
+                     },[m
+                     borderRadius: {[m
+                         // Soft, rounded corners (not Stitch's sharp 0px style) —[m
+[36m@@ -50,12 +53,13 @@[m
+         };[m
+     </script>[m
+     <link rel="preconnect" href="https://fonts.googleapis.com">[m
+[31m-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">[m
+[32m+[m[32m    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">[m
+     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">[m
+     <script src="https://unpkg.com/htmx.org@1.9.12"></script>[m
+[32m+[m[32m    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>[m
+ [m
+     <style>[m
+[31m-        body { font-family: 'Inter', sans-serif; }[m
+[32m+[m[32m        body { font-family: 'Inter', sans-serif; position: relative; }[m
+         .material-symbols-outlined {[m
+             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;[m
+             vertical-align: middle;[m
+[36m@@ -63,19 +67,66 @@[m
+         }[m
+ [m
+         :root {[m
+[31m-            --tf-black: #faf8f3;      /* page background, warm off-white */[m
+[31m-            --tf-charcoal: #ffffff;   /* card background */[m
+[31m-            --tf-surface: #f5f1e8;    /* low surface / hover, warm */[m
+[31m-            --tf-border: #e8dfc8;     /* soft warm border */[m
+[31m-            --tf-gold: #b8860b;       /* primary gold accent */[m
+[31m-            --tf-gold-light: #9c7209; /* deeper gold, hover/highlight */[m
+[31m-            --tf-white: #2a2416;      /* primary text, warm near-black */[m
+[31m-            --tf-muted: #7a705c;      /* secondary text, warm gray */[m
+[32m+[m[32m            --tf-black: #F8F2E6;      /* page background, warm cream */[m
+[32m+[m[32m            --tf-charcoal: rgba(255,253,248,0.68); /* card background — glass panel */[m
+[32m+[m[32m            --tf-surface: rgba(90,35,64,0.05);     /* low surface / hover */[m
+[32m+[m[32m            --tf-border: rgba(90,35,64,0.12);      /* soft wine-tinted border */[m
+[32m+[m[32m            --tf-gold: #C69B3C;        /* primary gold accent */[m
+[32m+[m[32m            --tf-gold-light: #A67C2E;  /* deeper gold, hover/highlight */[m
+[32m+[m[32m            --tf-wine: #5A2340;        /* secondary accent */[m
+[32m+[m[32m            --tf-wine-deep: #3D1730;[m
+[32m+[m[32m            --tf-white: #2B241C;       /* primary text, warm near-black */[m
+[32m+[m[32m            --tf-muted: #8A7E6C;       /* secondary text, warm gray */[m
+         }[m
+[32m+[m
+[32m+[m[32m        /* Every surface using the shared card-background utility becomes a frosted[m
+[32m+[m[32m           glass panel automatically — no per-template edits needed. */[m
+[32m+[m[32m        .bg-tf-charcoal {[m
+[32m+[m[32m            backdrop-filter: blur(16px) saturate(150%);[m
+[32m+[m[32m            -webkit-backdrop-filter: blur(16px) saturate(150%);[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        /* ---------- Ambient cinematic background (bokeh + grain) ---------- */[m
+[32m+[m[32m        #wp-bg-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }[m
+[32m+[m[32m        .wp-grain {[m
+[32m+[m[32m            position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.03; mix-blend-mode: multiply;[m
+[32m+[m[32m            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");[m
+[32m+[m[32m        }[m
+[32m+[m[32m        body > .flex.h-screen, body > main { position: relative; z-index: 1; }[m
+[32m+[m
+[32m+[m[32m        /* ---------- Cursor-reactive tilt utility — add class="wp-tilt" to any card ---------- */[m
+[32m+[m[32m        .wp-tilt { transform-style: preserve-3d; transition: transform .12s linear, box-shadow .3s ease; will-change: transform; position: relative; overflow: hidden; }[m
+[32m+[m[32m        .wp-tilt .wp-sheen {[m
+[32m+[m[32m            position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s ease;[m
+[32m+[m[32m            background: radial-gradient(circle 120px at var(--mx,50%) var(--my,50%), rgba(255,255,255,0.5), transparent 60%);[m
+[32m+[m[32m        }[m
+[32m+[m[32m        .wp-tilt:hover .wp-sheen { opacity: 1; }[m
+[32m+[m[32m        .wp-tilt:hover { box-shadow: 0 6px 14px rgba(58,32,20,0.16), 0 32px 70px rgba(58,32,20,0.24); }[m
+[32m+[m
+[32m+[m[32m        /* Lightweight hover-lift for draggable elements (Kanban cards) — no JS transform,[m
+[32m+[m[32m           so it never fights with native HTML5 drag-and-drop. */[m
+[32m+[m[32m        .wp-lift { transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease; }[m
+[32m+[m[32m        .wp-lift:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(58,32,20,0.16); }[m
+[32m+[m
+[32m+[m[32m        /* Global perspective so .wp-tilt cards anywhere in the app get real 3D depth[m
+[32m+[m[32m           without every template needing its own `perspective` wrapper. */[m
+[32m+[m[32m        main.overflow-y-auto { perspective: 1800px; }[m
+[32m+[m
+[32m+[m[32m        /* Primary action buttons — wine gradient, replacing the old solid-gold style.[m
+[32m+[m[32m           Gold stays reserved for accents/badges/links so the two don't compete. */[m
+[32m+[m[32m        .wp-btn-primary {[m
+[32m+[m[32m            background: linear-gradient(150deg, var(--tf-wine) 0%, var(--tf-wine-deep) 100%);[m
+[32m+[m[32m            color: #F6E9D8;[m
+[32m+[m[32m            box-shadow: 0 8px 18px rgba(90,35,64,0.3);[m
+[32m+[m[32m            transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;[m
+[32m+[m[32m        }[m
+[32m+[m[32m        .wp-btn-primary:hover { filter: brightness(1.1); box-shadow: 0 12px 26px rgba(90,35,64,0.4); }[m
+     </style>[m
+     {% block extra_head %}{% endblock %}[m
+ </head>[m
+ <body class="h-full bg-tf-black text-tf-white antialiased">[m
+[32m+[m[32m    <canvas id="wp-bg-canvas"></canvas>[m
+[32m+[m[32m    <div class="wp-grain"></div>[m
+     {% if user.is_authenticated %}[m
+         <div class="flex h-screen overflow-hidden relative">[m
+             {# Backdrop shown behind the sidebar on mobile when it's open #}[m
+[36m@@ -107,7 +158,7 @@[m
+                     Cancel[m
+                 </button>[m
+                 <button id="tf-confirm-ok" type="button"[m
+[31m-                    class="bg-tf-gold hover:bg-tf-gold-light text-white text-sm font-medium px-4 py-1.5 rounded-lg transition">[m
+[32m+[m[32m                    class="wp-btn-primary text-sm font-medium px-4 py-1.5 rounded-lg transition">[m
+                     Yes, continue[m
+                 </button>[m
+             </div>[m
+[36m@@ -174,7 +225,7 @@[m
+     {# Floating AI assistant widget — available on every page #}[m
+     <div id="wp-ai-widget" class="fixed bottom-5 right-5 z-40">[m
+         <button id="wp-ai-fab" type="button"[m
+[31m-            class="w-14 h-14 rounded-full bg-tf-gold hover:bg-tf-gold-light text-white shadow-lg flex items-center justify-center transition"[m
+[32m+[m[32m            class="w-14 h-14 rounded-full wp-btn-primary shadow-lg flex items-center justify-center transition"[m
+             title="Ask The Winepress AI">[m
+             <span class="material-symbols-outlined text-2xl">smart_toy</span>[m
+         </button>[m
+[36m@@ -196,7 +247,7 @@[m
+             <form id="wp-ai-form" class="border-t border-tf-border p-2 flex gap-2">[m
+                 <input id="wp-ai-input" type="text" placeholder="Ask something..."[m
+                        class="flex-1 bg-tf-surface border border-tf-border rounded-lg px-3 py-2 text-sm text-tf-white placeholder-tf-muted focus:outline-none focus:ring-2 focus:ring-tf-gold">[m
+[31m-                <button type="submit" class="bg-tf-gold hover:bg-tf-gold-light text-white rounded-lg px-3 py-2 transition">[m
+[32m+[m[32m                <button type="submit" class="wp-btn-primary rounded-lg px-3 py-2 transition">[m
+                     <span class="material-symbols-outlined text-[18px]">send</span>[m
+                 </button>[m
+             </form>[m
+[36m@@ -285,5 +336,137 @@[m
+             overlay.addEventListener('click', handleOverlayClick);[m
+         }[m
+     </script>[m
+[32m+[m
+[32m+[m[32m    {# ---------- Shared visual layer: cinematic bokeh background ---------- #}[m
+[32m+[m[32m    <script>[m
+[32m+[m[32m    (function () {[m
+[32m+[m[32m        var canvas = document.getElementById('wp-bg-canvas');[m
+[32m+[m[32m        if (!canvas || typeof THREE === 'undefined') return;[m
+[32m+[m
+[32m+[m[32m        function makeBokehTexture() {[m
+[32m+[m[32m            var size = 128;[m
+[32m+[m[32m            var c = document.createElement('canvas');[m
+[32m+[m[32m            c.width = size; c.height = size;[m
+[32m+[m[32m            var ctx = c.getContext('2d');[m
+[32m+[m[32m            var grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);[m
+[32m+[m[32m            grad.addColorStop(0, 'rgba(255,255,255,0.9)');[m
+[32m+[m[32m            grad.addColorStop(0.35, 'rgba(255,255,255,0.35)');[m
+[32m+[m[32m            grad.addColorStop(1, 'rgba(255,255,255,0)');[m
+[32m+[m[32m            ctx.fillStyle = grad;[m
+[32m+[m[32m            ctx.fillRect(0, 0, size, size);[m
+[32m+[m[32m            return new THREE.CanvasTexture(c);[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });[m
+[32m+[m[32m        function size() {[m
+[32m+[m[32m            renderer.setSize(window.innerWidth, window.innerHeight);[m
+[32m+[m[32m            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));[m
+[32m+[m[32m        }[m
+[32m+[m[32m        size();[m
+[32m+[m
+[32m+[m[32m        var scene = new THREE.Scene();[m
+[32m+[m[32m        var camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);[m
+[32m+[m[32m        camera.position.z = 14;[m
+[32m+[m
+[32m+[m[32m        var tex = makeBokehTexture();[m
+[32m+[m[32m        var goldColor = new THREE.Color(0xD4A94A);[m
+[32m+[m[32m        var wineColor = new THREE.Color(0x7A3A5C);[m
+[32m+[m[32m        var sprites = [];[m
+[32m+[m[32m        var COUNT = window.innerWidth < 768 ? 16 : 30;[m
+[32m+[m
+[32m+[m[32m        for (var i = 0; i < COUNT; i++) {[m
+[32m+[m[32m            var mat = new THREE.SpriteMaterial({[m
+[32m+[m[32m                map: tex, color: i % 3 === 0 ? goldColor : wineColor, transparent: true,[m
+[32m+[m[32m                opacity: 0.14 + Math.random() * 0.18, blending: THREE.AdditiveBlending, depthWrite: false[m
+[32m+[m[32m            });[m
+[32m+[m[32m            var sprite = new THREE.Sprite(mat);[m
+[32m+[m[32m            var scale = 0.8 + Math.random() * 3.0;[m
+[32m+[m[32m            sprite.scale.set(scale, scale, 1);[m
+[32m+[m[32m            sprite.position.set((Math.random() - 0.5) * 30, (Math.random() - 0.5) * 18, (Math.random() - 0.5) * 12 - 3);[m
+[32m+[m[32m            sprite.userData.speed = 0.08 + Math.random() * 0.18;[m
+[32m+[m[32m            sprite.userData.offset = Math.random() * Math.PI * 2;[m
+[32m+[m[32m            sprite.userData.baseX = sprite.position.x;[m
+[32m+[m[32m            scene.add(sprite);[m
+[32m+[m[32m            sprites.push(sprite);[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        var mouseX = 0, mouseY = 0;[m
+[32m+[m[32m        window.addEventListener('mousemove', function (e) {[m
+[32m+[m[32m            mouseX = (e.clientX / window.innerWidth - 0.5);[m
+[32m+[m[32m            mouseY = (e.clientY / window.innerHeight - 0.5);[m
+[32m+[m[32m        });[m
+[32m+[m
+[32m+[m[32m        var clock = new THREE.Clock();[m
+[32m+[m[32m        function animate() {[m
+[32m+[m[32m            requestAnimationFrame(animate);[m
+[32m+[m[32m            var t = clock.getElapsedTime();[m
+[32m+[m[32m            sprites.forEach(function (s) {[m
+[32m+[m[32m                s.position.y += Math.sin(t * s.userData.speed + s.userData.offset) * 0.0035;[m
+[32m+[m[32m                s.position.x = s.userData.baseX + Math.cos(t * s.userData.speed * 0.6 + s.userData.offset) * 0.4;[m
+[32m+[m[32m            });[m
+[32m+[m[32m            camera.position.x += (mouseX * 1.2 - camera.position.x) * 0.02;[m
+[32m+[m[32m            camera.position.y += (-mouseY * 0.8 - camera.position.y) * 0.02;[m
+[32m+[m[32m            camera.lookAt(0, 0, 0);[m
+[32m+[m[32m            renderer.render(scene, camera);[m
+[32m+[m[32m        }[m
+[32m+[m[32m        animate();[m
+[32m+[m[32m        window.addEventListener('resize', function () {[m
+[32m+[m[32m            camera.aspect = window.innerWidth / window.innerHeight;[m
+[32m+[m[32m            camera.updateProjectionMatrix();[m
+[32m+[m[32m            size();[m
+[32m+[m[32m        });[m
+[32m+[m[32m    })();[m
+[32m+[m[32m    </script>[m
+[32m+[m
+[32m+[m[32m    {# ---------- Shared visual layer: cursor-reactive tilt on .wp-tilt cards ---------- #}[m
+[32m+[m[32m    <script>[m
+[32m+[m[32m    document.addEventListener('DOMContentLoaded', function () {[m
+[32m+[m[32m        document.querySelectorAll('.wp-tilt').forEach(function (card) {[m
+[32m+[m[32m            if (!card.querySelector('.wp-sheen')) {[m
+[32m+[m[32m                var sheen = document.createElement('div');[m
+[32m+[m[32m                sheen.className = 'wp-sheen';[m
+[32m+[m[32m                card.appendChild(sheen);[m
+[32m+[m[32m            }[m
+[32m+[m[32m            card.addEventListener('mousemove', function (e) {[m
+[32m+[m[32m                var r = card.getBoundingClientRect();[m
+[32m+[m[32m                var x = e.clientX - r.left, y = e.clientY - r.top;[m
+[32m+[m[32m                var px = (x / r.width) - 0.5, py = (y / r.height) - 0.5;[m
+[32m+[m[32m                card.style.transform = 'rotateX(' + (-py * 10).toFixed(2) + 'deg) rotateY(' + (px * 10).toFixed(2) + 'deg) translateZ(6px)';[m
+[32m+[m[32m                card.style.setProperty('--mx', (x / r.width * 100).toFixed(1) + '%');[m
+[32m+[m[32m                card.style.setProperty('--my', (y / r.height * 100).toFixed(1) + '%');[m
+[32m+[m[32m            });[m
+[32m+[m[32m            card.addEventListener('mouseleave', function () {[m
+[32m+[m[32m                card.style.transform = '';[m
+[32m+[m[32m            });[m
+[32m+[m[32m        });[m
+[32m+[m[32m    });[m
+[32m+[m[32m    </script>[m
+[32m+[m
+[32m+[m[32m    {# ---------- Shared visual layer: gradual scroll-linked sidebar blur (fixes mobile flash-then-snap) ---------- #}[m
+[32m+[m[32m    <script>[m
+[32m+[m[32m    (function () {[m
+[32m+[m[32m        var sidebar = document.getElementById('tf-sidebar');[m
+[32m+[m[32m        if (!sidebar) return;[m
+[32m+[m[32m        var scrollHost = document.querySelector('main.overflow-y-auto') || window;[m
+[32m+[m[32m        var MIN_BLUR = 6, MAX_BLUR = 22, RAMP_DISTANCE = 140;[m
+[32m+[m[32m        var ticking = false;[m
+[32m+[m[32m        function applyBlur() {[m
+[32m+[m[32m            var y = (scrollHost === window) ? window.scrollY : scrollHost.scrollTop;[m
+[32m+[m[32m            var progress = Math.max(0, Math.min(1, y / RAMP_DISTANCE));[m
+[32m+[m[32m            var blur = MIN_BLUR + (MAX_BLUR - MIN_BLUR) * progress;[m
+[32m+[m[32m            var sat = 150 + progress * 30;[m
+[32m+[m[32m            var value = 'blur(' + blur.toFixed(1) + 'px) saturate(' + sat.toFixed(0) + '%)';[m
+[32m+[m[32m            sidebar.style.backdropFilter = value;[m
+[32m+[m[32m            sidebar.style.webkitBackdropFilter = value;[m
+[32m+[m[32m            ticking = false;[m
+[32m+[m[32m        }[m
+[32m+[m[32m        sidebar.style.transform = 'translateZ(0)';[m
+[32m+[m[32m        sidebar.style.willChange = 'backdrop-filter';[m
+[32m+[m[32m        scrollHost.addEventListener('scroll', function () {[m
+[32m+[m[32m            if (!ticking) { requestAnimationFrame(applyBlur); ticking = true; }[m
+[32m+[m[32m        }, { passive: true });[m
+[32m+[m[32m        applyBlur();[m
+[32m+[m[32m    })();[m
+[32m+[m[32m    </script>[m
+ </body>[m
+ </html>[m

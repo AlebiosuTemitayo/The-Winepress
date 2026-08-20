@@ -14,3 +14,4 @@ whitenoise==6.8.2
 dj-database-url==2.3.0
 psycopg2-binary==2.9.10
 pywebpush==2.0.3
+python-dotenv==1.0.1
