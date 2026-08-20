@@ -38,9 +38,58 @@ def _require_edit_access(user, event):
 @login_required
 def event_list_view(request):
     events = Event.objects.select_related('created_by', 'coordinator')
-    upcoming = events.filter(event_date__gte=timezone.localdate()).order_by('event_date')
-    past = events.filter(event_date__lt=timezone.localdate()).order_by('-event_date')
-    return render(request, 'events/event_list.html', {'upcoming': upcoming, 'past': past})
+    today = timezone.localdate()
+    now = timezone.now()
+
+    # ── Status sync ──────────────────────────────────────────────
+    # Automatically transition events through their lifecycle:
+    #  UPCOMING → ONGOING  when start_time has passed
+    #  UPCOMING → ENDED    when event_date passed (no start_time)
+    #  ONGOING  → ENDED    when event_date is no longer today
+    #                       (nobody ended it manually, but the day
+    #                       has fully passed)
+    # Manual End / Continue buttons on the detail page handle
+    # ONGOING ↔ ENDED regardless of date.
+    to_update = []
+
+    for ev in events.filter(status=Event.Status.UPCOMING):
+        if ev.start_time is not None:
+            start_dt = ev.start_datetime
+            if start_dt is not None and now >= start_dt:
+                ev.status = Event.Status.ONGOING
+                to_update.append(ev)
+        else:
+            # No start_time → use date only
+            if ev.event_date < today:
+                ev.status = Event.Status.ENDED
+                to_update.append(ev)
+
+    for ev in events.filter(status=Event.Status.ONGOING):
+        if ev.event_date < today:
+            ev.status = Event.Status.ENDED
+            ev.end_time = ev.end_time or now
+            to_update.append(ev)
+
+    if to_update:
+        Event.objects.bulk_update(to_update, ['status', 'end_time'])
+
+    # ── Query the three sections ─────────────────────────────────
+    upcoming = events.filter(
+        event_date__gte=today,
+        status__in=[Event.Status.UPCOMING, Event.Status.CANCELLED],
+    ).order_by('event_date')
+
+    ongoing = events.filter(status=Event.Status.ONGOING).order_by('event_date')
+
+    ended = events.filter(
+        status__in=[Event.Status.ENDED, Event.Status.COMPLETED, Event.Status.CANCELLED],
+    ).order_by('-event_date')
+
+    return render(request, 'events/event_list.html', {
+        'upcoming': upcoming,
+        'ongoing': ongoing,
+        'ended': ended,
+    })
 
 
 @can_create_events_required
@@ -133,6 +182,29 @@ def event_detail_view(request, event_id):
     event = get_object_or_404(Event.objects.select_related('created_by', 'coordinator'), id=event_id)
     can_edit = request.user.can_edit_event(event)
 
+    # Auto-sync status so the detail page always reflects reality.
+    today = timezone.localdate()
+    now = timezone.now()
+    new_status = None
+    new_end = None
+    if event.status == Event.Status.UPCOMING:
+        if event.start_time is not None:
+            start_dt = event.start_datetime
+            if start_dt is not None and now >= start_dt:
+                new_status = Event.Status.ONGOING
+        elif event.event_date < today:
+            new_status = Event.Status.ENDED
+    elif event.status == Event.Status.ONGOING and event.event_date < today:
+        new_status = Event.Status.ENDED
+        new_end = event.end_time or now
+    if new_status is not None:
+        event.status = new_status
+        if new_end is not None:
+            event.end_time = new_end
+            event.save(update_fields=['status', 'end_time'])
+        else:
+            event.save(update_fields=['status'])
+
     timeline_form = TimelineItemForm()
     assign_form = AssignMemberForm(event=event)
 
@@ -145,7 +217,7 @@ def event_detail_view(request, event_id):
     can_check_in = (
         request.user.status == request.user.Status.APPROVED
         and event.event_date == timezone.localdate()
-        and event.status == Event.Status.UPCOMING
+        and event.status in (Event.Status.UPCOMING, Event.Status.ONGOING)
         and not is_checked_in
     )
 
@@ -166,12 +238,58 @@ def event_detail_view(request, event_id):
 
 
 @login_required
+def event_end_view(request, event_id):
+    """Manually mark an ongoing event as ended and record the actual end time."""
+    event = get_object_or_404(Event, id=event_id)
+    _require_edit_access(request.user, event)
+    if request.method == 'POST':
+        event.status = Event.Status.ENDED
+        event.end_time = timezone.now()
+        event.save(update_fields=['status', 'end_time'])
+        AuditLogEntry.log(
+            request.user, AuditLogEntry.Action.EVENT_EDITED,
+            detail=f'{event.title} — ended',
+        )
+        messages.info(request, f'"{event.title}" has been ended.')
+        recipients = {a.user for a in event.assignments.all()}
+        if event.coordinator:
+            recipients.add(event.coordinator)
+        recipients.discard(request.user)
+        for person in recipients:
+            _notify(person, f'"{event.title}" has ended', link=reverse('events:event_detail', args=[event.id]))
+    return redirect('events:event_detail', event_id=event.id)
+
+
+@login_required
+def event_continue_view(request, event_id):
+    """Re-open an ended event back to ongoing status."""
+    event = get_object_or_404(Event, id=event_id)
+    _require_edit_access(request.user, event)
+    if request.method == 'POST':
+        event.status = Event.Status.ONGOING
+        event.end_time = None
+        event.save(update_fields=['status', 'end_time'])
+        AuditLogEntry.log(
+            request.user, AuditLogEntry.Action.EVENT_EDITED,
+            detail=f'{event.title} — continued',
+        )
+        messages.success(request, f'"{event.title}" is now ongoing again.')
+        recipients = {a.user for a in event.assignments.all()}
+        if event.coordinator:
+            recipients.add(event.coordinator)
+        recipients.discard(request.user)
+        for person in recipients:
+            _notify(person, f'"{event.title}" is ongoing again', link=reverse('events:event_detail', args=[event.id]))
+    return redirect('events:event_detail', event_id=event.id)
+
+
+@login_required
 def event_check_in_view(request, event_id):
     event = get_object_or_404(Event, id=event_id)
     if request.method == 'POST':
         if event.event_date != timezone.localdate():
             messages.error(request, "You can only check in on the day of the event.")
-        elif event.status != Event.Status.UPCOMING:
+        elif event.status not in (Event.Status.UPCOMING, Event.Status.ONGOING):
             messages.error(request, "This event isn't open for check-in.")
         else:
             attendance, created = EventAttendance.objects.get_or_create(event=event, user=request.user)

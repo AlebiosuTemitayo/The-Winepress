@@ -22,6 +22,34 @@
         </div>
     </div>
 
+    {# ── ONGOING ── #}
+    {% if ongoing %}
+    <h2 class="tf-section-title mb-3 mt-2 uppercase !text-[11px] tracking-[0.18em] text-tf-muted">
+        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Ongoing Now</span>
+    </h2>
+    <div class="space-y-2.5 mb-8 relative z-10">
+        {% for event in ongoing %}
+        <a href="{% url 'events:event_detail' event_id=event.id %}"
+           class="tf-card tf-card-hover flex items-center gap-4 px-5 py-4 flex-wrap ring-2 ring-emerald-500/30">
+            <div class="flex flex-col items-center justify-center w-14 h-14 rounded-xl bg-gradient-to-b from-emerald-400/45 to-emerald-600/15 border border-emerald-500/25 flex-shrink-0">
+                <span class="text-[9px] font-bold uppercase tracking-widest text-emerald-700 leading-none">{{ event.event_date|date:"D" }}</span>
+                <span class="font-display text-xl font-bold text-tf-white mt-0.5">{{ event.event_date|date:"j" }}</span>
+                <span class="text-[9px] text-tf-muted uppercase">{{ event.event_date|date:"M" }}</span>
+            </div>
+            <div class="flex-1 min-w-0">
+                <p class="text-tf-white font-semibold truncate">{{ event.title }}</p>
+                <p class="text-xs text-tf-muted mt-0.5">
+                    {{ event.event_date|date:"l, M j, Y" }}{% if event.start_time %} · {{ event.start_time|time:"g:i A" }}{% endif %}
+                    {% if event.location %} · <span class="material-symbols-outlined text-[12px] align-text-bottom">location_on</span>{{ event.location }}{% endif %}
+                </p>
+            </div>
+            <span class="tf-pill" style="color:#166534;background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.35);"><span class="dot"></span>Ongoing</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {# ── UPCOMING ── #}
     <h2 class="tf-section-title mb-3 mt-2 uppercase !text-[11px] tracking-[0.18em] text-tf-muted">Upcoming</h2>
     <div class="space-y-2.5 mb-8 relative z-10">
         {% for event in upcoming %}
@@ -39,18 +67,23 @@
                     {% if event.location %} · <span class="material-symbols-outlined text-[12px] align-text-bottom">location_on</span>{{ event.location }}{% endif %}
                 </p>
             </div>
+            {% if event.status == 'cancelled' %}
+            <span class="tf-pill tf-pill-red"><span class="dot"></span>Cancelled</span>
+            {% else %}
             <span class="tf-pill tf-pill-amber"><span class="dot"></span>{{ event.get_status_display }}</span>
+            {% endif %}
         </a>
         {% empty %}
         <p class="text-sm text-tf-muted border border-dashed border-tf-border rounded-xl p-6 text-center">No upcoming services.</p>
         {% endfor %}
     </div>
 
-    <h2 class="tf-section-title mb-3 mt-2 uppercase !text-[11px] tracking-[0.18em] text-tf-muted">Past</h2>
+    {# ── ENDED ── #}
+    <h2 class="tf-section-title mb-3 mt-2 uppercase !text-[11px] tracking-[0.18em] text-tf-muted">Ended</h2>
     <div class="space-y-2.5 relative z-10">
-        {% for event in past %}
+        {% for event in ended %}
         <a href="{% url 'events:event_detail' event_id=event.id %}"
-           class="tf-card tf-card-hover flex items-center gap-4 px-5 py-4 flex-wrap opacity-80">
+           class="tf-card tf-card-hover flex items-center gap-4 px-5 py-4 flex-wrap opacity-80 hover:opacity-100 transition-opacity">
             <div class="flex flex-col items-center justify-center w-12 h-12 rounded-xl bg-tf-surface border border-tf-border flex-shrink-0">
                 <span class="text-[9px] font-bold uppercase tracking-widest text-tf-muted leading-none">{{ event.event_date|date:"D" }}</span>
                 <span class="font-display text-lg font-bold text-tf-muted mt-0.5">{{ event.event_date|date:"j" }}</span>
@@ -59,7 +92,11 @@
                 <p class="text-tf-white font-semibold truncate">{{ event.title }}</p>
                 <p class="text-xs text-tf-muted mt-0.5">{{ event.event_date|date:"l, M j, Y" }}</p>
             </div>
+            {% if event.status == 'cancelled' %}
+            <span class="tf-chip" style="color:#a83b26;">Cancelled</span>
+            {% else %}
             <span class="tf-chip">{{ event.get_status_display }}</span>
+            {% endif %}
         </a>
         {% empty %}
         <p class="text-sm text-tf-muted border border-dashed border-tf-border rounded-xl p-6 text-center">No past services yet.</p>

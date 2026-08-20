@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import push_views, views
 
 app_name = 'tasks'
 
@@ -17,4 +17,7 @@ urlpatterns = [
     path('<int:task_id>/comment/', views.task_add_comment_view, name='task_add_comment'),
     path('<int:task_id>/attach/', views.task_add_attachment_view, name='task_add_attachment'),
     path('notifications/', views.notifications_view, name='notifications'),
+    path('push/subscribe/', push_views.subscribe_view, name='push_subscribe'),
+    path('push/unsubscribe/', push_views.unsubscribe_view, name='push_unsubscribe'),
+    path('push/vapid-key/', push_views.vapid_public_key_view, name='push_vapid_key'),
 ]

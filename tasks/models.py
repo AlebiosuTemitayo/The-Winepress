@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 
 class Task(models.Model):
@@ -123,3 +124,34 @@ class Notification(models.Model):
 
     def __str__(self):
         return f'{self.recipient} — {self.message}'
+
+
+class PushSubscription(models.Model):
+    """
+    Web Push subscription for a user's browser/device.
+    Used to send real-time push notifications (event reminders,
+    task alerts) that ring on the user's phone even when the
+    app isn't open.
+    """
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='push_subscriptions',
+    )
+    endpoint = models.URLField(max_length=500)
+    p256dh = models.CharField(max_length=255, help_text='Subscription p256dh key')
+    auth = models.CharField(max_length=255, help_text='Subscription auth secret')
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_used = models.DateTimeField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        unique_together = ['user', 'endpoint']
+
+    def __str__(self):
+        return f'Push sub for {self.user} ({self.endpoint[:50]}…)'
+
+    def mark_used(self):
+        self.last_used = timezone.now()
+        self.save(update_fields=['last_used'])

@@ -1,16 +1,12 @@
-// The Winepress — offline viewing support.
+// The Winepress — offline viewing + real-time push notifications.
 //
-// Scope: Option A ("just view things offline") — NOT full offline sync.
-// No writes happen here, nothing is queued for later. This purely lets
-// pages you've already visited keep loading (from a saved copy) if you
-// lose connection, e.g. checking your tasks or the event schedule at a
-// venue with bad WiFi.
+// Offline: Option A ("just view things offline") — network-first strategy.
+// Every successful same-origin GET is cached; on network failure, the last
+// cached copy is served.
 //
-// Strategy: network-first. Always try the real network first (so you get
-// fresh data when online), and only fall back to the last-seen cached copy
-// of that exact page if the network request fails. Every successful
-// same-origin GET response is cached as you browse, so pages become
-// available offline automatically just by visiting them once while online.
+// Push: receives Web Push messages from the server (event reminders,
+// task alerts) and displays them as phone notifications with alarm
+// vibration and sound.
 
 const CACHE_NAME = 'winepress-offline-v2';
 const OFFLINE_URL = '/offline/';
@@ -20,6 +16,8 @@ const PRECACHE_URLS = [
     '/static/icons/icon-192.png',
     '/static/icons/icon-512.png',
 ];
+
+// ── Offline caching ───────────────────────────────────────────────
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
@@ -40,15 +38,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
     const request = event.request;
 
-    // Only handle GET requests — never intercept POST/PUT/DELETE (task
-    // updates, form submissions, etc. always go straight to the network,
-    // exactly as normal, with no offline queuing).
     if (request.method !== 'GET') {
         return;
     }
 
-    // Skip API/AJAX calls (e.g. the AI assistant, Kanban drag moves) —
-    // those should fail normally offline, not silently serve stale data.
     if (request.url.includes('/assistant/ask') || request.url.includes('/move/')) {
         return;
     }
@@ -56,8 +49,6 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
         fetch(request)
             .then((response) => {
-                // Got a real response — cache a copy for offline use later,
-                // then return the fresh version.
                 if (response && response.status === 200) {
                     const copy = response.clone();
                     caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
@@ -65,12 +56,8 @@ self.addEventListener('fetch', (event) => {
                 return response;
             })
             .catch(() => {
-                // Network failed (offline). Serve the last cached copy of
-                // this exact page if we have one.
                 return caches.match(request).then((cached) => {
                     if (cached) return cached;
-                    // Nothing cached for this page — for a page navigation,
-                    // show a friendly offline notice instead of a browser error.
                     if (request.mode === 'navigate') {
                         return caches.match(OFFLINE_URL);
                     }
@@ -78,4 +65,98 @@ self.addEventListener('fetch', (event) => {
                 });
             })
     );
+});
+
+// ── Push notifications ────────────────────────────────────────────
+//
+// Receives JSON payloads from the server with this shape:
+//   { "title": "...", "body": "...", "url": "/events/5/", "urgent": true }
+//
+// When `urgent` is true (event reminders), the notification is displayed
+// with maximum visibility: persistent flag, vibration alarm pattern,
+// and a high-priority badge.  On Android this causes the device to
+// ring/vibrate even in Do Not Disturb mode (if the user has granted
+// the browser notification permission at the "alert" level).
+
+self.addEventListener('push', (event) => {
+    let data = { title: 'Winepress', body: 'You have a new notification', url: '/' };
+
+    if (event.data) {
+        try {
+            data = { ...data, ...event.data.json() };
+        } catch (e) {
+            data.body = event.data.text();
+        }
+    }
+
+    const options = {
+        body: data.body,
+        icon: '/static/icons/icon-192.png',
+        badge: '/static/icons/icon-192.png',
+        tag: data.tag || 'winepress-notification',
+        renotify: true,
+        requireInteraction: data.urgent || false,
+        data: { url: data.url || '/' },
+    };
+
+    // Urgent notifications (event reminders) get alarm-like behavior:
+    // long vibration pattern and actions to quickly dismiss or open.
+    if (data.urgent) {
+        options.vibrate = [
+            500, 300, 500, 300, 500, 300,  // three buzzes
+            500, 300, 500, 300, 500, 300,  // three more buzzes
+            500, 300, 500,                  // final buzz
+        ];
+        options.actions = [
+            { action: 'open', title: 'Open' },
+            { action: 'dismiss', title: 'Dismiss' },
+        ];
+        options.tag = 'winepress-urgent-' + (data.tag || '');
+        options.renotify = true;
+    }
+
+    event.waitUntil(
+        self.registration.showNotification(data.title, options).then(() => {
+            // Notify all open clients so they can update the notification badge
+            return self.clients.matchAll({ type: 'window' }).then((clients) => {
+                clients.forEach((client) => {
+                    client.postMessage({
+                        type: 'PUSH_RECEIVED',
+                        title: data.title,
+                        body: data.body,
+                    });
+                });
+            });
+        })
+    );
+});
+
+// Handle notification click — open the relevant page
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+
+    if (event.action === 'dismiss') {
+        return;
+    }
+
+    const url = event.notification.data?.url || '/';
+
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+            // Focus an existing window if one is open at the target URL
+            for (const client of clients) {
+                if (client.url.includes(self.location.origin) && 'focus' in client) {
+                    client.postMessage({ type: 'NOTIFICATION_CLICKED', url: url });
+                    return client.focus();
+                }
+            }
+            // Otherwise open a new window
+            return self.clients.openWindow(url);
+        })
+    );
+});
+
+// Handle notification close (for analytics / cleanup if needed)
+self.addEventListener('notificationclose', (event) => {
+    // No-op for now — could track dismiss rates if needed
 });

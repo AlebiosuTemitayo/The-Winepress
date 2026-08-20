@@ -115,6 +115,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'tasks.context_processors.unread_notifications',
+                'tasks.push_context.push_vapid_key',
                 'accounts.context_processors.active_theme',
             ],
         },
@@ -214,3 +215,12 @@ LOGOUT_REDIRECT_URL = 'accounts:login'
 # actually sending. Swap this for a real SMTP backend when deploying.
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 DEFAULT_FROM_EMAIL = 'The Winepress <no-reply@thewinepress.local>'
+
+# ── Web Push (VAPID) ──────────────────────────────────────────────
+# Used by pywebpush to send real-time browser push notifications
+# (event reminders that ring on the user's phone).
+# Generate keys with: python manage.py generate_vapid_keys
+# Store them as env vars on Render / Codespace.
+VAPID_PRIVATE_KEY = os.environ.get('VAPID_PRIVATE_KEY', '')
+VAPID_PUBLIC_KEY = os.environ.get('VAPID_PUBLIC_KEY', '')
+VAPID_CLAIM_EMAIL = os.environ.get('VAPID_CLAIM_EMAIL', 'admin@thewinepress.local')

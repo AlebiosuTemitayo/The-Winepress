@@ -9,9 +9,20 @@
         <div>
             <h1 class="font-display text-2xl font-bold text-tf-white mb-2">{{ event.title }}</h1>
             <div class="flex items-center gap-2 text-xs flex-wrap">
+                {% if event.status == 'ongoing' %}
+                <span class="tf-pill" style="color:#166534;background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.35);"><span class="dot"></span>Ongoing</span>
+                {% elif event.status == 'ended' %}
+                <span class="tf-pill" style="color:#6b7280;background:rgba(107,114,128,0.12);border-color:rgba(107,114,128,0.35);"><span class="dot"></span>Ended</span>
+                {% elif event.status == 'cancelled' %}
+                <span class="tf-pill tf-pill-red"><span class="dot"></span>Cancelled</span>
+                {% else %}
                 <span class="tf-pill tf-pill-amber"><span class="dot"></span>{{ event.get_status_display }}</span>
+                {% endif %}
                 <span class="text-tf-muted">{{ event.event_date|date:"l, M j, Y" }}{% if event.start_time %} · {{ event.start_time|time:"g:i A" }}{% endif %}{% if event.location %} · {{ event.location }}{% endif %}</span>
             </div>
+            {% if event.end_time %}
+            <p class="text-xs text-tf-muted mt-1">Ended {{ event.end_time|date:"M j, Y g:i A" }}</p>
+            {% endif %}
         </div>
         {% if can_edit %}
         <div class="flex items-center gap-2">
@@ -23,6 +34,20 @@
                 {% csrf_token %}
                 <button type="submit" class="text-sm border border-amber-500/40 text-tf-amber hover:bg-amber-500/10 px-3 py-2 rounded-lg transition">
                     Cancel event
+                </button>
+            </form>
+            {% elif event.status == 'ongoing' %}
+            <form method="post" action="{% url 'events:event_end' event_id=event.id %}">
+                {% csrf_token %}
+                <button type="submit" class="text-sm border border-red-500/40 text-tf-red hover:bg-red-500/10 px-3 py-2 rounded-lg transition">
+                    <span class="material-symbols-outlined text-[14px] align-text-bottom">stop_circle</span> End Event
+                </button>
+            </form>
+            {% elif event.status == 'ended' %}
+            <form method="post" action="{% url 'events:event_continue' event_id=event.id %}">
+                {% csrf_token %}
+                <button type="submit" class="text-sm border border-emerald-500/40 text-emerald-600 hover:bg-emerald-500/10 px-3 py-2 rounded-lg transition">
+                    <span class="material-symbols-outlined text-[14px] align-text-bottom">play_circle</span> Continue Event
                 </button>
             </form>
             {% endif %}
