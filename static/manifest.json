@@ -1,12 +1,18 @@
 {
-  "name": "The Winepress",
+  "name": "The Winepress — Media Department",
   "short_name": "Winepress",
-  "description": "WinePress Church Media Department management app",
+  "description": "Church Media Department management app — tasks, events, inventory, and more",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0c101d",
-  "theme_color": "#d9a53a",
+  "orientation": "any",
+  "background_color": "#F8F2E6",
+  "theme_color": "#C69B3C",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["productivity", "utilities"],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "/static/icons/icon-192.png",
@@ -31,6 +37,27 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "short_name": "Home",
+      "url": "/",
+      "description": "Go to the main dashboard"
+    },
+    {
+      "name": "Tasks",
+      "short_name": "Tasks",
+      "url": "/tasks/",
+      "description": "View and manage tasks"
+    },
+    {
+      "name": "Events",
+      "short_name": "Events",
+      "url": "/events/",
+      "description": "View upcoming events"
     }
   ]
 }

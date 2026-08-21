@@ -66,3 +66,56 @@ This is **Stage 1 — Foundation**. See `PROGRESS.md` for what's built and what'
    ```
 
 That's it — `db.sqlite3` and `venv/` are already excluded via `.gitignore`, so only your code gets pushed.
+
+---
+
+## Android APK (Install on your phone)
+
+The Winepress can be installed as a native Android app. The APK wraps the web app in a WebView so it feels like a real app on your phone — with the Winepress icon on your home screen.
+
+### Option A: Download from GitHub Releases (easiest)
+
+1. Go to the **Actions** tab of this repo on GitHub
+2. Click **"Build Android APK"** on the left
+3. Click **"Run workflow"** → check **"Upload APK to a new GitHub Release"** → click **"Run workflow"**
+4. Wait ~5 minutes for the build to finish
+5. Go to the **Releases** tab → download the `.apk` file
+6. Transfer the APK to your Android phone (email, WhatsApp, USB, etc.)
+7. Open the APK on your phone → allow "Install from unknown sources" → Install
+
+### Option B: Build locally
+
+Prerequisites: Node.js 18+, JDK 17+ (from Android Studio), Android SDK.
+
+```bash
+# Install dependencies
+npm install
+
+# Build debug APK
+./scripts/build-apk.sh
+
+# Or build release APK (better for sharing)
+./scripts/build-apk.sh --release
+```
+
+The APK will appear in the project root as `TheWinepress-debug.apk` or `TheWinepress-release.apk`.
+
+### What it does
+
+- Opens the deployed Winepress app in a native Android WebView
+- Works on **Android 5.0+** (Lollipop) — no Android version restrictions
+- Shows the Winepress icon on your home screen and in notifications
+- Supports push notifications and vibration alerts
+- Requires internet connection (the app connects to your Render server)
+
+### Changing the app URL
+
+By default the APK loads `https://the-winepress.onrender.com`. To change this:
+
+**Local build:**
+```bash
+CAPACITOR_SERVER_URL=https://your-custom-url.com ./scripts/build-apk.sh
+```
+
+**GitHub Actions:**
+Run the workflow with the "app_url" input set to your desired URL.

@@ -17,9 +17,23 @@
     </script>
 
     <link rel="manifest" href="{% static 'manifest.json' %}">
-    <meta name="theme-color" content="#f6f2e9">
-    <link rel="apple-touch-icon" href="{% static 'icons/apple-touch-icon.png' %}">
+    <meta name="theme-color" content="#C69B3C">
+    <meta name="description" content="The Winepress — church media management, events, tasks, and equipment tracking.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Winepress">
+    <meta name="application-name" content="Winepress">
+    <meta name="msapplication-TileColor" content="#C69B3C">
+    <meta name="msapplication-tap-highlight" content="no">
+    <link rel="apple-touch-icon" href="{% static 'icons/icon-192.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'icons/icon-192.png' %}">
+    <link rel="apple-touch-icon" sizes="152x152" href="{% static 'icons/apple-touch-icon.png' %}">
+    <link rel="apple-touch-icon" sizes="167x167" href="{% static 'icons/icon-192.png' %}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{% static 'icons/icon-192.png' %}">
+    <link rel="icon" type="image/png" sizes="512x512" href="{% static 'icons/icon-512.png' %}">
     <link rel="icon" type="image/png" href="{% static 'icons/favicon.png' %}">
+    <link rel="mask-icon" href="{% static 'icons/icon-192.png' %}" color="#f6f2e9">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -955,6 +969,73 @@
                     }
                 });
             }
+        })();
+    </script>
+
+    <!-- PWA Install Banner -->
+    <div id="pwa-install-banner" class="fixed bottom-0 left-0 right-0 z-50 hidden" style="padding: env(safe-area-inset-bottom, 0) 16px 16px;">
+        <div class="max-w-lg mx-auto bg-[var(--tf-charcoal)] backdrop-blur-xl border border-tf-border rounded-2xl p-4 shadow-2xl flex items-center gap-3">
+            <img src="{% static 'icons/icon-192.png' %}" alt="" class="w-10 h-10 rounded-xl flex-shrink-0">
+            <div class="flex-1 min-w-0">
+                <p class="text-sm font-semibold text-tf-white">Install Winepress</p>
+                <p class="text-xs text-tf-muted truncate">Add to home screen for the full app experience</p>
+            </div>
+            <button id="pwa-install-btn" class="text-xs font-bold text-tf-gold hover:text-tf-gold-light transition px-3 py-2 rounded-lg hover:bg-tf-surface">Install</button>
+            <button id="pwa-dismiss-btn" class="text-tf-muted hover:text-tf-white transition p-1" aria-label="Dismiss">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* ── PWA Install Prompt ──────────────────────────────────────
+           Captures the browser's beforeinstallprompt event and shows a
+           custom install banner. Works on Android / Chrome / Edge.
+           iOS Safari lacks this API — it shows a manual "Share → Add to
+           Home Screen" hint instead.
+           ─────────────────────────────────────────────────────────── */
+        (function () {
+            var deferredPrompt = null;
+            var banner = document.getElementById('pwa-install-banner');
+            var installBtn = document.getElementById('pwa-install-btn');
+            var dismissBtn = document.getElementById('pwa-dismiss-btn');
+            if (!banner || !installBtn || !dismissBtn) return;
+
+            // Don't show if already installed (standalone)
+            if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+                return;
+            }
+
+            // Don't show if user dismissed recently (24h cooldown)
+            try {
+                var dismissed = parseInt(localStorage.getItem('pwa-dismissed') || '0', 10);
+                if (Date.now() - dismissed < 86400000) return;
+            } catch (e) {}
+
+            window.addEventListener('beforeinstallprompt', function (e) {
+                e.preventDefault();
+                deferredPrompt = e;
+                banner.classList.remove('hidden');
+            });
+
+            installBtn.addEventListener('click', function () {
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(function (choice) {
+                    deferredPrompt = null;
+                    banner.classList.add('hidden');
+                });
+            });
+
+            dismissBtn.addEventListener('click', function () {
+                banner.classList.add('hidden');
+                try { localStorage.setItem('pwa-dismissed', Date.now().toString()); } catch (e) {}
+            });
+
+            window.addEventListener('appinstalled', function () {
+                banner.classList.add('hidden');
+                deferredPrompt = null;
+            });
         })();
     </script>
 

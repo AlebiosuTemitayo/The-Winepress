@@ -7,3 +7,26 @@ venv/
 staticfiles/
 media/
 *.log
+
+# Node / npm
+node_modules/
+npm-debug.log*
+
+# Capacitor / Android build artifacts
+capacitor.config.ts.bak
+android/.gradle/
+android/app/build/
+android/build/
+android/capacitor-*
+android/local.properties
+www/
+
+# Generated APK (download from GitHub Releases or build locally)
+*.apk
+!android/**/*.apk
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
