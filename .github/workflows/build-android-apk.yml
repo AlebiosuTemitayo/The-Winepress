@@ -1,8 +1,9 @@
 # ──────────────────────────────────────────────────────────────────
 # Build Android APK from the Capacitor wrapper
 #
-# ubuntu-latest ships with Android SDK pre-installed.
-# We only need JDK 17 and npm deps.
+# Capacitor's default build.gradle already produces a universal APK
+# (no ABI splits) that works on all Android architectures.
+# No runtime patching needed.
 # ──────────────────────────────────────────────────────────────────
 
 name: Build Android APK
@@ -58,14 +59,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      # ── 4. Verify Android SDK (pre-installed on ubuntu-latest) ─
+      # ── 4. Verify Android SDK ──────────────────────────────────
       - name: Verify Android SDK
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-          ls "$ANDROID_HOME/platforms/" 2>/dev/null || echo "No platforms dir"
-          ls "$ANDROID_HOME/build-tools/" 2>/dev/null || echo "No build-tools dir"
-          # Install platform & build-tools if missing
           if [ ! -d "$ANDROID_HOME/platforms/android-34" ]; then
             echo "Installing platforms;android-34..."
             yes | sdkmanager "platforms;android-34" || true
@@ -74,23 +71,23 @@ jobs:
             echo "Installing build-tools;34.0.0..."
             yes | sdkmanager "build-tools;34.0.0" || true
           fi
-          echo "SDK ready ✓"
+          echo "SDK ready"
 
-      # ── 5. Install npm dependencies (using lock file) ───────────
+      # ── 5. Install npm dependencies ─────────────────────────────
       - name: Install npm dependencies
         run: npm ci --ignore-scripts 2>&1
 
-      # ── 6. Create www directory (Capacitor needs it) ────────────
+      # ── 6. Create www directory ─────────────────────────────────
       - name: Prepare web assets directory
         run: |
           mkdir -p www
           cp static/icons/icon-192.png www/ 2>/dev/null || true
-          cat > www/index.html << 'HTML'
+          cat > www/index.html << 'HTMLEOF'
           <!DOCTYPE html>
           <html><head><meta charset="UTF-8"><title>Winepress</title></head>
           <body><p>Loading...</p></body></html>
-          HTML
-          echo "www/ directory ready ✓"
+          HTMLEOF
+          echo "www/ ready"
 
       # ── 7. Override app URL if requested ────────────────────────
       - name: Configure app URL
@@ -102,52 +99,24 @@ jobs:
             cfg.server.url = '${{ github.event.inputs.app_url }}';
             fs.writeFileSync('capacitor.config.json', JSON.stringify(cfg, null, 2));
           "
-          echo "App URL overridden to: ${{ github.event.inputs.app_url }}"
+          echo "App URL: ${{ github.event.inputs.app_url }}"
 
-      # ── 8. Initialize Capacitor Android (if not in repo) ────────
+      # ── 8. Initialize Capacitor Android ─────────────────────────
       - name: Initialize Capacitor
         run: |
           if [ -d "android/app" ]; then
-            echo "android/ already exists in repo, skipping init"
+            echo "android/ exists, skipping init"
           else
-            echo "Initializing Capacitor from scratch..."
-            # Remove any stale android dir
             rm -rf android
-            # Add Android platform
             npx cap add android
           fi
-          echo "Capacitor init done ✓"
+          echo "Capacitor ready"
 
       # ── 9. Sync web assets ──────────────────────────────────────
       - name: Sync Capacitor
         run: npx cap sync android 2>&1
 
-      # ── 10. Patch build.gradle for universal APK ────────────────
-      - name: Configure universal APK build
-        run: |
-          GRADLE="android/app/build.gradle"
-          if [ ! -f "$GRADLE" ]; then
-            echo "Warning: build.gradle not found, skipping"
-            exit 0
-          fi
-          echo "=== Before patch ==="
-          grep -n 'splits\|abi\|abiFilters\|ndk' "$GRADLE" || echo "(no splits/abi found)"
-          # 1. Disable ABI splits: change 'enable true' to 'enable false' in abi block
-          sed -i 's/\(abi[^}]*enable\s\+\)true/\1false/g' "$GRADLE"
-          # 2. Add ndk abiFilters for all architectures if not present
-          if ! grep -q 'abiFilters' "$GRADLE"; then
-            echo '' >> "$GRADLE"
-            echo 'android {' >> "$GRADLE"
-            echo '    ndk {' >> "$GRADLE"
-            echo '        abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"' >> "$GRADLE"
-            echo '    }' >> "$GRADLE"
-            echo '}' >> "$GRADLE"
-          fi
-          echo "=== After patch ==="
-          grep -n 'splits\|abi\|abiFilters\|ndk' "$GRADLE" || echo "(no splits/abi found)"
-          echo "Patch complete ✓"
-
-      # ── 11. Copy app icons ──────────────────────────────────────
+      # ── 10. Copy app icons ──────────────────────────────────────
       - name: Copy app icons to Android
         run: |
           RES="android/app/src/main/res"
@@ -158,55 +127,42 @@ jobs:
             done
             cp static/icons/icon-512.png "$RES/mipmap-xxxhdpi/ic_launcher.png" 2>/dev/null || true
             cp static/icons/icon-512.png "$RES/mipmap-xxxhdpi/ic_launcher_round.png" 2>/dev/null || true
-            echo "Icons copied ✓"
-          else
-            echo "Warning: icons not found or android res missing, using Capacitor defaults"
+            echo "Icons copied"
           fi
 
-      # ── 12. Build debug APK ────────────────────────────────────
+      # ── 11. Build debug APK ────────────────────────────────────
       - name: Build debug APK
         run: |
           cd android
           chmod +x gradlew
-          echo "Starting Gradle debug build..."
-          ./gradlew assembleDebug --no-daemon --stacktrace 2>&1
-          echo "Debug build complete ✓"
+          ./gradlew assembleDebug --no-daemon 2>&1
+          echo "Debug build done"
 
-      # ── 13. Build release APK (best-effort, unsigned) ───────────
+      # ── 12. Build release APK ───────────────────────────────────
       - name: Build release APK
         run: |
           cd android
-          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1
-          echo "Release build complete ✓"
+          ./gradlew assembleRelease --no-daemon 2>&1
+          echo "Release build done"
         continue-on-error: true
 
-      # ── 14. List built APKs ────────────────────────────────────
-      - name: List generated APKs
-        run: |
-          echo "=== Looking for APKs ==="
-          find android/app/build/outputs -name "*.apk" -exec ls -lh {} \;
-          echo "=== Done ==="
-
-      # ── 15. Collect APKs ────────────────────────────────────────
+      # ── 13. Collect APKs ────────────────────────────────────────
       - name: Collect APK files
         run: |
           mkdir -p apk-output
+          find android/app/build/outputs -name "*.apk" -exec ls -lh {} \;
           DEBUG_APK=$(find android/app/build/outputs/apk/debug -name "*.apk" 2>/dev/null | head -1)
           if [ -n "$DEBUG_APK" ]; then
             cp "$DEBUG_APK" apk-output/TheWinepress-debug.apk
-            echo "✓ Debug APK: $(ls -lh apk-output/TheWinepress-debug.apk)"
-          else
-            echo "✗ No debug APK found"
+            echo "Debug APK ready: $(ls -lh apk-output/TheWinepress-debug.apk)"
           fi
           RELEASE_APK=$(find android/app/build/outputs/apk/release -name "*.apk" 2>/dev/null | head -1)
           if [ -n "$RELEASE_APK" ]; then
             cp "$RELEASE_APK" apk-output/TheWinepress-release.apk
-            echo "✓ Release APK: $(ls -lh apk-output/TheWinepress-release.apk)"
-          else
-            echo "✗ No release APK found (expected if no signing config)"
+            echo "Release APK ready: $(ls -lh apk-output/TheWinepress-release.apk)"
           fi
 
-      # ── 16. Upload artifact ─────────────────────────────────────
+      # ── 14. Upload artifact ─────────────────────────────────────
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
@@ -215,7 +171,7 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-      # ── 17. Create Release (optional) ───────────────────────────
+      # ── 15. Create Release (optional) ───────────────────────────
       - name: Create GitHub Release
         if: ${{ github.event.inputs.create_release == 'true' && github.event_name == 'workflow_dispatch' }}
         uses: softprops/action-gh-release@v2
@@ -223,8 +179,6 @@ jobs:
           tag_name: apk-v${{ github.run_number }}
           name: "Winepress APK v${{ github.run_number }}"
           body: |
-            🍷 **The Winepress — Media Department App**
-
-            Download the APK and install on any Android device (5.0+).
+            Download and install on any Android device (5.0+).
           files: apk-output/*.apk
           make_latest: true
