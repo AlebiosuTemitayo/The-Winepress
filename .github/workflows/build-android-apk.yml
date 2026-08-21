@@ -56,8 +56,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
+          node-version: '22'
 
       # ── JDK 17 (required by Android Gradle plugin) ─────────────
       - name: Setup JDK 17
@@ -76,7 +75,7 @@ jobs:
 
       # ── Capacitor dependencies ──────────────────────────────────
       - name: Install npm dependencies
-        run: npm ci --ignore-scripts
+        run: npm install --ignore-scripts
 
       # ── Initialize Capacitor Android project (if not committed) ─
       - name: Initialize Capacitor Android platform
