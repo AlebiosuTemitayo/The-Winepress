@@ -1,13 +1,5 @@
 # ──────────────────────────────────────────────────────────────────
 # Build Android APK from the Capacitor wrapper
-#
-# Triggers:
-#   • Push to main that touches android/, capacitor.config*, package.json
-#   • Manual dispatch (Actions → Run workflow)
-#
-# Output:
-#   • APK attached as a downloadable artifact on the workflow run
-#   • Optionally uploaded to a GitHub Release when a tag is pushed
 # ──────────────────────────────────────────────────────────────────
 
 name: Build Android APK
@@ -32,35 +24,34 @@ on:
         default: 'false'
         type: boolean
 
-# Cancel superseded runs for the same branch
 concurrency:
   group: build-apk-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
-  contents: write          # needed for creating releases
+  contents: write
   actions: read
 
 jobs:
   build:
     name: Build APK
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
 
     steps:
       # ── Checkout ────────────────────────────────────────────────
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # ── Node.js ────────────────────────────────────────────────
+      # ── Node.js 22 ─────────────────────────────────────────────
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
 
       # ── JDK 17 (required by Android Gradle plugin) ─────────────
       - name: Setup JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -69,9 +60,11 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          api-level: '34'
-          build-tools: '34.0.0'
           accept-android-sdk-licenses: true
+
+      - name: Install Android build tools & platform
+        run: |
+          sdkmanager "build-tools;34.0.0" "platforms;android-34" "platform-tools"
 
       # ── Capacitor dependencies ──────────────────────────────────
       - name: Install npm dependencies
@@ -80,7 +73,6 @@ jobs:
       # ── Initialize Capacitor Android project (if not committed) ─
       - name: Initialize Capacitor Android platform
         run: |
-          # If android/ directory doesn't exist, create it
           if [ ! -d "android" ]; then
             npx cap add android
           else
@@ -94,19 +86,13 @@ jobs:
       # ── Copy real app icons into the Android project ─────────────
       - name: Copy app icons
         run: |
-          # Copy the project icons to Android drawable directories
           ANDROID_RES="android/app/src/main/res"
           if [ -f "static/icons/icon-192.png" ]; then
-            cp static/icons/icon-192.png "$ANDROID_RES/mipmap-hdpi/ic_launcher.png"
-            cp static/icons/icon-192.png "$ANDROID_RES/mipmap-mdpi/ic_launcher.png"
-            cp static/icons/icon-192.png "$ANDROID_RES/mipmap-xhdpi/ic_launcher.png"
-            cp static/icons/icon-192.png "$ANDROID_RES/mipmap-xxhdpi/ic_launcher.png"
+            for size in mdpi hdpi xhdpi xxhdpi; do
+              cp static/icons/icon-192.png "$ANDROID_RES/mipmap-${size}/ic_launcher.png"
+              cp static/icons/icon-192.png "$ANDROID_RES/mipmap-${size}/ic_launcher_round.png"
+            done
             cp static/icons/icon-512.png "$ANDROID_RES/mipmap-xxxhdpi/ic_launcher.png"
-            # Round variant
-            cp static/icons/icon-192.png "$ANDROID_RES/mipmap-hdpi/ic_launcher_round.png"
-            cp static/icons/icon-192.png "$ANDROID_RES/mipmap-mdpi/ic_launcher_round.png"
-            cp static/icons/icon-192.png "$ANDROID_RES/mipmap-xhdpi/ic_launcher_round.png"
-            cp static/icons/icon-192.png "$ANDROID_RES/mipmap-xxhdpi/ic_launcher_round.png"
             cp static/icons/icon-512.png "$ANDROID_RES/mipmap-xxxhdpi/ic_launcher_round.png"
             echo "Icons copied successfully"
           else
@@ -124,36 +110,28 @@ jobs:
       - name: Build debug APK
         run: |
           cd android
-          ./gradlew assembleDebug
-        env:
-          JAVA_HOME: ${{ env.JAVA_HOME }}
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
 
       # ── Build release APK (unsigned, for sharing) ───────────────
-      - name: Build release APK (unsigned)
+      - name: Build release APK
         run: |
           cd android
-          ./gradlew assembleRelease
-        env:
-          JAVA_HOME: ${{ env.JAVA_HOME }}
-        continue-on-error: true    # release may fail if no signing config
+          ./gradlew assembleRelease --no-daemon
+        continue-on-error: true
 
       # ── Collect APKs ───────────────────────────────────────────
       - name: Collect APK files
-        id: collect
         run: |
           mkdir -p apk-output
-          # Debug APK (always available, no signing needed)
           DEBUG_APK=$(find android/app/build/outputs/apk/debug -name "*.apk" 2>/dev/null | head -1)
           if [ -n "$DEBUG_APK" ]; then
             cp "$DEBUG_APK" apk-output/TheWinepress-debug.apk
-            echo "found_debug=true" >> $GITHUB_OUTPUT
             echo "Debug APK: $(ls -lh apk-output/TheWinepress-debug.apk)"
           fi
-          # Release APK (may not exist if signing failed)
           RELEASE_APK=$(find android/app/build/outputs/apk/release -name "*.apk" 2>/dev/null | head -1)
           if [ -n "$RELEASE_APK" ]; then
             cp "$RELEASE_APK" apk-output/TheWinepress-release.apk
-            echo "found_release=true" >> $GITHUB_OUTPUT
             echo "Release APK: $(ls -lh apk-output/TheWinepress-release.apk)"
           fi
 
