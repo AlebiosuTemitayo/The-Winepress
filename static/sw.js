@@ -8,13 +8,13 @@
 // task alerts) and displays them as phone notifications with alarm
 // vibration and sound.
 
-const CACHE_NAME = 'winepress-offline-v2';
+const CACHE_NAME = 'winepress-offline-v3';
 const OFFLINE_URL = '/offline/';
 const PRECACHE_URLS = [
     OFFLINE_URL,
     '/static/manifest.json',
-    '/static/icons/icon-192.png',
-    '/static/icons/icon-512.png',
+    '/static/icons/icon-192.png?v=4',
+    '/static/icons/icon-512.png?v=4',
 ];
 
 // ── Offline caching ───────────────────────────────────────────────
@@ -91,8 +91,8 @@ self.addEventListener('push', (event) => {
 
     const options = {
         body: data.body,
-        icon: '/static/icons/icon-192.png',
-        badge: '/static/icons/icon-192.png',
+        icon: '/static/icons/icon-192.png?v=4',
+        badge: '/static/icons/icon-192.png?v=4',
         tag: data.tag || 'winepress-notification',
         renotify: true,
         requireInteraction: data.urgent || false,

@@ -26,11 +26,11 @@
     <meta name="application-name" content="Winepress">
     <meta name="msapplication-TileColor" content="#C69B3C">
     <meta name="msapplication-tap-highlight" content="no">
-    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'icons/apple-touch-icon.png' %}">
-    <link rel="icon" type="image/png" sizes="192x192" href="{% static 'icons/icon-192.png' %}">
-    <link rel="icon" type="image/png" sizes="512x512" href="{% static 'icons/icon-512.png' %}">
-    <link rel="icon" type="image/png" href="{% static 'icons/favicon.png' %}">
-    <link rel="mask-icon" href="{% static 'icons/icon-192.png' %}" color="#C69B3C">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'icons/apple-touch-icon.png' %}?v=4">
+    <link rel="icon" type="image/png" sizes="192x192" href="{% static 'icons/icon-192.png' %}?v=4">
+    <link rel="icon" type="image/png" sizes="512x512" href="{% static 'icons/icon-512.png' %}?v=4">
+    <link rel="icon" type="image/png" href="{% static 'icons/favicon.png' %}?v=4">
+    <link rel="mask-icon" href="{% static 'icons/icon-192.png' %}?v=4" color="#C69B3C">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -949,7 +949,7 @@
                         // Show a test notification
                         new Notification('Winepress', {
                             body: 'Phone alerts are now ON! You\'ll get notified about events and tasks.',
-                            icon: '/static/icons/icon-192.png',
+                            icon: '/static/icons/icon-192.png?v=4',
                         });
                     }
                 } catch (err) {
@@ -972,7 +972,7 @@
     <!-- PWA Install Banner -->
     <div id="pwa-install-banner" class="fixed bottom-0 left-0 right-0 z-50 hidden" style="padding: env(safe-area-inset-bottom, 0) 16px 16px;">
         <div class="max-w-lg mx-auto bg-[var(--tf-charcoal)] backdrop-blur-xl border border-tf-border rounded-2xl p-4 shadow-2xl flex items-center gap-3">
-            <img src="{% static 'icons/icon-192.png' %}" alt="" class="w-10 h-10 rounded-xl flex-shrink-0">
+            <img src="{% static 'icons/icon-192.png' %}?v=4" alt="" class="w-10 h-10 rounded-xl flex-shrink-0">
             <div class="flex-1 min-w-0">
                 <p class="text-sm font-semibold text-tf-white">Install Winepress</p>
                 <p class="text-xs text-tf-muted truncate">Add to home screen for the full app experience</p>
