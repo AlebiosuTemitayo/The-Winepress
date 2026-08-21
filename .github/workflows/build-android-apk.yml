@@ -131,23 +131,21 @@ jobs:
             exit 0
           fi
           echo "=== Before patch ==="
-          grep -n 'splits\|abi\|abiFilters' "$GRADLE" || echo "(no splits/abi found)"
-          # Write a patch script
-          cat > /tmp/patch-gradle.js << 'JSPATCH'
-          const fs = require('fs');
-          let g = fs.readFileSync(process.argv[2], 'utf8');
-          // 1. Disable ABI splits if present
-          g = g.replace(/(abi\s*\{[^}]*enable\s+)(true)/, '$1false');
-          // 2. Add ndk abiFilters if not present
-          if (!g.includes('abiFilters')) {
-            g += '\nandroid {\n    ndk {\n        abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"\n    }\n}\n';
-          }
-          fs.writeFileSync(process.argv[2], g);
-          console.log('Patched build.gradle ✓');
-          JSPATCH
-          node /tmp/patch-gradle.js "$GRADLE"
+          grep -n 'splits\|abi\|abiFilters\|ndk' "$GRADLE" || echo "(no splits/abi found)"
+          # 1. Disable ABI splits: change 'enable true' to 'enable false' in abi block
+          sed -i 's/\(abi[^}]*enable\s\+\)true/\1false/g' "$GRADLE"
+          # 2. Add ndk abiFilters for all architectures if not present
+          if ! grep -q 'abiFilters' "$GRADLE"; then
+            echo '' >> "$GRADLE"
+            echo 'android {' >> "$GRADLE"
+            echo '    ndk {' >> "$GRADLE"
+            echo '        abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"' >> "$GRADLE"
+            echo '    }' >> "$GRADLE"
+            echo '}' >> "$GRADLE"
+          fi
           echo "=== After patch ==="
-          grep -n 'splits\|abi\|abiFilters' "$GRADLE" || echo "(no splits/abi found)"
+          grep -n 'splits\|abi\|abiFilters\|ndk' "$GRADLE" || echo "(no splits/abi found)"
+          echo "Patch complete ✓"
 
       # ── 11. Copy app icons ──────────────────────────────────────
       - name: Copy app icons to Android
