@@ -1,5 +1,8 @@
 # ──────────────────────────────────────────────────────────────────
 # Build Android APK from the Capacitor wrapper
+#
+# ubuntu-latest ships with Android SDK pre-installed.
+# We only need JDK 17 and npm deps.
 # ──────────────────────────────────────────────────────────────────
 
 name: Build Android APK
@@ -9,17 +12,17 @@ on:
     branches: [main]
     paths:
       - 'android/**'
-      - 'capacitor.config.ts'
+      - 'capacitor.config*'
       - 'package.json'
       - '.github/workflows/build-android-apk.yml'
   workflow_dispatch:
     inputs:
       app_url:
-        description: 'Override the app URL the APK loads (leave empty for default)'
+        description: 'Override the app URL (leave empty for default)'
         required: false
         default: ''
       create_release:
-        description: 'Upload APK to a new GitHub Release?'
+        description: 'Upload APK to a GitHub Release?'
         required: false
         default: 'false'
         type: boolean
@@ -30,7 +33,6 @@ concurrency:
 
 permissions:
   contents: write
-  actions: read
 
 jobs:
   build:
@@ -39,112 +41,156 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      # ── Checkout ────────────────────────────────────────────────
+      # ── 1. Checkout ────────────────────────────────────────────
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # ── Node.js 22 ─────────────────────────────────────────────
+      # ── 2. Node.js ─────────────────────────────────────────────
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
           node-version: '22'
 
-      # ── JDK 17 (required by Android Gradle plugin) ─────────────
+      # ── 3. JDK 17 ──────────────────────────────────────────────
       - name: Setup JDK 17
         uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      # ── Android SDK ────────────────────────────────────────────
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: true
-
-      - name: Install Android build tools & platform
+      # ── 4. Verify Android SDK (pre-installed on ubuntu-latest) ─
+      - name: Verify Android SDK
         run: |
-          sdkmanager "build-tools;34.0.0" "platforms;android-34" "platform-tools"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          ls "$ANDROID_HOME/platforms/" 2>/dev/null || echo "No platforms dir"
+          ls "$ANDROID_HOME/build-tools/" 2>/dev/null || echo "No build-tools dir"
+          # Install platform & build-tools if missing
+          if [ ! -d "$ANDROID_HOME/platforms/android-34" ]; then
+            echo "Installing platforms;android-34..."
+            yes | sdkmanager "platforms;android-34" || true
+          fi
+          if [ ! -d "$ANDROID_HOME/build-tools/34.0.0" ]; then
+            echo "Installing build-tools;34.0.0..."
+            yes | sdkmanager "build-tools;34.0.0" || true
+          fi
+          echo "SDK ready ✓"
 
-      # ── Capacitor dependencies ──────────────────────────────────
+      # ── 5. Install npm dependencies (using lock file) ───────────
       - name: Install npm dependencies
-        run: npm install --ignore-scripts
+        run: npm ci --ignore-scripts 2>&1
 
-      # ── Initialize Capacitor Android project (if not committed) ─
-      - name: Initialize Capacitor Android platform
+      # ── 6. Create www directory (Capacitor needs it) ────────────
+      - name: Prepare web assets directory
         run: |
-          if [ ! -d "android" ]; then
-            npx cap add android
-          else
-            echo "android/ directory exists, skipping cap add"
-          fi
+          mkdir -p www
+          cp static/icons/icon-192.png www/ 2>/dev/null || true
+          cat > www/index.html << 'HTML'
+          <!DOCTYPE html>
+          <html><head><meta charset="UTF-8"><title>Winepress</title></head>
+          <body><p>Loading...</p></body></html>
+          HTML
+          echo "www/ directory ready ✓"
 
-      # ── Sync web assets to Android ──────────────────────────────
-      - name: Sync Capacitor
-        run: npx cap sync android
-
-      # ── Copy real app icons into the Android project ─────────────
-      - name: Copy app icons
-        run: |
-          ANDROID_RES="android/app/src/main/res"
-          if [ -f "static/icons/icon-192.png" ]; then
-            for size in mdpi hdpi xhdpi xxhdpi; do
-              cp static/icons/icon-192.png "$ANDROID_RES/mipmap-${size}/ic_launcher.png"
-              cp static/icons/icon-192.png "$ANDROID_RES/mipmap-${size}/ic_launcher_round.png"
-            done
-            cp static/icons/icon-512.png "$ANDROID_RES/mipmap-xxxhdpi/ic_launcher.png"
-            cp static/icons/icon-512.png "$ANDROID_RES/mipmap-xxxhdpi/ic_launcher_round.png"
-            echo "Icons copied successfully"
-          else
-            echo "Warning: icon-192.png not found, using defaults"
-          fi
-
-      # ── Set the app URL if overridden ───────────────────────────
+      # ── 7. Override app URL if requested ────────────────────────
       - name: Configure app URL
         if: ${{ github.event.inputs.app_url != '' }}
         run: |
-          echo "CAPACITOR_SERVER_URL=${{ github.event.inputs.app_url }}" >> $GITHUB_ENV
-          echo "App URL set to: ${{ github.event.inputs.app_url }}"
+          node -e "
+            const fs = require('fs');
+            const cfg = JSON.parse(fs.readFileSync('capacitor.config.json','utf8'));
+            cfg.server.url = '${{ github.event.inputs.app_url }}';
+            fs.writeFileSync('capacitor.config.json', JSON.stringify(cfg, null, 2));
+          "
+          echo "App URL overridden to: ${{ github.event.inputs.app_url }}"
 
-      # ── Build the APK ──────────────────────────────────────────
+      # ── 8. Initialize Capacitor Android (if not in repo) ────────
+      - name: Initialize Capacitor
+        run: |
+          if [ -d "android/app" ]; then
+            echo "android/ already exists in repo, skipping init"
+          else
+            echo "Initializing Capacitor from scratch..."
+            # Remove any stale android dir
+            rm -rf android
+            # Add Android platform
+            npx cap add android
+          fi
+          echo "Capacitor init done ✓"
+
+      # ── 9. Sync web assets ──────────────────────────────────────
+      - name: Sync Capacitor
+        run: npx cap sync android 2>&1
+
+      # ── 10. Copy app icons ──────────────────────────────────────
+      - name: Copy app icons to Android
+        run: |
+          RES="android/app/src/main/res"
+          if [ -f "static/icons/icon-192.png" ] && [ -d "$RES" ]; then
+            for d in mdpi hdpi xhdpi xxhdpi; do
+              cp static/icons/icon-192.png "$RES/mipmap-${d}/ic_launcher.png"
+              cp static/icons/icon-192.png "$RES/mipmap-${d}/ic_launcher_round.png"
+            done
+            cp static/icons/icon-512.png "$RES/mipmap-xxxhdpi/ic_launcher.png" 2>/dev/null || true
+            cp static/icons/icon-512.png "$RES/mipmap-xxxhdpi/ic_launcher_round.png" 2>/dev/null || true
+            echo "Icons copied ✓"
+          else
+            echo "Warning: icons not found or android res missing, using Capacitor defaults"
+          fi
+
+      # ── 11. Build debug APK ────────────────────────────────────
       - name: Build debug APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          echo "Starting Gradle debug build..."
+          ./gradlew assembleDebug --no-daemon --stacktrace 2>&1
+          echo "Debug build complete ✓"
 
-      # ── Build release APK (unsigned, for sharing) ───────────────
+      # ── 12. Build release APK (best-effort, unsigned) ───────────
       - name: Build release APK
         run: |
           cd android
-          ./gradlew assembleRelease --no-daemon
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1
+          echo "Release build complete ✓"
         continue-on-error: true
 
-      # ── Collect APKs ───────────────────────────────────────────
+      # ── 13. List built APKs ────────────────────────────────────
+      - name: List generated APKs
+        run: |
+          echo "=== Looking for APKs ==="
+          find android/app/build/outputs -name "*.apk" -exec ls -lh {} \;
+          echo "=== Done ==="
+
+      # ── 14. Collect APKs ────────────────────────────────────────
       - name: Collect APK files
         run: |
           mkdir -p apk-output
           DEBUG_APK=$(find android/app/build/outputs/apk/debug -name "*.apk" 2>/dev/null | head -1)
           if [ -n "$DEBUG_APK" ]; then
             cp "$DEBUG_APK" apk-output/TheWinepress-debug.apk
-            echo "Debug APK: $(ls -lh apk-output/TheWinepress-debug.apk)"
+            echo "✓ Debug APK: $(ls -lh apk-output/TheWinepress-debug.apk)"
+          else
+            echo "✗ No debug APK found"
           fi
           RELEASE_APK=$(find android/app/build/outputs/apk/release -name "*.apk" 2>/dev/null | head -1)
           if [ -n "$RELEASE_APK" ]; then
             cp "$RELEASE_APK" apk-output/TheWinepress-release.apk
-            echo "Release APK: $(ls -lh apk-output/TheWinepress-release.apk)"
+            echo "✓ Release APK: $(ls -lh apk-output/TheWinepress-release.apk)"
+          else
+            echo "✗ No release APK found (expected if no signing config)"
           fi
 
-      # ── Upload APK as workflow artifact ─────────────────────────
+      # ── 15. Upload artifact ─────────────────────────────────────
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: winepress-apk
+          name: winepress-apk-${{ github.run_number }}
           path: apk-output/*.apk
           retention-days: 30
           if-no-files-found: error
 
-      # ── Create GitHub Release (manual trigger only) ─────────────
+      # ── 16. Create Release (optional) ───────────────────────────
       - name: Create GitHub Release
         if: ${{ github.event.inputs.create_release == 'true' && github.event_name == 'workflow_dispatch' }}
         uses: softprops/action-gh-release@v2
@@ -154,14 +200,6 @@ jobs:
           body: |
             🍷 **The Winepress — Media Department App**
 
-            Download the APK below and install it on any Android device (Android 5.0+).
-
-            **How to install:**
-            1. Download the `.apk` file
-            2. Open it on your Android phone
-            3. Allow "Install from unknown sources" if prompted
-            4. Follow the installation steps
-
-            The app connects to your deployed server, so you need internet access to use it.
+            Download the APK and install on any Android device (5.0+).
           files: apk-output/*.apk
           make_latest: true

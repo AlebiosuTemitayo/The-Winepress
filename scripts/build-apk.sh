@@ -67,9 +67,19 @@ info "Android SDK: ${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
 info "Installing dependencies..."
 npm ci --ignore-scripts 2>/dev/null || npm install --ignore-scripts
 
+# ── Create www directory ────────────────────────────────────────
+mkdir -p www
+cp static/icons/icon-192.png www/ 2>/dev/null || true
+cat > www/index.html << 'HTML'
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Winepress</title></head>
+<body><p>Loading...</p></body></html>
+HTML
+
 # ── Initialize Capacitor (if needed) ─────────────────────────────
-if [ ! -d "android" ]; then
+if [ ! -d "android/app" ]; then
     info "Initializing Capacitor Android platform..."
+    rm -rf android
     npx cap add android
 else
     info "Capacitor android/ already exists, skipping init"
