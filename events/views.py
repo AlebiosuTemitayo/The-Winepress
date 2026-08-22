@@ -1,9 +1,11 @@
 import calendar
-from datetime import date, timedelta
+import uuid
+from datetime import date, datetime, time, timedelta, timezone as dt_timezone
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.core.exceptions import PermissionDenied
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -450,3 +452,102 @@ def calendar_day_view(request, year=None, month=None, day=None):
         'prev_day': prev_day,
         'next_day': next_day,
     })
+
+
+# ── ICS calendar download ─────────────────────────────────────────
+
+def _fmt_ics_dt(dt):
+    """Format a timezone-aware datetime for ICS (DTSTART/DTEND/VALARM trigger)."""
+    utc = dt.astimezone(dt_timezone.utc)
+    return utc.strftime('%Y%m%dT%H%M%SZ')
+
+
+@login_required
+def event_calendar_download_view(request, event_id):
+    """Download an .ics file for the event with 24 h and 1 h reminders.
+
+    Works on Android, iPhone (Apple Calendar), Outlook, and desktop apps.
+    """
+    event = get_object_or_404(Event, id=event_id)
+
+    now_utc = _fmt_ics_dt(timezone.now())
+    uid = f'winepress-event-{event.id}@thewinepress.local'
+
+    # Determine DTSTART / DTEND
+    if event.start_time:
+        naive_start = datetime.combine(event.event_date, event.start_time)
+        aware_start = timezone.make_aware(naive_start) if timezone.is_naive(naive_start) else naive_start
+        dtstart = _fmt_ics_dt(aware_start)
+        dtend = _fmt_ics_dt(aware_start + timedelta(hours=1))
+    else:
+        # Date-only: all-day event (DTSTART is DATE, not DATETIME)
+        dtstart = event.event_date.strftime('%Y%m%d')
+        dtend = (event.event_date + timedelta(days=1)).strftime('%Y%m%d')
+
+    # Escape special characters for iCalendar text values
+    def _escape(text):
+        return text.replace('\\', '\\\\').replace(';', r'\;').replace(',', r'\,').replace('\n', '\\n')
+
+    summary = _escape(event.title)
+    description_parts = []
+    if event.description:
+        description_parts.append(event.description)
+    if event.location:
+        description_parts.append(f'Location: {event.location}')
+    description = _escape('\n\n'.join(description_parts)) if description_parts else ''
+    location = _escape(event.location) if event.location else ''
+
+    # Build VEVENT
+    lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//The Winepress//Events//EN',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        'BEGIN:VEVENT',
+        f'UID:{uid}',
+        f'DTSTAMP:{now_utc}',
+    ]
+
+    # All-day events use DATE; events with start_time use DATETIME
+    if event.start_time:
+        lines += [f'DTSTART:{dtstart}', f'DTEND:{dtend}']
+    else:
+        lines += [f'DTSTART;VALUE=DATE:{dtstart}', f'DTEND;VALUE=DATE:{dtend}']
+
+    lines += [
+        f'SUMMARY:{summary}',
+    ]
+    if description:
+        lines.append(f'DESCRIPTION:{description}')
+    if location:
+        lines.append(f'LOCATION:{location}')
+
+    # Alarm 1: 24 hours before
+    lines += [
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        f'DESCRIPTION:{summary} starts in 24 hours',
+        'TRIGGER:-PT24H',
+        'END:VALARM',
+    ]
+    # Alarm 2: 1 hour before
+    lines += [
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        f'DESCRIPTION:{summary} starts in 1 hour',
+        'TRIGGER:-PT1H',
+        'END:VALARM',
+    ]
+
+    lines += [
+        'END:VEVENT',
+        'END:VCALENDAR',
+    ]
+
+    ics_content = '\r\n'.join(lines) + '\r\n'
+    filename = f'{event.title[:40].strip()}.ics'.replace('/', '-').replace(' ', '_')
+
+    response = HttpResponse(ics_content, content_type='text/calendar; charset=utf-8')
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    return response
