@@ -47,7 +47,7 @@
                     {% if mode == 'edit' %}Save changes{% else %}Create event{% endif %}
                 </button>
                 {% if mode == 'edit' %}
-                <a href="{% url 'events:event_calendar' event_id=event.id %}" download
+                <a href="{% url 'events:event_calendar' event_id=event.id %}"
                    class="inline-flex items-center gap-1.5 text-sm text-tf-muted hover:text-tf-gold transition">
                     <span class="material-symbols-outlined text-[17px]">calendar_month</span>
                     Add to Calendar

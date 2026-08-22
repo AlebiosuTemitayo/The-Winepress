@@ -61,7 +61,7 @@
 
     <div class="flex items-center gap-2 mb-6 flex-wrap">
         {% if event.status == 'upcoming' and event.start_time %}
-        <a href="{% url 'events:event_calendar' event_id=event.id %}" download
+        <a href="{% url 'events:event_calendar' event_id=event.id %}"
            class="inline-flex items-center gap-1.5 text-sm border border-tf-border text-tf-gold hover:bg-tf-gold/10 px-3 py-2 rounded-lg transition">
             <span class="material-symbols-outlined text-[16px]">calendar_today</span> Add to Calendar
         </a>
