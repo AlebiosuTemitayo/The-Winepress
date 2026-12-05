@@ -131,7 +131,7 @@ class MemberProfile(models.Model):
     )
     avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
     theme = models.CharField(
-        max_length=12, choices=Theme.choices, default=Theme.GOLDEN,
+        max_length=12, choices=Theme.choices, default=Theme.MIDNIGHT,
         help_text='App appearance — follows the account across devices.',
     )
     skills = models.JSONField(default=list, blank=True)

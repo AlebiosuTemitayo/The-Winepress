@@ -169,6 +169,17 @@ Each theme is one token block in section 1 of the stylesheet. Theme is applied
 as `data-theme` on `<html>`, set pre-paint from `localStorage['tf-theme']` and
 persisted by POSTing to `accounts:set_theme`.
 
+`golden` was the field default long before the redesign, when it meant a
+gold-on-black palette. Once the key was re-pointed at Bone (a light theme) that
+default became a trap: every account opened the app light. `base.html` hid it by
+rendering `golden` as `midnight`, which in turn made Bone unreachable on a first
+visit — the profile said one thing and the page drew another. Migration
+`accounts/0013` fixes the cause: it rewrites `golden` rows to `midnight` and
+moves the field default to `midnight`. The override is deleted, so **the stored
+theme is now the rendered theme** and all seven keys genuinely render. Verified
+by rendering `/` with each value: the `<html>` tag echoed back `midnight`,
+`golden`, `paper` and `dawn` respectively.
+
 ### Class inventory
 
 Use these instead of inventing new ones.
@@ -301,6 +312,37 @@ switching works, no horizontal overflow at 1151×949, and the plate parallax
 reacts to scrolling (`--plate-y` on the two `.tf-plate` elements went
 `-10.5/21.6` → `-21.8/14.5` → `-28.8/7.0` as `main.scrollTop` went 0 → 250 →
 456).
+
+### The three light themes, measured
+
+The redesign leaned on 8% hairlines, which is a dark-room assumption, so the
+light palettes were the likeliest thing to be quietly wrong — and none of them
+had ever been rendered. The audit renders a page once and rewrites
+data-theme in the HTML, then reads computed styles inside a same-origin iframe.
+Do it that way rather than by editing a profile: no database write, no cleanup.
+
+| theme | canvas | muted text on it | worst ratio |
+|---|---|---|---|
+| Bone (`golden`) | `rgb(247,245,240)` | `rgb(111,107,98)` | 4.87:1 |
+| Paper (`paper`) | `rgb(255,255,255)` | `rgb(99,102,107)` | 5.76:1 |
+| Overcast (`dawn`) | `rgb(242,244,246)` | `rgb(106,114,122)` | 4.43:1 |
+
+Nothing falls under 3:1 and the 11px mono figures clear AA. Hairlines keep 13%
+alpha on light and composite to about 1.3:1, which is the normal weight for a
+light surface (Tailwind's `gray-200` is the same); they read as borders without
+turning the page into a wireframe. **Do not darken them further** — a light
+theme still gets its depth from surface steps, not from heavier lines.
+
+Two things that look like bugs and are not. `hover:text-tf-white` is safe:
+`--tf-white` is the *primary text* token, so on light themes it is `#171613`,
+not white. And an inventory row with no category shows a lone em dash, which is
+`InventoryItem.category_names` returning its own empty marker (`or '—'`), not a
+stray placeholder.
+
+A third that was a real bug: seeding the audit with status `in_use` printed it
+raw, because `InventoryItem.Status` has no such member — the real value is
+`checked_out`. When a status renders as an underscore instead of a label, the
+seed data is wrong, not `get_status_display`.
 
 ### The rest of the sweep — 65 of 65 templates
 
