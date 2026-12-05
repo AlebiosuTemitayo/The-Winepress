@@ -1,62 +1,61 @@
 {% extends 'base.html' %}
-{% load static %}
-{% block title %}Log in — Winepress Media{% endblock %}
+{% block title %}Sign in · Winepress{% endblock %}
 
 {% block auth_content %}
-<div class="tf3d-wrap" data-depth="0.14" style="top: 18%; left: 12%;"><div class="tf3d tf3d-b"><span class="material-symbols-outlined">videocam</span><span class="badge-dot"></span></div></div>
-<div class="tf3d-wrap" data-depth="0.2" style="bottom: 16%; right: 13%;"><div class="tf3d tf3d-c"><span class="material-symbols-outlined">mic</span></div></div>
-<div class="tf3d-wrap hidden md:block" data-depth="0.08" style="top: 30%; right: 22%;"><div class="tf3d tf3d-a tf3d-sm"><span class="material-symbols-outlined">movie_filter</span></div></div>
+<div class="w-full">
 
-<div class="w-full max-w-sm relative z-10">
-    <div class="text-center mb-8">
-        <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-3 mb-4">
-            <img src="{% static 'icons/emblem.png' %}" alt="Winepress Media emblem"
-                 class="w-16 h-16 rounded-2xl shadow-[0_16px_34px_-10px_rgba(180,122,22,0.55)] object-cover">
-        </a>
-        <h1 class="font-display text-3xl font-bold text-tf-white tracking-tight">Winepress <span class="bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">Media</span></h1>
-        <p class="text-tf-muted text-sm mt-2">WinePress Church · Media Department Studio</p>
+    <h1 class="text-xl font-medium text-tf-white tracking-tight">Sign in</h1>
+    <p class="text-[13px] text-tf-muted mt-1 mb-6">
+        Accounts are approved by the media office before first sign-in.
+    </p>
+
+    {% if form.non_field_errors %}
+    <div class="mb-4 rounded-md px-3 py-2 text-[13px] text-tf-red"
+         style="border: 1px solid color-mix(in srgb, var(--tf-red) 40%, transparent); background: color-mix(in srgb, var(--tf-red) 8%, transparent)">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
     </div>
+    {% endif %}
 
-    <div class="tf-card p-6 md:p-7">
-        <h2 class="font-display text-lg font-semibold text-tf-white mb-5 flex items-center gap-2">
-            <span class="material-symbols-outlined text-tf-gold" style="font-variation-settings:'FILL' 1;">lock</span>
-            Log in to the studio
-        </h2>
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
 
-        {% if form.non_field_errors %}
-        <div class="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-tf-red">
-            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        <div>
+            <label for="{{ form.email.id_for_label }}" class="block text-[13px] text-tf-white mb-1.5">
+                {{ form.email.label }}
+            </label>
+            {{ form.email }}
+            {% for error in form.email.errors %}
+            <p class="text-tf-red text-xs mt-1">{{ error }}</p>
+            {% endfor %}
         </div>
-        {% endif %}
 
-        <form method="post" class="space-y-4">
-            {% csrf_token %}
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">{{ form.email.label }}</label>
-                {{ form.email }}
-                {% for error in form.email.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-            </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">{{ form.password.label }}</label>
-                {{ form.password }}
-                {% for error in form.password.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-            </div>
-
-            <div class="flex justify-end">
-                <a href="{% url 'accounts:password_reset' %}" class="text-xs text-tf-muted hover:text-tf-gold transition">
-                    Forgot password?
+        <div>
+            <div class="flex items-baseline justify-between mb-1.5">
+                <label for="{{ form.password.id_for_label }}" class="block text-[13px] text-tf-white">
+                    {{ form.password.label }}
+                </label>
+                <a href="{% url 'accounts:password_reset' %}"
+                   class="text-[12px] text-tf-muted hover:text-tf-white transition-colors">
+                    Forgot password
                 </a>
             </div>
+            {{ form.password }}
+            {% for error in form.password.errors %}
+            <p class="text-tf-red text-xs mt-1">{{ error }}</p>
+            {% endfor %}
+        </div>
 
-            <button type="submit" class="tf-btn-primary w-full justify-center !py-2.5 !text-sm">
-                <span class="material-symbols-outlined text-[18px]">login</span> Log in
-            </button>
-        </form>
+        <button type="submit" class="tf-btn-primary w-full">
+            Sign in
+        </button>
+    </form>
+
+    <div class="mt-6 pt-5 border-t border-tf-border flex items-baseline justify-between gap-3">
+        <p class="text-[13px] text-tf-muted">Not on the crew yet</p>
+        <a href="{% url 'accounts:register' %}"
+           class="text-[13px] text-tf-white hover:text-tf-tally transition-colors">
+            Request access
+        </a>
     </div>
-
-    <p class="text-center text-sm text-tf-muted mt-6">
-        New to the media team?
-        <a href="{% url 'accounts:register' %}" class="text-tf-gold font-semibold hover:text-amber-800 transition">Request access</a>
-    </p>
 </div>
 {% endblock %}

@@ -1,40 +1,75 @@
 {% extends 'base.html' %}
-{% block title %}Reports — The Winepress{% endblock %}
+{% block title %}Reports · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-3xl">
-    <h1 class="text-2xl font-semibold text-tf-white mb-1">Reports</h1>
-    <p class="text-tf-muted text-sm mb-6">Admin-only. Each report can be downloaded as CSV.</p>
-
-    <div class="grid sm:grid-cols-2 gap-4">
-        <a href="{% url 'reports:tasks' %}" class="bg-tf-charcoal border border-tf-border rounded-xl p-5 hover:border-tf-gold/50 transition">
-            <h2 class="text-sm font-medium text-tf-white mb-1">Tasks</h2>
-            <p class="text-xs text-tf-muted">Status breakdown and full task list.</p>
-        </a>
-        <a href="{% url 'reports:attendance' %}" class="bg-tf-charcoal border border-tf-border rounded-xl p-5 hover:border-tf-gold/50 transition">
-            <h2 class="text-sm font-medium text-tf-white mb-1">Attendance</h2>
-            <p class="text-xs text-tf-muted">Check-in counts per event and per member.</p>
-        </a>
-        <a href="{% url 'reports:equipment_usage' %}" class="bg-tf-charcoal border border-tf-border rounded-xl p-5 hover:border-tf-gold/50 transition">
-            <h2 class="text-sm font-medium text-tf-white mb-1">Equipment Usage</h2>
-            <p class="text-xs text-tf-muted">How often each item gets checked out.</p>
-        </a>
-        <a href="{% url 'reports:missing_equipment' %}" class="bg-tf-charcoal border border-tf-border rounded-xl p-5 hover:border-tf-gold/50 transition">
-            <h2 class="text-sm font-medium text-tf-white mb-1">Missing Equipment</h2>
-            <p class="text-xs text-tf-muted">Lost items and anything reported missing after an event.</p>
-        </a>
-        <a href="{% url 'reports:inventory_history' %}" class="bg-tf-charcoal border border-tf-border rounded-xl p-5 hover:border-tf-gold/50 transition">
-            <h2 class="text-sm font-medium text-tf-white mb-1">Inventory History</h2>
-            <p class="text-xs text-tf-muted">The full immutable activity log, exportable.</p>
-        </a>
-        <a href="{% url 'reports:member_performance' %}" class="bg-tf-charcoal border border-tf-border rounded-xl p-5 hover:border-tf-gold/50 transition">
-            <h2 class="text-sm font-medium text-tf-white mb-1">Member Performance</h2>
-            <p class="text-xs text-tf-muted">Tasks completed, events assigned, and attendance per member.</p>
-        </a>
-        <a href="{% url 'reports:monthly_activity' %}" class="bg-tf-charcoal border border-tf-border rounded-xl p-5 hover:border-tf-gold/50 transition sm:col-span-2">
-            <h2 class="text-sm font-medium text-tf-white mb-1">Monthly Activity</h2>
-            <p class="text-xs text-tf-muted">Tasks completed, events held, and damage reports filed, by month.</p>
-        </a>
+<div class="tf-page-head">
+    <div>
+        <h1>Reports</h1>
+        <span class="tf-eyebrow">Admin only</span>
     </div>
 </div>
+
+<p class="text-[14px] leading-relaxed text-tf-muted max-w-[62ch] mb-8">
+    Read-only exports of what the app already knows. Every report opens as a table and downloads as CSV, XLSX or PDF.
+</p>
+
+<section class="tf-sheet">
+    <h2 class="is-group">Work</h2>
+    <div class="tf-rundown is-stack">
+        <a href="{% url 'reports:tasks' %}">
+            <span class="what">
+                <strong>Tasks</strong>
+                <span>Every task with its status, owner and due date.</span>
+            </span>
+        </a>
+        <a href="{% url 'reports:monthly_activity' %}">
+            <span class="what">
+                <strong>Monthly activity</strong>
+                <span>Work closed, services held and damage filed, month by month.</span>
+            </span>
+        </a>
+    </div>
+</section>
+
+<section class="tf-sheet">
+    <h2 class="is-group">Gear</h2>
+    <div class="tf-rundown is-stack">
+        <a href="{% url 'reports:equipment_usage' %}">
+            <span class="what">
+                <strong>Equipment usage</strong>
+                <span>How many times each item has left the cage.</span>
+            </span>
+        </a>
+        <a href="{% url 'reports:missing_equipment' %}">
+            <span class="what">
+                <strong>Missing equipment</strong>
+                <span>Items marked lost, and anything still missing after a service.</span>
+            </span>
+        </a>
+        <a href="{% url 'reports:inventory_history' %}">
+            <span class="what">
+                <strong>Inventory history</strong>
+                <span>Every check-out, audit and damage note, in order.</span>
+            </span>
+        </a>
+    </div>
+</section>
+
+<section class="tf-sheet">
+    <h2 class="is-group">People</h2>
+    <div class="tf-rundown is-stack">
+        <a href="{% url 'reports:attendance' %}">
+            <span class="what">
+                <strong>Attendance</strong>
+                <span>Who checked in, per service and per person.</span>
+            </span>
+        </a>
+        <a href="{% url 'reports:member_performance' %}">
+            <span class="what">
+                <strong>Member performance</strong>
+                <span>Work completed and services attended, per member.</span>
+            </span>
+        </a>
+    </div>
+</section>
 {% endblock %}

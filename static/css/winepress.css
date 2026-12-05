@@ -1,0 +1,1796 @@
+/* ============================================================================
+   Winepress — design system
+
+   Direction: the booth and the loading bay. A call sheet that was correct.
+   Ink canvas, bone paper for the primary tone, one accent (tally red) that
+   only ever means "live, right now". IBM Plex Sans for the interface, IBM
+   Plex Mono for timecode, slugs and figures.
+
+   The tf-* token names are legacy: every template refers to them, so they are
+   kept as the public names for each role. --tf-gold is the primary bone tone,
+   not a literal gold. --tf-tally is the accent.
+
+   Structure:
+     1. tokens per theme
+     2. base
+     3. surfaces
+     4. controls
+     5. data (tables, figures, states, charts)
+     6. photography + scroll plates
+     7. chrome (nav, topbar, theme picker, kanban)
+     8. auth
+     9. motion, print, a11y
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- 1. tokens */
+:root {
+    /* ramp: cool near-black, one step at a time. Nothing glows. */
+    --ink-000: #0a0b0c;
+    --ink-025: #0e0f11;
+    --ink-050: #131416;
+    --ink-100: #191a1d;
+    --ink-150: #202225;
+    --ink-200: #2a2c30;
+    --ink-300: #383b40;
+    --ink-400: #54585e;
+    --ink-500: #7d828a;
+    --ink-600: #a3a8b0;
+    --ink-700: #ced2d8;
+    --ink-800: #eceef1;
+
+    /* one accent, one meaning */
+    --tally: #f2554a;
+    --tally-dim: #b8403a;
+
+    /* status, toned into the ramp */
+    --ok: #7fb08c;
+    --warn: #d8a44a;
+    --bad: #e0705f;
+
+    /* type */
+    --font-ui: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* motion: one curve, three durations */
+    --ease: cubic-bezier(.2, .7, .3, 1);
+    --t-fast: 120ms;
+    --t-mid: 200ms;
+    --t-slow: 400ms;
+
+    /* geometry */
+    --r-control: 8px;
+    --r-card: 12px;
+    --r-panel: 16px;
+    --r-sheet: 20px;
+    --measure: 78rem;
+}
+
+/* Ink (default) — the booth at rest. */
+:root,
+html[data-theme="midnight"] {
+    --tf-black: var(--ink-000);
+    --tf-elevated: var(--ink-050);
+    --tf-charcoal: var(--ink-050);
+    --tf-surface: rgba(255, 255, 255, .038);
+    --tf-border: rgba(255, 255, 255, .085);
+    --tf-line: rgba(255, 255, 255, .16);
+    --tf-gold: #e9e5dd;
+    --tf-gold-light: #faf7f1;
+    --tf-white: var(--ink-800);
+    --tf-muted: var(--ink-500);
+    --tf-cyan: #6f9dd0;
+    --tf-violet: #a396cf;
+    --tf-green: var(--ok);
+    --tf-amber: var(--warn);
+    --tf-red: var(--bad);
+    --tf-tally: var(--tally);
+    --tf-card-highlight: rgba(255, 255, 255, .05);
+    --tf-input-bg: var(--ink-050);
+    --tf-panel: var(--ink-025);
+    --tf-overlay: rgba(4, 5, 6, .78);
+    --tf-btn-text: var(--ink-000);
+}
+
+/* Bone — paper under a desk lamp. */
+html[data-theme="golden"] {
+    --tf-black: #f7f5f0;
+    --tf-elevated: #fffefb;
+    --tf-charcoal: #fffefb;
+    --tf-surface: rgba(24, 22, 18, .038);
+    --tf-border: rgba(24, 22, 18, .13);
+    --tf-line: rgba(24, 22, 18, .26);
+    --tf-gold: #1d1c19;
+    --tf-gold-light: #000;
+    --tf-white: #171613;
+    --tf-muted: #6f6b62;
+    --tf-cyan: #2c608f;
+    --tf-violet: #5b4a94;
+    --tf-green: #2c6b4c;
+    --tf-amber: #8a5a10;
+    --tf-red: #a83a2c;
+    --tf-tally: #c8352a;
+    --tf-card-highlight: rgba(255, 255, 255, .9);
+    --tf-input-bg: #fffefb;
+    --tf-panel: #fbf9f5;
+    --tf-overlay: rgba(28, 26, 22, .42);
+    --tf-btn-text: #fffefb;
+}
+
+/* Field — the back of the room, seats down. */
+html[data-theme="emerald"] {
+    --tf-black: #0a0e0c;
+    --tf-elevated: #0e1411;
+    --tf-charcoal: #0e1411;
+    --tf-surface: rgba(255, 255, 255, .04);
+    --tf-border: rgba(180, 205, 190, .11);
+    --tf-line: rgba(180, 205, 190, .2);
+    --tf-gold: #dfe9e0;
+    --tf-gold-light: #f4f8f4;
+    --tf-white: #e6ece8;
+    --tf-muted: #7f8e85;
+    --tf-cyan: #6ba3b8;
+    --tf-violet: #9d93c4;
+    --tf-green: #7fb08c;
+    --tf-amber: #d0a04e;
+    --tf-red: #d97462;
+    --tf-tally: #eb5b4a;
+    --tf-card-highlight: rgba(255, 255, 255, .05);
+    --tf-input-bg: #0e1411;
+    --tf-panel: #0c1210;
+    --tf-overlay: rgba(3, 6, 5, .8);
+    --tf-btn-text: #0a0e0c;
+}
+
+/* Dusk — house lights on a violet wash. */
+html[data-theme="royal"] {
+    --tf-black: #0b0a10;
+    --tf-elevated: #100e17;
+    --tf-charcoal: #100e17;
+    --tf-surface: rgba(255, 255, 255, .045);
+    --tf-border: rgba(196, 188, 224, .12);
+    --tf-line: rgba(196, 188, 224, .22);
+    --tf-gold: #e4e0ee;
+    --tf-gold-light: #f6f4fb;
+    --tf-white: #eae7f2;
+    --tf-muted: #8a84a0;
+    --tf-cyan: #7f9fd4;
+    --tf-violet: #a99cd8;
+    --tf-green: #7cad90;
+    --tf-amber: #cf9f55;
+    --tf-red: #d9776b;
+    --tf-tally: #ec5a55;
+    --tf-card-highlight: rgba(255, 255, 255, .055);
+    --tf-input-bg: #100e17;
+    --tf-panel: #0d0c13;
+    --tf-overlay: rgba(5, 4, 9, .8);
+    --tf-btn-text: #0b0a10;
+}
+
+/* Overcast — flat light through a high window. */
+html[data-theme="dawn"] {
+    --tf-black: #f2f4f6;
+    --tf-elevated: #fbfcfd;
+    --tf-charcoal: #fbfcfd;
+    --tf-surface: rgba(22, 30, 38, .04);
+    --tf-border: rgba(22, 30, 38, .14);
+    --tf-line: rgba(22, 30, 38, .28);
+    --tf-gold: #1b2126;
+    --tf-gold-light: #000;
+    --tf-white: #161b1f;
+    --tf-muted: #6a727a;
+    --tf-cyan: #2b6690;
+    --tf-violet: #5a4f95;
+    --tf-green: #2b6b4f;
+    --tf-amber: #8a5c12;
+    --tf-red: #a83a2c;
+    --tf-tally: #c8352a;
+    --tf-card-highlight: rgba(255, 255, 255, .9);
+    --tf-input-bg: #fbfcfd;
+    --tf-panel: #f8f9fb;
+    --tf-overlay: rgba(24, 30, 36, .42);
+    --tf-btn-text: #fbfcfd;
+}
+
+/* Ember — the last 20 minutes before doors. */
+html[data-theme="sunset"] {
+    --tf-black: #0d0a09;
+    --tf-elevated: #130e0c;
+    --tf-charcoal: #130e0c;
+    --tf-surface: rgba(255, 255, 255, .04);
+    --tf-border: rgba(226, 198, 172, .11);
+    --tf-line: rgba(226, 198, 172, .21);
+    --tf-gold: #efe4d8;
+    --tf-gold-light: #fdf7f0;
+    --tf-white: #f0e9e2;
+    --tf-muted: #96887c;
+    --tf-cyan: #7f9fb0;
+    --tf-violet: #a892b8;
+    --tf-green: #82ac8a;
+    --tf-amber: #d3a052;
+    --tf-red: #dc7360;
+    --tf-tally: #f05b44;
+    --tf-card-highlight: rgba(255, 255, 255, .05);
+    --tf-input-bg: #130e0c;
+    --tf-panel: #100c0b;
+    --tf-overlay: rgba(6, 4, 3, .8);
+    --tf-btn-text: #0d0a09;
+}
+
+/* Paper — flat stock, no warmth. */
+html[data-theme="paper"] {
+    --tf-black: #ffffff;
+    --tf-elevated: #ffffff;
+    --tf-charcoal: #ffffff;
+    --tf-surface: rgba(16, 17, 19, .035);
+    --tf-border: rgba(16, 17, 19, .12);
+    --tf-line: rgba(16, 17, 19, .24);
+    --tf-gold: #111214;
+    --tf-gold-light: #000;
+    --tf-white: #111214;
+    --tf-muted: #63666b;
+    --tf-cyan: #2c608f;
+    --tf-violet: #574a91;
+    --tf-green: #276446;
+    --tf-amber: #855609;
+    --tf-red: #a5382b;
+    --tf-tally: #c33a2d;
+    --tf-card-highlight: rgba(255, 255, 255, .9);
+    --tf-input-bg: #ffffff;
+    --tf-panel: #fbfbfc;
+    --tf-overlay: rgba(20, 21, 23, .4);
+    --tf-btn-text: #ffffff;
+}
+
+/* ------------------------------------------------------------------ 2. base */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+    background: var(--tf-black);
+    color-scheme: dark light;
+    -webkit-text-size-adjust: 100%;
+}
+
+html[data-theme="golden"],
+html[data-theme="dawn"],
+html[data-theme="paper"] { color-scheme: light; }
+
+body {
+    margin: 0;
+    background: var(--tf-black);
+    color: var(--tf-white);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+::selection {
+    background: var(--tf-tally);
+    color: #fff;
+}
+
+:focus-visible {
+    outline: 2px solid var(--tf-gold);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+.material-symbols-outlined {
+    font-size: 18px;
+    line-height: 1;
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    vertical-align: -3px;
+    flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------- 3. surfaces */
+/* A sheet of stock on a dark desk, not glass. No blur, no glow. */
+.tf-card {
+    position: relative;
+    background: var(--tf-charcoal);
+    border: 1px solid var(--tf-border);
+    border-radius: var(--r-card);
+    box-shadow: inset 0 1px 0 var(--tf-card-highlight);
+}
+
+.tf-card-hover {
+    transition: border-color var(--t-fast) var(--ease),
+                background-color var(--t-fast) var(--ease);
+}
+.tf-card-hover:hover {
+    border-color: var(--tf-line);
+    background: color-mix(in srgb, var(--tf-white) 4%, var(--tf-charcoal));
+}
+
+/* legacy: templates that used the old charcoal block */
+.bg-tf-charcoal {
+    background: var(--tf-charcoal) !important;
+    border: 1px solid var(--tf-border);
+    border-radius: var(--r-card);
+    box-shadow: inset 0 1px 0 var(--tf-card-highlight);
+}
+
+.bg-tf-gold {
+    background: var(--tf-gold) !important;
+    color: var(--tf-btn-text) !important;
+}
+.bg-tf-gold:hover { background: var(--tf-gold-light) !important; }
+
+.border-tf-gold,
+.border-l-tf-gold { border-color: var(--tf-line) !important; }
+
+.tf-rule {
+    height: 1px;
+    background: var(--tf-border);
+    border: 0;
+}
+
+.tf-underline {
+    background-image: linear-gradient(var(--tf-line), var(--tf-line));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 100% 1px;
+    transition: background-size var(--t-mid) var(--ease),
+                background-image var(--t-mid) var(--ease);
+}
+.tf-underline:hover {
+    /* the line thickens and brightens. It does not turn tally red — that
+       colour means live, and an inline link is not live. */
+    background-image: linear-gradient(var(--tf-white), var(--tf-white));
+    background-size: 100% 2px;
+}
+
+/* --------------------------------------------------------------- 4. controls */
+.tf-btn-primary,
+.tf-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: var(--r-control);
+    border: 1px solid transparent;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--t-fast) var(--ease),
+                border-color var(--t-fast) var(--ease),
+                color var(--t-fast) var(--ease);
+}
+
+/* off-white on ink: the deliberate primary, per the dark-theme rule */
+.tf-btn-primary {
+    background: var(--tf-gold);
+    color: var(--tf-btn-text);
+    border-color: var(--tf-gold);
+}
+.tf-btn-primary:hover { background: var(--tf-gold-light); border-color: var(--tf-gold-light); }
+.tf-btn-primary:active { transform: translateY(1px); }
+.tf-btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+
+.tf-btn-ghost {
+    background: transparent;
+    color: var(--tf-white);
+    border-color: var(--tf-border);
+}
+.tf-btn-ghost:hover { background: var(--tf-surface); border-color: var(--tf-line); }
+.tf-btn-ghost:active { transform: translateY(1px); }
+
+.tf-input,
+input.tf-input,
+select.tf-input,
+textarea.tf-input {
+    width: 100%;
+    min-height: 34px;
+    background: var(--tf-input-bg);
+    border: 1px solid var(--tf-border);
+    border-radius: var(--r-control);
+    padding: 6px 10px;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    color: var(--tf-white);
+    transition: border-color var(--t-fast) var(--ease),
+                box-shadow var(--t-fast) var(--ease);
+}
+.tf-input::placeholder { color: var(--tf-muted); }
+.tf-input:focus {
+    outline: none;
+    border-color: var(--tf-gold);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tf-gold) 16%, transparent);
+}
+.tf-input:disabled { opacity: .5; }
+
+select.tf-input {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--tf-muted) 50%),
+                      linear-gradient(135deg, var(--tf-muted) 50%, transparent 50%);
+    background-position: calc(100% - 15px) 15px, calc(100% - 10px) 15px;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 28px;
+}
+
+input[type="checkbox"],
+input[type="radio"] { accent-color: var(--tf-gold); }
+
+/* Base for every raw control. Django renders {{ form.field }} with its widget
+   classes from Python, so this makes those fields correct without editing a
+   single .py file. Tailwind utilities still win where they are set. */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="url"],
+input[type="tel"],
+select,
+textarea {
+    width: 100%;
+    min-height: 36px;
+    background: var(--tf-input-bg);
+    border: 1px solid var(--tf-border);
+    border-radius: var(--r-control);
+    padding: 7px 10px;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--tf-white);
+    transition: border-color var(--t-fast) var(--ease),
+                box-shadow var(--t-fast) var(--ease);
+}
+textarea { min-height: 0; padding: 8px 10px; }
+select {
+    appearance: none;
+    padding-right: 28px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--tf-muted) 50%),
+                      linear-gradient(135deg, var(--tf-muted) 50%, transparent 50%);
+    background-position: calc(100% - 15px) 16px, calc(100% - 10px) 16px;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+}
+input::placeholder,
+textarea::placeholder { color: var(--tf-muted); opacity: 1; }
+
+/* Tailwind's preflight is loaded from the CDN *after* this file, and its bare
+   `select, textarea { padding: 0 }` ties on specificity with the element
+   selectors above and therefore wins. Restating the padding one level up
+   (body + element = 0,0,2) puts the field's own padding back without having to
+   reorder a stylesheet we do not control. */
+body select { padding: 7px 28px 7px 10px; }
+body textarea { padding: 8px 10px; }
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--tf-gold);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tf-gold) 16%, transparent);
+}
+input[type="file"] {
+    min-height: 38px;
+    padding: 5px 8px;
+    font-size: 13px;
+    color: var(--tf-muted);
+}
+input[type="file"]::file-selector-button {
+    margin-right: 10px;
+    padding: 5px 10px;
+    border: 1px solid var(--tf-border);
+    border-radius: 6px;
+    background: var(--tf-surface);
+    color: var(--tf-white);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* The widgets arrive with `rounded-xl` and `py-2` from Python. A 12px radius
+   is a card radius, not a control one, and it makes a select 3px taller than
+   the input beside it. Attribute selectors out-specify the utility classes,
+   so every field on every form lands on the same 8px / 36px / 13px control. */
+.tf-content input[type="text"],
+.tf-content input[type="email"],
+.tf-content input[type="password"],
+.tf-content input[type="number"],
+.tf-content input[type="date"],
+.tf-content input[type="time"],
+.tf-content input[type="url"],
+.tf-content input[type="tel"],
+.tf-content input[type="file"],
+.tf-content select,
+.tf-content textarea {
+    border-radius: var(--r-control);
+    font-size: 13px;
+    min-height: 36px;
+}
+
+/* a select adds its own padding on top of ours and came out 1.5px taller than
+   the input beside it in a two-column row. Held to the same 36px here, and the
+   full padding is restated: this rule out-specifies the `body select` padding
+   fix further up, so zeroing the vertical values alone left the chevron sitting
+   on the text with no breathing room. */
+.tf-content select {
+    height: 36px;
+    padding: 7px 28px 7px 10px;
+}
+
+/* ---- a form page -------------------------------------------------------
+   Every form on the site is the same object: a stack of labelled fields, a
+   hairline, then the submit row. Labels are 12px muted above the control so
+   the field itself is the only thing with weight. */
+.tf-form { max-width: 46rem; }
+
+.tf-field { margin-bottom: 16px; }
+.tf-field > label {
+    display: block;
+    font-size: 12px;
+    color: var(--tf-muted);
+    margin-bottom: 6px;
+}
+.tf-field .tf-help {
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--tf-muted);
+    margin-top: 6px;
+}
+.tf-field .tf-error {
+    font-size: 11.5px;
+    color: var(--tf-red);
+    margin-top: 6px;
+}
+.tf-field .errorlist {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 11.5px;
+    color: var(--tf-red);
+}
+
+.tf-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+}
+@media (max-width: 640px) {
+    .tf-form-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* a set of checkboxes or radios: one bordered block, not one pill each */
+.tf-checkgroup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    padding: 12px;
+    border: 1px solid var(--tf-border);
+    border-radius: var(--r-control);
+}
+.tf-checkgroup label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--tf-white);
+}
+
+.tf-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    padding-top: 20px;
+    border-top: 1px solid var(--tf-border);
+}
+
+/* a filter bar: the fields carry labels above them, so the button sits on the
+   input's baseline rather than the centre of the whole label + input stack */
+.tf-form-actions.is-filter {
+    align-items: flex-end;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+/* a flash message: one hairline notice whose 2px left edge carries the meaning.
+   The template only supplies the class; no colour is written in markup. */
+.tf-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--tf-white);
+    background: var(--tf-surface);
+    border: 1px solid var(--tf-border);
+    border-left: 2px solid var(--tf-line);
+    border-radius: var(--r-control);
+}
+.tf-notice.is-success { border-left-color: var(--tf-green); }
+.tf-notice.is-warning { border-left-color: var(--tf-amber); }
+/* an error is not "live", so it takes the red step, never tally */
+.tf-notice.is-error { border-left-color: var(--tf-red); }
+
+.tf-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: .02em;
+    color: var(--tf-muted);
+    background: transparent;
+    border: 1px solid var(--tf-border);
+    white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ 5. data */
+.tf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.tf-table thead th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .03em;
+    color: var(--tf-muted);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--tf-line);
+    white-space: nowrap;
+    background: transparent;
+}
+
+.tf-table tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--tf-border);
+    vertical-align: middle;
+}
+
+.tf-table tbody tr { transition: background-color var(--t-fast) var(--ease); }
+.tf-table tbody tr:hover { background: var(--tf-surface); }
+.tf-table tbody tr:last-child td { border-bottom: 0; }
+.tf-table tbody tr:focus-within { background: var(--tf-surface); }
+
+/* numbers line up in one column, always */
+.tf-num,
+.tf-table .num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.tf-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: .92em;
+    letter-spacing: .01em;
+}
+
+/* a status that means something */
+.tf-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: .02em;
+    border: 1px solid var(--tf-border);
+    color: var(--tf-muted);
+    background: transparent;
+    white-space: nowrap;
+}
+.tf-pill .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.tf-pill-blue   { color: var(--tf-cyan);   border-color: color-mix(in srgb, var(--tf-cyan) 34%, transparent); }
+.tf-pill-cyan   { color: var(--tf-cyan);   border-color: color-mix(in srgb, var(--tf-cyan) 34%, transparent); }
+.tf-pill-violet { color: var(--tf-violet); border-color: color-mix(in srgb, var(--tf-violet) 34%, transparent); }
+.tf-pill-green  { color: var(--tf-green);  border-color: color-mix(in srgb, var(--tf-green) 34%, transparent); }
+.tf-pill-amber  { color: var(--tf-amber);  border-color: color-mix(in srgb, var(--tf-amber) 34%, transparent); }
+.tf-pill-red    { color: var(--tf-red);    border-color: color-mix(in srgb, var(--tf-red) 34%, transparent); }
+
+/* the one state that earns red */
+.tf-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .02em;
+    color: var(--tf-muted);
+}
+.tf-state::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+.tf-state-live { color: var(--tf-tally); }
+/* in progress is not a colour: it is the one state that is simply switched on */
+.tf-state-now  { color: var(--tf-white); }
+.tf-state-ok   { color: var(--tf-green); }
+.tf-state-warn { color: var(--tf-amber); }
+.tf-state-idle { color: var(--tf-muted); }
+
+.tf-chart-line {
+    stroke: var(--tf-muted);
+    stroke-width: 1.4;
+    stroke-opacity: .8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: tfDash 1.4s var(--ease) forwards;
+    /* each series draws a beat after the one before it; the template only
+       supplies the index through --i */
+    animation-delay: calc(var(--i, 0) * 120ms);
+}
+/* one line carries the eye; the others are context */
+.tf-chart-line.is-primary {
+    stroke: var(--tf-gold);
+    stroke-width: 2;
+    stroke-opacity: 1;
+}
+.tf-chart-area { opacity: 0; animation: tfFadeIn 1s var(--ease) forwards; animation-delay: .5s; }
+@keyframes tfDash { to { stroke-dashoffset: 0; } }
+@keyframes tfFadeIn { to { opacity: 1; } }
+
+/* the chart's grid: a hairline, never a dash pattern or a glow */
+.tf-chart-grid { stroke: var(--tf-border); stroke-width: 1; }
+.tf-chart-tick {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    fill: var(--tf-muted);
+}
+.tf-chart-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--tf-muted);
+}
+.tf-chart-key i { width: 14px; height: 2px; border-radius: 1px; background: currentColor; }
+
+/* a figure that is the point of the card */
+.tf-metric {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    letter-spacing: -.02em;
+    line-height: 1;
+}
+
+/* ------------------------------------------------------- 6. photography */
+.tf-frame {
+    position: relative;
+    overflow: hidden;
+    background: var(--tf-ink-050, #131416);
+    border-radius: var(--r-card);
+}
+.tf-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* photographs carry no label chip. The alt text describes them for screen
+   readers; nothing is printed over the image. */
+.tf-plate {
+    position: relative;
+    overflow: hidden;
+    background: var(--ink-050);
+}
+.tf-plate > img {
+    position: absolute;
+    left: 0;
+    top: -10%;
+    width: 100%;
+    height: 120%;
+    object-fit: cover;
+    will-change: transform;
+    transform: translate3d(0, calc(var(--plate-y, 0) * 1px), 0);
+}
+
+/* scroll-run: a pinned stage where captioned frames hand over as you scroll */
+.tf-seq { position: relative; }
+.tf-seq-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+}
+.tf-seq-frame {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--t-slow) var(--ease);
+    pointer-events: none;
+}
+.tf-seq-frame.is-on { opacity: 1; pointer-events: auto; }
+.tf-seq-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.tf-seq-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(6, 7, 8, .88) 0%, rgba(6, 7, 8, .18) 46%, transparent 72%);
+}
+.tf-seq-index {
+    position: absolute;
+    left: 24px;
+    bottom: 24px;
+    right: 24px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+}
+.tf-seq-ticks {
+    display: flex;
+    gap: 6px;
+}
+.tf-seq-tick {
+    width: 28px;
+    height: 2px;
+    background: rgba(255, 255, 255, .26);
+    transition: background-color var(--t-mid) var(--ease);
+}
+.tf-seq-tick.is-on { background: #fff; }
+
+/* ------------------------------------------------------------- 7. chrome */
+.tf-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--tf-white);
+    letter-spacing: -.01em;
+}
+.tf-section-title::before {
+    content: '';
+    width: 3px;
+    height: 14px;
+    border-radius: 1px;
+    background: var(--tf-line);
+}
+
+/* a slug: sentence-ish case, mono, used as a technical identifier */
+.tf-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: .04em;
+    color: var(--tf-muted);
+}
+
+.tf-display {
+    font-family: var(--font-ui);
+    font-weight: 500;
+    letter-spacing: -.022em;
+    line-height: 1.1;
+    font-size: clamp(1.75rem, 3.1vw, 2.5rem);
+}
+
+main h1.font-display,
+main h1.tf-display {
+    font-family: var(--font-ui);
+    font-weight: 500;
+    letter-spacing: -.022em;
+    line-height: 1.12;
+}
+
+/* navigation: 32px rows, 2px apart, one icon column */
+.tf-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--tf-muted);
+    border: 0;
+    position: relative;
+    transition: background-color var(--t-fast) var(--ease),
+                color var(--t-fast) var(--ease);
+}
+.tf-nav-link .material-symbols-outlined {
+    font-size: 17px;
+    width: 18px;
+    color: currentColor;
+    opacity: .9;
+}
+.tf-nav-link:hover { background: var(--tf-surface); color: var(--tf-white); }
+
+.tf-nav-link.active {
+    background: color-mix(in srgb, var(--tf-white) 7%, transparent);
+    color: var(--tf-white);
+    font-weight: 500;
+}
+.tf-nav-link.active .material-symbols-outlined {
+    font-variation-settings: 'FILL' 1;
+    color: var(--tf-white);
+}
+.tf-nav-link.active::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--tf-tally);
+}
+
+/* icon tile: flat, single ink, one hairline */
+.tf3d {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--r-control);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--tf-surface);
+    border: 1px solid var(--tf-border);
+    box-shadow: none;
+    animation: none;
+}
+.tf3d::after { content: none; }
+.tf3d .material-symbols-outlined {
+    color: var(--tf-white);
+    font-size: 18px;
+    text-shadow: none;
+    filter: none;
+    opacity: .85;
+}
+.tf3d .badge-dot {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--tf-tally);
+    border: 2px solid var(--tf-black);
+    box-shadow: none;
+}
+.tf3d-sm { width: 28px; height: 28px; border-radius: 6px; }
+.tf3d-sm .material-symbols-outlined { font-size: 16px; }
+.tf3d-lg { width: 40px; height: 40px; border-radius: 10px; }
+.tf3d-lg .material-symbols-outlined { font-size: 22px; }
+.tf3d-wrap { position: relative; }
+.tf3d-a, .tf3d-b, .tf3d-c, .tf3d-d, .tf3d-e, .tf3d-f { --c: transparent; }
+
+/* empty states: a quiet line, not a card with an icon */
+.tf-empty-hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--tf-muted);
+}
+
+/* kanban */
+.tf-kanban-board { display: grid; gap: 16px; align-items: start; }
+.tf-kanban-column {
+    background: var(--tf-charcoal);
+    border: 1px solid var(--tf-border);
+    border-radius: var(--r-card);
+    padding: 12px;
+    min-height: 120px;
+    transition: border-color var(--t-fast) var(--ease);
+}
+.tf-kanban-column.tf-column-dropzone,
+.tf-kanban-column:hover { border-color: var(--tf-line); }
+.tf-kanban-card {
+    background: var(--tf-elevated);
+    border: 1px solid var(--tf-border);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 8px;
+    transition: border-color var(--t-fast) var(--ease);
+}
+.tf-kanban-card:hover { border-color: var(--tf-line); }
+.tf-column-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--tf-muted);
+    font-variant-numeric: tabular-nums;
+}
+.tf-just-dropped { animation: tfDrop var(--t-slow) var(--ease); }
+@keyframes tfDrop {
+    from { opacity: .4; transform: translateY(-3px); }
+    to   { opacity: 1;  transform: none; }
+}
+
+/* theme picker */
+.tf-theme-wrap { position: relative; }
+.tf-theme-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 9px;
+    border-radius: var(--r-control);
+    border: 1px solid var(--tf-border);
+    color: var(--tf-muted);
+    background: transparent;
+    font-size: 12px;
+    transition: color var(--t-fast) var(--ease),
+                border-color var(--t-fast) var(--ease);
+}
+.tf-theme-btn:hover { color: var(--tf-white); border-color: var(--tf-line); }
+.tf-theme-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    width: 232px;
+    background: var(--tf-elevated);
+    border: 1px solid var(--tf-line);
+    border-radius: var(--r-card);
+    padding: 4px;
+    z-index: 60;
+    box-shadow: 0 18px 44px -18px rgba(0, 0, 0, .7);
+}
+.tf-theme-opt {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 6px;
+    color: var(--tf-muted);
+    font-size: 13px;
+    text-align: left;
+    transition: background-color var(--t-fast) var(--ease),
+                color var(--t-fast) var(--ease);
+}
+.tf-theme-opt:hover { background: var(--tf-surface); color: var(--tf-white); }
+.tf-theme-opt[aria-current="true"] { color: var(--tf-white); }
+.tf-theme-check { opacity: 0; color: var(--tf-white); }
+.tf-theme-opt[aria-current="true"] .tf-theme-check { opacity: 1; }
+
+/* ------------------------------------------------------------------ 8. auth */
+.tf-auth-shell {
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    min-height: 100svh;
+    background: var(--tf-black);
+}
+
+.tf-auth-brand {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 40px;
+    border-right: 1px solid var(--tf-border);
+    background: var(--ink-025);
+}
+/* the room, full bleed, dimmed under the type */
+.tf-auth-brand::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--auth-photo);
+    background-size: cover;
+    background-position: center 38%;
+    opacity: .95;
+    filter: saturate(.85) contrast(1.02) brightness(.92);
+}
+.tf-auth-brand::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg,
+            rgba(6, 7, 8, .74) 0%,
+            rgba(6, 7, 8, .16) 30%,
+            rgba(6, 7, 8, .58) 62%,
+            rgba(6, 7, 8, .93) 100%),
+        linear-gradient(90deg, rgba(6, 7, 8, .35) 0%, transparent 55%);
+}
+
+.tf-auth-brand > * { position: relative; z-index: 1; }
+
+.tf-brand-lockup { display: flex; align-items: center; gap: 12px; }
+.tf-brand-lockup img {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, .16);
+}
+
+/* the copy and the list sit together at the foot of the photograph */
+.tf-brand-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.tf-brand-copy { max-width: 30rem; }
+.tf-brand-copy h2 {
+    font-family: var(--font-ui);
+    font-weight: 500;
+    font-size: clamp(2rem, 3.6vw, 3.05rem);
+    line-height: 1.04;
+    letter-spacing: -.03em;
+    color: #fff;
+    margin: 0;
+    text-wrap: balance;
+}
+.tf-brand-copy p {
+    color: rgba(255, 255, 255, .64);
+    font-size: 14px;
+    line-height: 1.55;
+    max-width: 25rem;
+}
+
+/* the call sheet under the headline */
+.tf-brand-list { max-width: 30rem; }
+.tf-brand-list ol,
+.tf-brand-list ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: rgba(255, 255, 255, .74);
+}
+.tf-brand-list li { display: flex; gap: 12px; align-items: baseline; }
+.tf-brand-list li span {
+    color: rgba(255, 255, 255, .38);
+    font-variant-numeric: tabular-nums;
+}
+
+.tf-auth-form {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    min-height: 100svh;
+}
+.tf-auth-form > .tf-theme-corner {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 2;
+}
+
+@media (max-width: 1023px) {
+    .tf-auth-shell { grid-template-columns: 1fr; }
+
+    /* stacked, not hidden: the room becomes the page header on a phone */
+    .tf-auth-brand {
+        display: flex;
+        min-height: 0;
+        padding: 24px 20px 20px;
+        border-right: 0;
+        border-bottom: 1px solid var(--tf-border);
+        gap: 20px;
+    }
+    .tf-auth-brand .tf-brand-lockup { display: flex; }
+    .tf-auth-brand .tf-brand-list { display: none; }
+    .tf-auth-brand .tf-brand-foot { gap: 0; }
+    .tf-brand-copy h2 { font-size: clamp(1.65rem, 7vw, 2.2rem); }
+    .tf-brand-copy p { display: none; }
+    .tf-auth-form { min-height: auto; padding: 32px 20px 48px; justify-content: flex-start; }
+}
+
+/* -------------------------------------------------- 9. motion and a11y */
+.tf-reveal {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity var(--t-slow) var(--ease), transform var(--t-slow) var(--ease);
+}
+.tf-reveal.is-visible { opacity: 1; transform: none; }
+
+/* dead decoration from the previous layer: kept as no-ops so any leftover
+   markup cannot reintroduce glow, grain or drifting watermarks */
+.tf-aurora,
+.tf-noise,
+.tf-watermark,
+#tf-fluid,
+#tf-cursor-glow { display: none !important; }
+
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+    background: var(--ink-300);
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--ink-400); background-clip: content-box; }
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+        scroll-behavior: auto !important;
+    }
+    .tf-reveal { opacity: 1; transform: none; }
+    .tf-plate > img { transform: none !important; }
+    .tf-seq-stage { position: relative; height: auto; }
+    .tf-seq-frame { position: relative; opacity: 1; }
+    .tf-seq-frame + .tf-seq-frame { margin-top: 12px; }
+}
+
+@media print {
+    .tf-aurora, .tf-noise, .tf3d, aside, header, .tf-theme-corner { display: none !important; }
+    body { background: #fff; color: #000; }
+}
+
+/* ============================================================ 10. layout
+   The page furniture every template shares. Kept here so a template only
+   ever writes content, never a grid. */
+
+.tf-content {
+    width: 100%;
+    max-width: var(--measure);
+    margin-inline: auto;
+}
+
+/* title row: the page name, the period, then the one action */
+.tf-page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--tf-border);
+    margin-bottom: 24px;
+}
+.tf-page-head h1 {
+    font-family: var(--font-ui);
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+    color: var(--tf-white);
+    margin: 0;
+}
+.tf-page-head .tf-eyebrow { margin-top: 4px; display: block; }
+.tf-page-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* a section on the page: label, then body. No nested cards. */
+.tf-sheet { margin-bottom: 32px; }
+.tf-sheet > h2 {
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--tf-muted);
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+/* full-bleed photograph with the page title sitting on the calm part */
+.tf-slab {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--r-sheet);
+    min-height: 320px;
+    display: flex;
+    align-items: flex-end;
+    background: var(--ink-050);
+    margin-bottom: 28px;
+}
+.tf-slab > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.tf-slab::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(6, 7, 8, .92) 0%, rgba(6, 7, 8, .45) 42%, rgba(6, 7, 8, .08) 78%);
+}
+.tf-slab-body {
+    position: relative;
+    z-index: 1;
+    padding: 24px;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+.tf-slab h1 {
+    font-family: var(--font-ui);
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    font-weight: 500;
+    letter-spacing: -.025em;
+    line-height: 1.1;
+    color: #fff;
+    margin: 0;
+}
+.tf-slab .tf-eyebrow { color: rgba(255, 255, 255, .58); }
+
+/* photographs are pulled toward the room's palette so a photo can never
+   introduce a hue the interface does not use */
+.tf-slab > img,
+.tf-plate-band > img { filter: saturate(.82) contrast(1.02); }
+
+/* the slab doubles as a plate, so the crop needs room to travel */
+.tf-slab.tf-plate > img { top: -8%; height: 116%; }
+
+/* a photographic band: full width, one height, one mono slug */
+.tf-plate-band { height: 240px; border-radius: var(--r-card); margin-bottom: 20px; }
+@media (max-width: 767px) { .tf-plate-band { height: 168px; } }
+
+/* the figures strip: one row of numbers on hairlines, no cards */
+.tf-statrow {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--tf-border);
+    border-bottom: 1px solid var(--tf-border);
+    margin-bottom: 28px;
+}
+.tf-statrow > * { padding: 14px 20px; border-left: 1px solid var(--tf-border); }
+.tf-statrow > *:first-child { border-left: 0; padding-left: 0; }
+.tf-statrow > *:last-child { padding-right: 0; }
+.tf-statrow.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* a strip whose length is decided by the data: the figures share the width
+   instead of leaving empty tracks behind a lone number */
+.tf-statrow.is-auto { display: flex; }
+.tf-statrow.is-auto > * { flex: 1 1 0; min-width: 0; }
+@media (max-width: 767px) {
+    .tf-statrow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tf-statrow.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tf-statrow > * { padding: 12px 14px; }
+    .tf-statrow > *:nth-child(odd) { border-left: 0; padding-left: 0; }
+    .tf-statrow > *:nth-child(even) { padding-right: 0; }
+    .tf-statrow > *:nth-child(n + 3) { border-top: 1px solid var(--tf-border); }
+    /* a three-up strip stays three-up on a phone: all three keep their rule */
+    .tf-statrow.is-3 > * { border-top: 0; }
+    .tf-statrow.is-3 > *:nth-child(n + 2) { border-left: 1px solid var(--tf-border); }
+}
+
+/* label / value rows, the shape of a call sheet.
+   The rules close on both ends so the block sits on the page like a table
+   rather than trailing off into nothing. */
+.tf-kv {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--tf-border);
+    border-bottom: 1px solid var(--tf-border);
+}
+.tf-kv > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--tf-border);
+}
+.tf-kv > div:last-child { border-bottom: 0; }
+.tf-kv dt,
+.tf-kv .k {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .02em;
+    color: var(--tf-muted);
+    white-space: nowrap;
+}
+.tf-kv dd,
+.tf-kv .v {
+    margin: 0;
+    font-size: 13px;
+    color: var(--tf-white);
+    text-align: right;
+    min-width: 0;
+}
+
+/* one figure, one label, one comparison. No sparkline, no icon. */
+.tf-stat { display: flex; flex-direction: column; gap: 2px; }
+.tf-stat .label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--tf-muted);
+    letter-spacing: .02em;
+}
+.tf-stat .figure {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: -.03em;
+    line-height: 1.1;
+    color: var(--tf-white);
+}
+.tf-stat .change {
+    font-size: 12px;
+    color: var(--tf-muted);
+}
+
+/* quiet tabs */
+.tf-tabs {
+    display: flex;
+    gap: 2px;
+    border-bottom: 1px solid var(--tf-border);
+    margin-bottom: 20px;
+    overflow-x: auto;
+}
+.tf-tabs a {
+    padding: 8px 10px;
+    font-size: 13px;
+    color: var(--tf-muted);
+    border-bottom: 1px solid transparent;
+    margin-bottom: -1px;
+    white-space: nowrap;
+    transition: color var(--t-fast) var(--ease);
+}
+.tf-tabs a:hover { color: var(--tf-white); }
+.tf-tabs a[aria-current="page"] {
+    color: var(--tf-white);
+    border-bottom-color: var(--tf-white);
+}
+
+/* the tally: only ever on something that is happening now */
+.tf-badge-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .02em;
+    color: var(--tf-tally);
+    border: 1px solid color-mix(in srgb, var(--tf-tally) 40%, transparent);
+    border-radius: 5px;
+    padding: 2px 7px;
+    background: color-mix(in srgb, var(--tf-tally) 10%, transparent);
+}
+.tf-badge-live::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: tfTally 1.6s steps(1, end) infinite;
+}
+@keyframes tfTally { 50% { opacity: .25; } }
+
+/* a list row that behaves like a row */
+.tf-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--tf-border);
+    transition: background-color var(--t-fast) var(--ease);
+}
+.tf-row:last-child { border-bottom: 0; }
+.tf-row:hover { background: var(--tf-surface); }
+
+/* ---- the calendar: one grid on hairlines, no cards, no tints ----
+   Cells share single rules rather than each carrying a border box, so a
+   7x5 month reads as one sheet of paper instead of 35 tiles. */
+.tf-cal {
+    border: 1px solid var(--tf-border);
+    border-radius: var(--r-card);
+    overflow: hidden;
+}
+.tf-cal-head,
+.tf-cal-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.tf-cal-head > span {
+    /* 7px matches the cell padding below, so the weekday sits directly over
+       the day numbers rather than 3px off them. */
+    padding: 7px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--tf-muted);
+    border-bottom: 1px solid var(--tf-border);
+}
+.tf-cal-head > span.is-today { color: var(--tf-white); }
+.tf-cal-head > span + span,
+.tf-cal-day + .tf-cal-day { border-left: 1px solid var(--tf-border); }
+.tf-cal-week + .tf-cal-week .tf-cal-day { border-top: 1px solid var(--tf-border); }
+
+.tf-cal-day {
+    padding: 5px 7px 9px;
+    min-height: 98px;
+}
+.tf-cal.is-week .tf-cal-day { min-height: 200px; }
+.tf-cal-day.is-out { opacity: .35; }
+
+.tf-cal-day .num {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--tf-muted);
+}
+.tf-cal-day .num:hover { color: var(--tf-white); }
+.tf-cal-day.is-today .num { color: var(--tf-white); }
+/* today is "now", which is the one thing tally red is allowed to mean */
+.tf-cal-day.is-today .num::after {
+    content: '';
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--tf-tally);
+}
+
+.tf-cal-ev {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 2px 0;
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--tf-muted);
+    border-radius: 4px;
+}
+.tf-cal-ev:hover { color: var(--tf-white); }
+.tf-cal-ev time {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    color: var(--tf-muted);
+}
+.tf-cal-ev > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.tf-cal-more { font-size: 10.5px; color: var(--tf-muted); }
+.tf-cal-more:hover { color: var(--tf-white); }
+
+/* a rundown row: when, what, where, and who is on it. The shape of a
+   call sheet, which is the only list shape this app needs most days. */
+.tf-rundown { border-top: 1px solid var(--tf-border); }
+.tf-rundown > a,
+.tf-rundown > div {
+    display: grid;
+    grid-template-columns: 6.6rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--tf-border);
+    transition: background-color var(--t-fast) var(--ease);
+}
+/* only rows that go somewhere lift under the pointer. A div row is a record
+   of something that happened, not a control, so it stays flat. */
+.tf-rundown > a:hover { background: var(--tf-surface); }
+.tf-rundown .when {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--tf-muted);
+    white-space: nowrap;
+}
+.tf-rundown .what { min-width: 0; }
+.tf-rundown .what strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--tf-white);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* child selector on purpose: a row may put its own inline spans inside the
+   sub-line, and those must stay inline */
+.tf-rundown .what > span {
+    display: block;
+    font-size: 11.5px;
+    color: var(--tf-muted);
+    margin-top: 1px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* a list of things that have already happened reads quieter than a list of
+   things still to do */
+.tf-rundown.is-past .what strong { color: var(--tf-muted); }
+.tf-rundown.is-past .when { color: var(--ink-400); }
+
+/* the board: columns scroll sideways, cards stack down.
+   The drag-and-drop script in task_kanban.html appends nodes straight into
+   .tf-column-dropzone, so that element must stay a plain stacking container. */
+.tf-board {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(232px, 1fr);
+    gap: 16px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: thin;
+}
+.tf-board-col {
+    min-width: 0;
+    /* the column is a flex box so its dropzone can take the full height:
+       a dropzone that stops under the last card looks droppable and isn't */
+    display: flex;
+    flex-direction: column;
+}
+.tf-board-col > header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--tf-border);
+}
+.tf-board-col > header h2 {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--tf-white);
+}
+.tf-board-col > header .count {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    color: var(--tf-muted);
+}
+.tf-column-dropzone {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: 8px;
+    min-height: 76px;
+    border-radius: var(--r-card);
+    transition: background-color var(--t-fast) var(--ease);
+}
+
+/* column labels above a ledger. Sits inside .tf-rundown so it inherits the
+   same grid, and the container's own top hairline closes it from above.
+   It is a label band, not a row: no hover, no row padding. */
+.tf-rundown > .tf-rundown-head {
+    padding: 6px 0 7px;
+    border-bottom: 1px solid var(--tf-border);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .04em;
+    color: var(--tf-muted);
+}
+
+/* a ledger puts its column labels over real columns, so the trailing column
+   gets a fixed width instead of hugging the widest badge in the list */
+.tf-rundown.is-ledger > a,
+.tf-rundown.is-ledger > div,
+.tf-rundown.is-ledger > .tf-rundown-head {
+    grid-template-columns: 6.6rem minmax(0, 1fr) 7.5rem;
+}
+.tf-rundown.is-ledger > a > :last-child,
+.tf-rundown.is-ledger > div > :last-child { justify-self: start; }
+
+/* an index of documents: the title leads, the date trails. Two columns only,
+   because there is no date column to sit in front of the title. */
+.tf-rundown.is-index > a,
+.tf-rundown.is-index > div,
+.tf-rundown.is-index > .tf-rundown-head {
+    grid-template-columns: minmax(0, 1fr) 11rem;
+}
+.tf-rundown.is-index > a > :last-child,
+.tf-rundown.is-index > div > :last-child { justify-self: end; }
+
+/* a list of places to go: no code and no date, so no columns. Title over one
+   line of description, one full-width row each. */
+.tf-rundown.is-stack > a,
+.tf-rundown.is-stack > div,
+.tf-rundown.is-stack > .tf-rundown-head {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* a group heading inside a page: the section name on its own, lifted to
+   --tf-white so it outranks the row titles under it. No tally beside it —
+   the same "N pages" repeated down a long index is furniture. */
+.tf-sheet > h2.is-group {
+    justify-content: flex-start;
+    color: var(--tf-white);
+}
+
+/* prose, for procedures and notes. SOP bodies are authored HTML, so every
+   element a writer might reach for is styled here rather than in a template
+   <style> block. Weight tops out at 500 — a procedure is read, not shouted. */
+.tf-prose { font-size: 14.5px; line-height: 1.7; color: var(--tf-white); }
+.tf-prose h2 { font-size: 15px; font-weight: 500; margin: 28px 0 8px; }
+.tf-prose h3 { font-size: 14px; font-weight: 500; margin: 22px 0 6px; }
+.tf-prose h4 { font-size: 13.5px; font-weight: 500; margin: 18px 0 6px; color: var(--tf-muted); }
+.tf-prose > :first-child { margin-top: 0; }
+/* running text holds a reading measure; tables and images break out of it */
+.tf-prose p,
+.tf-prose ul,
+.tf-prose ol,
+.tf-prose blockquote,
+.tf-prose h2,
+.tf-prose h3,
+.tf-prose h4 { max-width: 68ch; }
+.tf-prose p { margin: 0 0 12px; }
+.tf-prose ul, .tf-prose ol { margin: 0 0 12px; padding-left: 20px; }
+/* preflight strips the markers from every list on the page, so they are put
+   back by hand — a procedure with numbered steps needs its numbers */
+.tf-prose ul { list-style: disc outside; }
+.tf-prose ol { list-style: decimal outside; }
+.tf-prose li { margin-bottom: 4px; }
+.tf-prose strong, .tf-prose b { font-weight: 500; color: var(--tf-white); }
+.tf-prose em { font-style: normal; color: var(--tf-white); background: var(--tf-surface); padding: 0 3px; border-radius: 3px; }
+.tf-prose code {
+    font-family: var(--font-mono);
+    font-size: .9em;
+    background: var(--tf-surface);
+    border: 1px solid var(--tf-border);
+    border-radius: 4px;
+    padding: 1px 4px;
+}
+.tf-prose pre { background: var(--tf-surface); border: 1px solid var(--tf-border); border-radius: var(--r-control); padding: 12px; overflow-x: auto; margin: 0 0 12px; }
+.tf-prose pre code { background: none; border: 0; padding: 0; }
+.tf-prose a { color: var(--tf-white); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--tf-line); }
+.tf-prose a:hover { text-decoration-color: var(--tf-white); }
+.tf-prose blockquote { margin: 0 0 12px; padding-left: 14px; border-left: 2px solid var(--tf-line); color: var(--tf-muted); }
+/* a table in a procedure is a value table, so it takes the same hairline
+   treatment as .tf-kv rather than a box */
+.tf-prose table { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 13px; }
+.tf-prose th {
+    text-align: left; font-weight: 400; font-size: 11.5px; color: var(--tf-muted);
+    padding: 6px 10px 6px 0; border-bottom: 1px solid var(--tf-line);
+}
+.tf-prose td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--tf-border); vertical-align: top; }
+.tf-prose tr:last-child td { border-bottom: 0; }
+.tf-prose img { max-width: 100%; height: auto; border-radius: var(--r-control); }
+.tf-prose hr { border: 0; border-top: 1px solid var(--tf-border); margin: 24px 0; }
+

@@ -1,31 +1,37 @@
 {% extends 'base.html' %}
-{% block title %}{{ item.name }} — Scan Result{% endblock %}
+{% block title %}{{ item.name }} · {{ audit.title }}{% endblock %}
 
 {% block content %}
-<div class="max-w-md">
-    <a href="{% url 'inventory:audit_scan' audit_id=audit.id %}" class="text-xs text-tf-muted hover:text-tf-gold transition">&larr; Scan another item</a>
-
-    <div class="tf-card p-6 mt-2">
-        <h1 class="font-display text-lg font-bold text-tf-white mb-1">{{ item.name }}</h1>
-        <p class="text-xs text-tf-muted mb-5">Code {{ item.code }} · {{ item.category_names }}</p>
-
-        <form method="post" action="{% url 'inventory:audit_scan_result' audit_id=audit.id %}" class="space-y-4">
-            {% csrf_token %}
-            <input type="hidden" name="item_id" value="{{ item.id }}">
-            {{ row_form.non_field_errors }}
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">State</label>
-                {{ row_form.state }}
-            </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Description <span class="text-tf-red text-xs">*required unless Good</span></label>
-                {{ row_form.description }}
-                {% for error in row_form.description.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-            </div>
-            <button type="submit" class="w-full tf-btn-primary justify-center !py-2 text-sm">
-                <span class="material-symbols-outlined text-[16px]">qr_code_scanner</span> Save and scan next
-            </button>
-        </form>
+<div class="tf-page-head">
+    <div>
+        <h1>{{ item.name }}</h1>
+        <span class="tf-eyebrow">{{ item.code }} · {{ item.category_names }}</span>
+    </div>
+    <div class="tf-page-actions">
+        <a href="{% url 'inventory:audit_scan' audit_id=audit.id %}" class="tf-btn-ghost">Scan another</a>
+        <a href="{% url 'inventory:audit_detail' audit_id=audit.id %}" class="tf-btn-ghost">Sheet</a>
     </div>
 </div>
+
+<form method="post" action="{% url 'inventory:audit_scan_result' audit_id=audit.id %}" class="tf-form">
+    {% csrf_token %}
+    <input type="hidden" name="item_id" value="{{ item.id }}">
+    {{ row_form.non_field_errors }}
+
+    <div class="tf-field">
+        <label for="{{ row_form.state.id_for_label }}">State</label>
+        {{ row_form.state }}
+    </div>
+
+    <div class="tf-field">
+        <label for="{{ row_form.description.id_for_label }}">Description</label>
+        {{ row_form.description }}
+        <p class="tf-help">Required unless the state is good.</p>
+        {% for error in row_form.description.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+    </div>
+
+    <div class="tf-form-actions">
+        <button type="submit" class="tf-btn-primary">Save and scan the next</button>
+    </div>
+</form>
 {% endblock %}

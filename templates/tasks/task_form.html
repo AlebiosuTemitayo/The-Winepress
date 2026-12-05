@@ -1,51 +1,51 @@
 {% extends 'base.html' %}
-{% block title %}{% if mode == 'edit' %}Edit Task{% else %}New Task{% endif %} — The Winepress{% endblock %}
+{% block title %}{% if mode == 'edit' %}Edit task{% else %}New task{% endif %} · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-lg">
-    <h1 class="font-display text-2xl font-bold text-tf-white mb-6">
-        {% if mode == 'edit' %}Edit Task{% else %}New Task{% endif %}
-    </h1>
-
-    <div class="tf-card p-6">
-        <form method="post" class="space-y-4">
-            {% csrf_token %}
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Title</label>
-                {{ form.title }}
-                {% for error in form.title.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-            </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Description</label>
-                {{ form.description }}
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Priority</label>
-                    {{ form.priority }}
-                </div>
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Due date</label>
-                    {{ form.due_date }}
-                </div>
-            </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Assign to</label>
-                {{ form.assigned_to }}
-            </div>
-
-            <div class="flex items-center gap-3 pt-2">
-                <button type="submit" class="tf-btn-primary">
-                    <span class="material-symbols-outlined text-[17px]">{% if mode == 'edit' %}save{% else %}add_task{% endif %}</span>
-                    {% if mode == 'edit' %}Save changes{% else %}Create task{% endif %}
-                </button>
-                {% if mode == 'edit' %}
-                <a href="{% url 'tasks:task_detail' task_id=task.id %}" class="text-sm text-tf-muted hover:text-tf-gold transition">Cancel</a>
-                {% else %}
-                <a href="{% url 'tasks:task_list' %}" class="text-sm text-tf-muted hover:text-tf-gold transition">Cancel</a>
-                {% endif %}
-            </div>
-        </form>
+<div class="tf-page-head">
+    <div>
+        <h1>{% if mode == 'edit' %}Edit task{% else %}New task{% endif %}</h1>
+        <span class="tf-eyebrow">{% if mode == 'edit' %}Task{% else %}Pipeline{% endif %}</span>
     </div>
 </div>
+
+<form method="post" class="tf-form">
+    {% csrf_token %}
+
+    <div class="tf-field">
+        <label for="id_title">Title</label>
+        {{ form.title }}
+        {% for error in form.title.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+    </div>
+
+    <div class="tf-field">
+        <label for="id_description">Description</label>
+        {{ form.description }}
+    </div>
+
+    <div class="tf-form-row">
+        <div class="tf-field">
+            <label for="id_priority">Priority</label>
+            {{ form.priority }}
+        </div>
+        <div class="tf-field">
+            <label for="id_due_date">Due date</label>
+            {{ form.due_date }}
+        </div>
+    </div>
+
+    <div class="tf-field">
+        <label for="id_assigned_to">Assign to</label>
+        {{ form.assigned_to }}
+    </div>
+
+    <div class="tf-form-actions">
+        <button type="submit" class="tf-btn-primary">{% if mode == 'edit' %}Save changes{% else %}Create task{% endif %}</button>
+        {% if mode == 'edit' %}
+        <a href="{% url 'tasks:task_detail' task_id=task.id %}" class="tf-btn-ghost">Cancel</a>
+        {% else %}
+        <a href="{% url 'tasks:task_list' %}" class="tf-btn-ghost">Cancel</a>
+        {% endif %}
+    </div>
+</form>
 {% endblock %}

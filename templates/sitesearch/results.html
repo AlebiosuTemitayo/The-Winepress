@@ -1,91 +1,115 @@
 {% extends 'base.html' %}
-{% block title %}Search — The Winepress{% endblock %}
+{% block title %}Search · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-3xl">
-    <h1 class="text-2xl font-semibold text-tf-white mb-4">Search</h1>
+<div class="tf-page-head">
+    <div>
+        <h1>Search</h1>
+        <span class="tf-eyebrow">
+            {% if query %}{{ total }} result{{ total|pluralize }} for “{{ query }}”{% else %}Everything your account can see{% endif %}
+        </span>
+    </div>
+</div>
 
-    <form method="get" class="mb-6">
-        <input type="text" name="q" value="{{ query }}" autofocus placeholder="Search tasks, events, members, equipment, SOP..."
-               class="w-full rounded-md bg-tf-charcoal border border-tf-border px-4 py-3 text-tf-white placeholder-tf-muted focus:outline-none focus:ring-2 focus:ring-tf-gold focus:border-tf-gold transition">
-    </form>
+<form method="get" class="tf-form mb-10">
+    <div class="tf-field">
+        <label for="q">Term</label>
+        <input type="text" name="q" id="q" value="{{ query }}" autofocus
+               placeholder="A task, a service, a person, a case or a procedure">
+    </div>
+</form>
 
-    {% if query %}
-    <p class="text-sm text-tf-muted mb-6">{{ total }} result{{ total|pluralize }} for "{{ query }}"</p>
-
+{% if query %}
     {% if results.tasks %}
-    <div class="mb-6">
-        <h2 class="text-xs font-medium text-tf-gold uppercase tracking-wider mb-2">Tasks</h2>
-        <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
+    <section class="tf-sheet">
+        <h2 class="is-group">Tasks</h2>
+        <div class="tf-rundown is-index">
             {% for task in results.tasks %}
-            <a href="{% url 'tasks:task_detail' task_id=task.id %}" class="block px-5 py-3 hover:bg-tf-surface transition">
-                <p class="text-sm text-tf-white">{{ task.title }}</p>
-                <p class="text-xs text-tf-muted">{{ task.get_status_display }}{% if task.assigned_to %} · {{ task.assigned_to.get_full_name|default:task.assigned_to.email }}{% endif %}</p>
+            <a href="{% url 'tasks:task_detail' task_id=task.id %}">
+                <span class="what">
+                    <strong>{{ task.title }}</strong>
+                    <span>{{ task.get_status_display }}{% if task.assigned_to %} · {{ task.assigned_to.get_full_name|default:task.assigned_to.email }}{% endif %}</span>
+                </span>
+                <span class="when">{{ task.get_status_display }}</span>
             </a>
             {% endfor %}
         </div>
-    </div>
+    </section>
     {% endif %}
 
     {% if results.events %}
-    <div class="mb-6">
-        <h2 class="text-xs font-medium text-tf-gold uppercase tracking-wider mb-2">Events</h2>
-        <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
+    <section class="tf-sheet">
+        <h2 class="is-group">Services</h2>
+        <div class="tf-rundown is-index">
             {% for event in results.events %}
-            <a href="{% url 'events:event_detail' event_id=event.id %}" class="block px-5 py-3 hover:bg-tf-surface transition">
-                <p class="text-sm text-tf-white">{{ event.title }}</p>
-                <p class="text-xs text-tf-muted">{{ event.event_date|date:"M j, Y" }}{% if event.location %} · {{ event.location }}{% endif %}</p>
+            <a href="{% url 'events:event_detail' event_id=event.id %}">
+                <span class="what">
+                    <strong>{{ event.title }}</strong>
+                    <span>{% if event.location %}{{ event.location }}{% else %}No location set{% endif %}</span>
+                </span>
+                <span class="when">{{ event.event_date|date:"j M Y" }}</span>
             </a>
             {% endfor %}
         </div>
-    </div>
+    </section>
     {% endif %}
 
     {% if results.members %}
-    <div class="mb-6">
-        <h2 class="text-xs font-medium text-tf-gold uppercase tracking-wider mb-2">Members</h2>
-        <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
+    <section class="tf-sheet">
+        <h2 class="is-group">Crew</h2>
+        <div class="tf-rundown is-index">
             {% for member in results.members %}
-            <div class="px-5 py-3">
-                <p class="text-sm text-tf-white">{{ member.get_full_name|default:member.email }}</p>
-                <p class="text-xs text-tf-muted">{{ member.email }} · {{ member.get_role_display }}</p>
+            <div>
+                <span class="what">
+                    <strong>{{ member.get_full_name|default:member.email }}</strong>
+                    <span>{{ member.email }}</span>
+                </span>
+                <span class="when">{{ member.get_role_display }}</span>
             </div>
             {% endfor %}
         </div>
-    </div>
+    </section>
     {% endif %}
 
     {% if results.equipment %}
-    <div class="mb-6">
-        <h2 class="text-xs font-medium text-tf-gold uppercase tracking-wider mb-2">Equipment</h2>
-        <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
+    <section class="tf-sheet">
+        <h2 class="is-group">Gear</h2>
+        <div class="tf-rundown is-index">
             {% for item in results.equipment %}
-            <a href="{% url 'inventory:inventory_detail' item_id=item.id %}" class="block px-5 py-3 hover:bg-tf-surface transition">
-                <p class="text-sm text-tf-white">{{ item.name }}</p>
-                <p class="text-xs text-tf-muted">{{ item.get_status_display }} · Code {{ item.code }}</p>
+            <a href="{% url 'inventory:inventory_detail' item_id=item.id %}">
+                <span class="what">
+                    <strong>{{ item.name }}</strong>
+                    <span>{{ item.code }} · {{ item.get_status_display }}</span>
+                </span>
+                <span class="when">{{ item.get_status_display }}</span>
             </a>
             {% endfor %}
         </div>
-    </div>
+    </section>
     {% endif %}
 
     {% if results.sop %}
-    <div class="mb-6">
-        <h2 class="text-xs font-medium text-tf-gold uppercase tracking-wider mb-2">SOP</h2>
-        <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
+    <section class="tf-sheet">
+        <h2 class="is-group">Procedures</h2>
+        <div class="tf-rundown is-index">
             {% for page in results.sop %}
-            <a href="{% url 'sop:page_detail' page_id=page.id %}" class="block px-5 py-3 hover:bg-tf-surface transition">
-                <p class="text-sm text-tf-white">{{ page.title }}</p>
-                <p class="text-xs text-tf-muted">{{ page.category.name }}</p>
+            <a href="{% url 'sop:page_detail' page_id=page.id %}">
+                <span class="what">
+                    <strong>{{ page.title }}</strong>
+                    <span>{{ page.category.name }}</span>
+                </span>
+                <span class="when">{{ page.category.name }}</span>
             </a>
             {% endfor %}
         </div>
-    </div>
+    </section>
     {% endif %}
 
     {% if not total %}
-    <p class="text-sm text-tf-muted">No results found.</p>
+    <div class="tf-sheet">
+        <h2>Nothing matched</h2>
+        <p class="text-[13px] text-tf-muted max-w-[52ch]">Check the spelling, or try a shorter term — search reads titles, codes and names, not the body of a procedure.</p>
+    </div>
     {% endif %}
-    {% endif %}
-</div>
+{% endif %}
 {% endblock %}

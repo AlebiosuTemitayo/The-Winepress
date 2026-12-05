@@ -214,10 +214,28 @@ LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'dashboard'
 LOGOUT_REDIRECT_URL = 'accounts:login'
 
-# Dev email backend: password reset emails print to the console instead of
-# actually sending. Swap this for a real SMTP backend when deploying.
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-DEFAULT_FROM_EMAIL = 'The Winepress <no-reply@thewinepress.local>'
+# ── Email ──────────────────────────────────────────────────────────
+# Default is the console backend: password-reset mail is printed to the
+# runserver terminal instead of being sent. Fill EMAIL_HOST_USER and
+# EMAIL_HOST_PASSWORD in .env to send real mail (Gmail needs 2FA on and an
+# App Password — a normal account password is rejected). The SMTP transport
+# is only switched on when both values are present, so an empty .env keeps
+# the local behaviour byte-for-byte.
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+
+if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
+    EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+    EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True') == 'True'
+    EMAIL_TIMEOUT = 20
+    DEFAULT_FROM_EMAIL = os.environ.get(
+        'DEFAULT_FROM_EMAIL', f'The Winepress <{EMAIL_HOST_USER}>',
+    )
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+    DEFAULT_FROM_EMAIL = 'The Winepress <no-reply@thewinepress.local>'
 
 # ── Web Push (VAPID) ──────────────────────────────────────────────
 # Used by pywebpush to send real-time browser push notifications

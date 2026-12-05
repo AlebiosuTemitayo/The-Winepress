@@ -1,100 +1,92 @@
 {% extends 'base.html' %}
-{% load static %}
-{% block title %}Register — Winepress Media{% endblock %}
+{% block title %}Request access · Winepress{% endblock %}
 
 {% block auth_content %}
-<div class="tf3d-wrap" data-depth="0.12" style="top: 16%; right: 10%;"><div class="tf3d tf3d-a"><span class="material-symbols-outlined">photo_camera</span></div></div>
-<div class="tf3d-wrap hidden md:block" data-depth="0.18" style="bottom: 14%; left: 9%;"><div class="tf3d tf3d-e tf3d-sm"><span class="material-symbols-outlined">headphones</span></div></div>
+<div class="w-full">
 
-<div class="w-full max-w-sm relative z-10">
-    <div class="text-center mb-8">
-        <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-3 mb-4">
-            <img src="{% static 'icons/emblem.png' %}" alt="Winepress Media emblem"
-                 class="w-16 h-16 rounded-2xl shadow-[0_16px_34px_-10px_rgba(180,122,22,0.55)] object-cover">
-        </a>
-        <h1 class="font-display text-3xl font-bold text-tf-white tracking-tight">Join the <span class="bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">studio</span></h1>
-        <p class="text-tf-muted text-sm mt-2">Winepress Media · WinePress Church</p>
-    </div>
-
-    <div class="tf-card p-6 md:p-7">
-        <h2 class="font-display text-lg font-semibold text-tf-white mb-1 flex items-center gap-2">
-            <span class="material-symbols-outlined text-tf-gold" style="font-variation-settings:'FILL' 1;">person_add</span>
-            Create an account
-        </h2>
-        <p class="text-xs text-tf-muted mb-5">New accounts need Admin approval before you can log in.</p>
-
-        {% if form.non_field_errors %}
-        <div class="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-tf-red">
-            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
-        </div>
-        {% endif %}
-
-        <form method="post" class="space-y-4">
-            {% csrf_token %}
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">First name</label>
-                    {{ form.first_name }}
-                    {% for error in form.first_name.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-                </div>
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Last name</label>
-                    {{ form.last_name }}
-                    {% for error in form.last_name.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-                </div>
-            </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Email</label>
-                {{ form.email }}
-                {% for error in form.email.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-            </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Phone number</label>
-                {{ form.phone_number }}
-                {% for error in form.phone_number.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-            </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Date of birth</label>
-                {{ form.date_of_birth }}
-                {% for error in form.date_of_birth.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Gender</label>
-                    {{ form.gender }}
-                    {% for error in form.gender.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-                </div>
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Marital status</label>
-                    {{ form.marital_status }}
-                    {% for error in form.marital_status.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-                </div>
-            </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Nationality</label>
-                {{ form.nationality }}
-                {% for error in form.nationality.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-            </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Password</label>
-                {{ form.password1 }}
-                {% for error in form.password1.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-            </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Confirm password</label>
-                {{ form.password2 }}
-                {% for error in form.password2.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-            </div>
-
-            <button type="submit" class="tf-btn-primary w-full justify-center !py-2.5 !text-sm">
-                <span class="material-symbols-outlined text-[18px]">rocket_launch</span> Create account
-            </button>
-        </form>
-    </div>
-
-    <p class="text-center text-sm text-tf-muted mt-6">
-        Already have an account?
-        <a href="{% url 'accounts:login' %}" class="text-tf-gold font-semibold hover:text-amber-800 transition">Log in</a>
+    <h1 class="text-xl font-medium text-tf-white tracking-tight">Request access</h1>
+    <p class="text-[13px] text-tf-muted mt-1 mb-6">
+        Tell us who you are and the media office will approve the account. You can sign in once it is approved.
     </p>
+
+    {% if form.non_field_errors %}
+    <div class="mb-4 rounded-md px-3 py-2 text-[13px] text-tf-red"
+         style="border: 1px solid color-mix(in srgb, var(--tf-red) 40%, transparent); background: color-mix(in srgb, var(--tf-red) 8%, transparent)">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+
+        <div class="tf-form-row">
+            <div class="tf-field">
+                <label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+                {{ form.first_name }}
+                {% for error in form.first_name.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="tf-field">
+                <label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+                {{ form.last_name }}
+                {% for error in form.last_name.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+            </div>
+        </div>
+
+        <div class="tf-field">
+            <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+            {{ form.email }}
+            {% for error in form.email.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+        </div>
+
+        <div class="tf-field">
+            <label for="{{ form.phone_number.id_for_label }}">{{ form.phone_number.label }}</label>
+            {{ form.phone_number }}
+            {% for error in form.phone_number.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+        </div>
+
+        <div class="tf-field">
+            <label for="{{ form.date_of_birth.id_for_label }}">{{ form.date_of_birth.label }}</label>
+            {{ form.date_of_birth }}
+            {% for error in form.date_of_birth.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+        </div>
+
+        <div class="tf-form-row">
+            <div class="tf-field">
+                <label for="{{ form.gender.id_for_label }}">{{ form.gender.label }}</label>
+                {{ form.gender }}
+                {% for error in form.gender.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="tf-field">
+                <label for="{{ form.marital_status.id_for_label }}">{{ form.marital_status.label }}</label>
+                {{ form.marital_status }}
+                {% for error in form.marital_status.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+            </div>
+        </div>
+
+        <div class="tf-field">
+            <label for="{{ form.nationality.id_for_label }}">{{ form.nationality.label }}</label>
+            {{ form.nationality }}
+            {% for error in form.nationality.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+        </div>
+
+        <div class="tf-field">
+            <label for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
+            {{ form.password1 }}
+            {% for error in form.password1.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+        </div>
+
+        <div class="tf-field">
+            <label for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+            {{ form.password2 }}
+            {% for error in form.password2.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+        </div>
+
+        <button type="submit" class="tf-btn-primary w-full justify-center">Create account</button>
+    </form>
+
+    <div class="mt-6 pt-5 border-t border-tf-border flex items-baseline justify-between gap-3">
+        <p class="text-[13px] text-tf-muted">Already on the crew</p>
+        <a href="{% url 'accounts:login' %}" class="text-[13px] text-tf-white hover:text-tf-tally transition-colors">Sign in</a>
+    </div>
 </div>
 {% endblock %}

@@ -1,251 +1,249 @@
 {% extends 'base.html' %}
-{% block title %}My Profile — The Winepress{% endblock %}
+{% block title %}Profile · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-3xl mx-auto relative">
-
-    <!-- Cover + Avatar -->
-    <div class="relative mb-20">
-        <div class="h-36 md:h-44 rounded-2xl bg-gradient-to-r from-tf-gold via-tf-gold-light to-amber-500 opacity-90 shadow-[0_18px_40px_-18px_rgba(180,122,22,0.55)] relative overflow-hidden">
-            <div class="absolute -right-8 -top-10 w-48 h-48 rounded-full border border-white/25"></div>
-            <div class="absolute -right-2 -top-4 w-28 h-28 rounded-full border border-white/20"></div>
-            <div class="absolute right-16 -bottom-14 w-40 h-40 rounded-full border border-white/15"></div>
-        </div>
-        <div class="absolute -bottom-14 left-6 md:left-8 flex items-end gap-4">
-            <div class="w-24 h-24 md:w-28 md:h-28 rounded-2xl border-4 border-[var(--tf-black)] bg-gradient-to-br from-tf-gold to-tf-gold-light overflow-hidden flex items-center justify-center flex-shrink-0 shadow-[0_16px_30px_-12px_rgba(120,90,40,0.5)]">
-                {% if profile.avatar %}
-                <img src="{{ profile.avatar.url }}" alt="Your profile photo" class="w-full h-full object-cover">
-                {% else %}
-                <span class="text-white font-bold text-4xl drop-shadow">{{ user.first_name|first|default:user.email|first|upper }}</span>
-                {% endif %}
-            </div>
-        </div>
-        <button type="button" onclick="wpToggleProfileEdit()" id="wp-edit-toggle-btn"
-            class="absolute -bottom-10 right-2 md:right-6 tf-btn-ghost !py-2">
-            <span class="material-symbols-outlined text-[18px]">edit</span>
-            Edit Profile
-        </button>
-    </div>
-
-    <!-- View mode -->
-    <div id="wp-profile-view">
-        <div class="flex items-start justify-between gap-4 flex-wrap">
-            <div class="min-w-0">
-                <h1 class="font-display text-3xl font-bold text-tf-white tracking-tight">{{ user.get_full_name|default:user.email }}</h1>
-                <div class="flex items-center gap-2 mt-2 flex-wrap">
-                    <span class="tf-pill tf-pill-amber"><span class="dot"></span>{{ user.get_role_display }}</span>
-                    <span class="text-sm text-tf-muted flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-[15px]">mail</span>{{ user.email }}
-                    </span>
-                    {% if user.phone_number %}
-                    <span class="text-sm text-tf-muted flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-[15px]">call</span>{{ user.phone_number }}
-                    </span>
-                    {% endif %}
-                    {% if profile.location %}
-                    <span class="text-sm text-tf-muted flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-[15px]">location_on</span>{{ profile.location }}
-                    </span>
-                    {% endif %}
-                </div>
-                <p class="text-xs text-tf-muted mt-2">
-                    Member since {{ stats.member_since|date:"F j, Y" }}
-                </p>
-            </div>
-            {% if profile.experience_years %}
-            <div class="tf-card px-5 py-3 text-center flex-shrink-0">
-                <p class="font-display text-2xl font-bold text-tf-gold">{{ profile.experience_years }}<span class="text-base">yrs</span></p>
-                <p class="text-[10px] uppercase tracking-[0.18em] text-tf-muted font-bold">Experience</p>
-            </div>
+<div class="tf-page-head">
+    <div class="flex items-center gap-4 min-w-0">
+        <span class="w-14 h-14 rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0"
+              style="background: var(--tf-gold); color: var(--tf-btn-text)">
+            {% if profile.avatar %}
+            <img src="{{ profile.avatar.url }}" alt="Your profile photo" class="w-full h-full object-cover">
+            {% else %}
+            <span class="text-[20px] font-medium">{{ user.first_name|first|default:user.email|first|upper }}</span>
             {% endif %}
+        </span>
+        <div class="min-w-0">
+            <h1>{{ user.get_full_name|default:user.email }}</h1>
+            <span class="tf-eyebrow">{{ user.get_role_display }}{% if profile.location %} · {{ profile.location }}{% endif %}</span>
         </div>
+    </div>
+    <div class="tf-page-actions">
+        <button type="button" onclick="wpToggleProfileEdit()" id="wp-edit-toggle-btn" class="tf-btn-ghost">Edit profile</button>
+    </div>
+</div>
 
-        <!-- Stats row -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
-            <div class="tf-card p-4 text-center">
-                <p class="font-display text-2xl font-bold text-tf-white">{{ stats.tasks_completed }}</p>
-                <p class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mt-0.5">Tasks completed</p>
-            </div>
-            <div class="tf-card p-4 text-center">
-                <p class="font-display text-2xl font-bold text-tf-white">{{ stats.open_tasks }}</p>
-                <p class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mt-0.5">Open tasks</p>
-            </div>
-            <div class="tf-card p-4 text-center">
-                <p class="font-display text-2xl font-bold text-tf-white">{{ stats.events_attended }}</p>
-                <p class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mt-0.5">Services attended</p>
-            </div>
-            <div class="tf-card p-4 text-center">
-                <p class="font-display text-2xl font-bold text-tf-white">{{ stats.events_assigned }}</p>
-                <p class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mt-0.5">Events assigned</p>
-            </div>
+{# ---------------------------------------------------------------- reading #}
+<div id="wp-profile-view">
+
+    <div class="tf-statrow">
+        <div class="tf-stat">
+            <span class="label">Tasks completed</span>
+            <span class="figure">{{ stats.tasks_completed }}</span>
         </div>
-
-        <div class="grid md:grid-cols-2 gap-4 mt-6">
-            <div class="tf-card p-6 md:col-span-2">
-                <h2 class="tf-section-title mb-3">About</h2>
-                <p class="text-sm text-tf-white leading-relaxed">{{ profile.bio|default:"No bio yet — tell the team a little about yourself."|linebreaksbr }}</p>
-            </div>
-
-            <div class="tf-card p-6 md:col-span-2">
-                <h2 class="tf-section-title mb-3">Personal details</h2>
-                <dl class="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-4 text-sm">
-                    <div>
-                        <dt class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mb-1">Date of birth</dt>
-                        <dd class="text-tf-white">{{ profile.date_of_birth|date:"M j, Y"|default:"—" }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mb-1">Gender</dt>
-                        <dd class="text-tf-white">{{ profile.get_gender_display|default:"—" }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mb-1">Marital status</dt>
-                        <dd class="text-tf-white">{{ profile.get_marital_status_display|default:"—" }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mb-1">Nationality</dt>
-                        <dd class="text-tf-white">{{ profile.nationality|default:"—" }}</dd>
-                    </div>
-                </dl>
-            </div>
-
-            <div class="tf-card p-6">
-                <h2 class="tf-section-title mb-3">Skills</h2>
-                {% if profile.skills %}
-                <div class="flex flex-wrap gap-2">
-                    {% for skill in profile.skill_labels %}
-                    <span class="tf-chip border-tf-gold/30 text-tf-gold">{{ skill }}</span>
-                    {% endfor %}
-                </div>
-                {% else %}
-                <p class="text-sm text-tf-muted">No skills added yet.</p>
-                {% endif %}
-            </div>
-
-            <div class="tf-card p-6">
-                <h2 class="tf-section-title mb-3">My Gear</h2>
-                {% if profile.gear %}
-                <p class="text-sm text-tf-white leading-relaxed">{{ profile.gear }}</p>
-                {% else %}
-                <p class="text-sm text-tf-muted">No gear listed yet.</p>
-                {% endif %}
-            </div>
-
-            <div class="tf-card p-6 md:col-span-2">
-                <h2 class="tf-section-title mb-3">Emergency contact</h2>
-                <dl class="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
-                    <div>
-                        <dt class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mb-1">Name</dt>
-                        <dd class="text-tf-white">{{ profile.emergency_contact_name|default:"—" }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-[10px] uppercase tracking-[0.16em] text-tf-muted font-bold mb-1">Phone</dt>
-                        <dd class="text-tf-white">{{ profile.emergency_contact_phone|default:"—" }}</dd>
-                    </div>
-                </dl>
-            </div>
-
-            <div class="tf-card p-6 md:col-span-2">
-                <h2 class="tf-section-title mb-3">Notes</h2>
-                <p class="text-sm text-tf-white leading-relaxed">{{ profile.notes|default:"No notes added yet."|linebreaksbr }}</p>
-            </div>
+        <div class="tf-stat">
+            <span class="label">Open tasks</span>
+            <span class="figure">{{ stats.open_tasks }}</span>
+        </div>
+        <div class="tf-stat">
+            <span class="label">Services attended</span>
+            <span class="figure">{{ stats.events_attended }}</span>
+        </div>
+        <div class="tf-stat">
+            <span class="label">Events assigned</span>
+            <span class="figure">{{ stats.events_assigned }}</span>
         </div>
     </div>
 
-    <!-- Edit mode (hidden by default) -->
-    <div id="wp-profile-edit" class="hidden">
-        <div class="tf-card p-6 md:p-8">
-            <h1 class="font-display text-2xl font-bold text-tf-white mb-6">Edit your profile</h1>
-            <form method="post" enctype="multipart/form-data" class="space-y-5">
-                {% csrf_token %}
-                <div class="flex items-center gap-4 flex-wrap">
-                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-tf-gold to-tf-gold-light overflow-hidden flex items-center justify-center flex-shrink-0">
-                        {% if profile.avatar %}
-                        <img src="{{ profile.avatar.url }}" alt="Your profile photo" class="w-full h-full object-cover">
-                        {% else %}
-                        <span class="text-white font-bold text-2xl">{{ user.first_name|first|default:user.email|first|upper }}</span>
-                        {% endif %}
-                    </div>
-                    <div class="min-w-0">
-                        <label class="block text-sm text-tf-muted mb-1 font-medium">Profile photo</label>
-                        {{ form.avatar }}
-                    </div>
-                </div>
+    <div class="grid lg:grid-cols-12 lg:gap-x-12">
 
-                <div class="grid sm:grid-cols-2 gap-4">
+        <div class="lg:col-span-7">
+
+            <section class="tf-sheet">
+                <h2>About</h2>
+                <p class="text-[14px] leading-relaxed text-tf-white whitespace-pre-line max-w-[62ch]">{{ profile.bio|default:"Nothing written yet."|linebreaksbr }}</p>
+            </section>
+
+            <section class="tf-sheet">
+                <h2>Skills</h2>
+                {% if profile.skills %}
+                <p class="text-[13px] text-tf-white">{{ profile.skill_labels|join:" · " }}</p>
+                {% else %}
+                <p class="text-[13px] text-tf-muted">No skills added yet.</p>
+                {% endif %}
+            </section>
+
+            <section class="tf-sheet">
+                <h2>Gear you can bring</h2>
+                {% if profile.gear %}
+                <p class="text-[13px] text-tf-white max-w-[62ch]">{{ profile.gear }}</p>
+                {% else %}
+                <p class="text-[13px] text-tf-muted">Nothing listed.</p>
+                {% endif %}
+            </section>
+
+            <section class="tf-sheet">
+                <h2>Notes</h2>
+                {% if profile.notes %}
+                <p class="text-[13px] leading-relaxed text-tf-white whitespace-pre-line max-w-[62ch]">{{ profile.notes|linebreaksbr }}</p>
+                {% else %}
+                <p class="text-[13px] text-tf-muted">No notes.</p>
+                {% endif %}
+            </section>
+        </div>
+
+        <div class="lg:col-span-5">
+
+            <section class="tf-sheet">
+                <h2>Record</h2>
+                <dl class="tf-kv">
                     <div>
-                        <label class="block text-sm text-tf-muted mb-1 font-medium">First name</label>
-                        {{ name_form.first_name }}
+                        <dt>Email</dt>
+                        <dd>{{ user.email }}</dd>
                     </div>
                     <div>
-                        <label class="block text-sm text-tf-muted mb-1 font-medium">Last name</label>
-                        {{ name_form.last_name }}
+                        <dt>Phone</dt>
+                        <dd>{{ user.phone_number|default:"—" }}</dd>
                     </div>
                     <div>
-                        <label class="block text-sm text-tf-muted mb-1 font-medium">Phone number</label>
-                        {{ name_form.phone_number }}
+                        <dt>Member since</dt>
+                        <dd>{{ stats.member_since|date:"j M Y" }}</dd>
                     </div>
                     <div>
-                        <label class="block text-sm text-tf-muted mb-1 font-medium">Location</label>
-                        {{ form.location }}
+                        <dt>Experience</dt>
+                        <dd>{% if profile.experience_years %}{{ profile.experience_years }} year{{ profile.experience_years|pluralize }}{% else %}—{% endif %}</dd>
                     </div>
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1 font-medium">Years of experience</label>
-                    {{ form.experience_years }}
-                </div>
+                    <div>
+                        <dt>Date of birth</dt>
+                        <dd>{{ profile.date_of_birth|date:"j M Y"|default:"—" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Gender</dt>
+                        <dd>{{ profile.get_gender_display|default:"—" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Marital status</dt>
+                        <dd>{{ profile.get_marital_status_display|default:"—" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Nationality</dt>
+                        <dd>{{ profile.nationality|default:"—" }}</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="tf-sheet">
+                <h2>Emergency contact</h2>
+                <dl class="tf-kv">
+                    <div>
+                        <dt>Name</dt>
+                        <dd>{{ profile.emergency_contact_name|default:"—" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Phone</dt>
+                        <dd>{{ profile.emergency_contact_phone|default:"—" }}</dd>
+                    </div>
+                </dl>
+            </section>
+        </div>
+    </div>
+</div>
+
+{# ----------------------------------------------------------------- filing #}
+<div id="wp-profile-edit" class="hidden">
+    <form method="post" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <section class="tf-sheet">
+            <h2>Photo</h2>
+            <div class="flex items-center gap-4 flex-wrap">
+                <span class="w-16 h-16 rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0"
+                      style="background: var(--tf-gold); color: var(--tf-btn-text)">
+                    {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" alt="Your profile photo" class="w-full h-full object-cover">
+                    {% else %}
+                    <span class="text-[20px] font-medium">{{ user.first_name|first|default:user.email|first|upper }}</span>
+                    {% endif %}
+                </span>
+                <label class="block min-w-0">
+                    <span class="block text-[12px] text-tf-muted mb-1">Replace</span>
+                    {{ form.avatar }}
+                </label>
             </div>
+        </section>
 
-                <div class="border-t border-tf-border pt-4">
-                    <h3 class="tf-section-title mb-3">Personal details</h3>
-                    <div class="grid sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm text-tf-muted mb-1 font-medium">Date of birth</label>
-                            {{ form.date_of_birth }}
-                        </div>
-                        <div>
-                            <label class="block text-sm text-tf-muted mb-1 font-medium">Nationality</label>
-                            {{ form.nationality }}
-                        </div>
-                        <div>
-                            <label class="block text-sm text-tf-muted mb-1 font-medium">Gender</label>
-                            {{ form.gender }}
-                        </div>
-                        <div>
-                            <label class="block text-sm text-tf-muted mb-1 font-medium">Marital status</label>
-                            {{ form.marital_status }}
-                        </div>
-                    </div>
-                </div>
+        <section class="tf-sheet">
+            <h2>Name and contact</h2>
+            <div class="grid sm:grid-cols-2 gap-x-6 gap-y-4 max-w-[46rem]">
+                <label class="block">
+                    <span class="block text-[12px] text-tf-muted mb-1">First name</span>
+                    {{ name_form.first_name }}
+                </label>
+                <label class="block">
+                    <span class="block text-[12px] text-tf-muted mb-1">Last name</span>
+                    {{ name_form.last_name }}
+                </label>
+                <label class="block">
+                    <span class="block text-[12px] text-tf-muted mb-1">Phone number</span>
+                    {{ name_form.phone_number }}
+                </label>
+                <label class="block">
+                    <span class="block text-[12px] text-tf-muted mb-1">Location</span>
+                    {{ form.location }}
+                </label>
+                <label class="block">
+                    <span class="block text-[12px] text-tf-muted mb-1">Years of experience</span>
+                    {{ form.experience_years }}
+                </label>
+            </div>
+        </section>
 
-                <div class="border-t border-tf-border pt-4">
-                    <h3 class="tf-section-title mb-3">Emergency contact</h3>
-                    <div class="grid sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm text-tf-muted mb-1 font-medium">Name</label>
-                            {{ form.emergency_contact_name }}
-                        </div>
-                        <div>
-                            <label class="block text-sm text-tf-muted mb-1 font-medium">Phone</label>
-                            {{ form.emergency_contact_phone }}
-                        </div>
-                    </div>
-                </div>
+        <section class="tf-sheet">
+            <h2>Personal details</h2>
+            <div class="grid sm:grid-cols-2 gap-x-6 gap-y-4 max-w-[46rem]">
+                <label class="block">
+                    <span class="block text-[12px] text-tf-muted mb-1">Date of birth</span>
+                    {{ form.date_of_birth }}
+                </label>
+                <label class="block">
+                    <span class="block text-[12px] text-tf-muted mb-1">Nationality</span>
+                    {{ form.nationality }}
+                </label>
+                <label class="block">
+                    <span class="block text-[12px] text-tf-muted mb-1">Gender</span>
+                    {{ form.gender }}
+                </label>
+                <label class="block">
+                    <span class="block text-[12px] text-tf-muted mb-1">Marital status</span>
+                    {{ form.marital_status }}
+                </label>
+            </div>
+        </section>
 
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1 font-medium">About you</label>
+        <section class="tf-sheet">
+            <h2>Emergency contact</h2>
+            <div class="grid sm:grid-cols-2 gap-x-6 gap-y-4 max-w-[46rem]">
+                <label class="block">
+                    <span class="block text-[12px] text-tf-muted mb-1">Name</span>
+                    {{ form.emergency_contact_name }}
+                </label>
+                <label class="block">
+                    <span class="block text-[12px] text-tf-muted mb-1">Phone</span>
+                    {{ form.emergency_contact_phone }}
+                </label>
+            </div>
+        </section>
+
+        <section class="tf-sheet">
+            <h2>On the crew</h2>
+
+            <div class="max-w-[46rem] space-y-4">
+                <label class="block">
+                    <span class="block text-[12px] text-tf-muted mb-1">About you</span>
                     {{ form.bio }}
-                </div>
+                </label>
 
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1 font-medium">Gear you own / can bring</label>
+                <label class="block">
+                    <span class="block text-[12px] text-tf-muted mb-1">Gear you own or can bring</span>
                     {{ form.gear }}
-                    <p class="text-xs text-tf-muted mt-1">e.g. Sony A7III, Rode Wireless Go — helps planners know what's available.</p>
-                </div>
+                    <span class="block text-[11.5px] text-tf-muted mt-1">Sony A7III, Rode Wireless Go — anything a planner could count on.</span>
+                </label>
 
                 <div>
-                    <label class="block text-sm text-tf-muted mb-2 font-medium">Skills</label>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <span class="block text-[12px] text-tf-muted mb-2">Skills</span>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
                         {% for checkbox in form.skills %}
-                        <label class="flex items-center gap-2 text-sm text-tf-white bg-tf-surface/50 border border-tf-border rounded-xl px-3 py-2 cursor-pointer hover:border-tf-gold/40 transition">
+                        <label class="flex items-center gap-2 text-[13px] text-tf-white cursor-pointer">
                             {{ checkbox.tag }}
                             {{ checkbox.choice_label }}
                         </label>
@@ -253,24 +251,18 @@
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1 font-medium">Notes</label>
+                <label class="block">
+                    <span class="block text-[12px] text-tf-muted mb-1">Notes</span>
                     {{ form.notes }}
-                </div>
+                </label>
+            </div>
+        </section>
 
-                <div class="flex items-center gap-3 pt-1">
-                    <button type="submit" class="tf-btn-primary">
-                        <span class="material-symbols-outlined text-[18px]">save</span>
-                        Save profile
-                    </button>
-                    <button type="button" onclick="wpToggleProfileEdit()" class="text-sm text-tf-muted hover:text-tf-white px-3 py-2 transition">
-                        Cancel
-                    </button>
-                </div>
-            </form>
+        <div class="flex items-center gap-4 pb-4">
+            <button type="submit" class="tf-btn-primary">Save profile</button>
+            <button type="button" onclick="wpToggleProfileEdit()" class="tf-btn-ghost">Cancel</button>
         </div>
-    </div>
-
+    </form>
 </div>
 
 <script>

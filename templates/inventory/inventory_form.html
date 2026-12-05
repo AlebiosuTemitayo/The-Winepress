@@ -1,59 +1,56 @@
 {% extends 'base.html' %}
-{% block title %}{% if mode == 'edit' %}Edit Item{% else %}New Item{% endif %} — The Winepress{% endblock %}
+{% block title %}{% if mode == 'edit' %}Edit item{% else %}New item{% endif %} · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-lg">
-    <h1 class="font-display text-2xl font-bold text-tf-white mb-6">
-        {% if mode == 'edit' %}Edit Item{% else %}New Inventory Item{% endif %}
-    </h1>
-
-    <div class="tf-card p-6">
-        <form method="post" class="space-y-4">
-            {% csrf_token %}
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Name</label>
-                {{ form.name }}
-                {% for error in form.name.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-            </div>
-            <div>
-                <div class="flex items-center justify-between mb-1.5">
-                    <label class="block text-sm text-tf-muted font-medium">Categories</label>
-                    <a href="{% url 'inventory:category_list' %}" class="text-xs text-tf-gold hover:text-amber-800 transition">+ Manage categories</a>
-                </div>
-                <div class="flex flex-wrap gap-x-4 gap-y-2 rounded-xl border border-tf-border bg-tf-surface p-3">
-                    {% for checkbox in form.categories %}
-                    <label class="flex items-center gap-2 text-sm text-tf-white">
-                        {{ checkbox.tag }}
-                        {{ checkbox.choice_label }}
-                    </label>
-                    {% endfor %}
-                </div>
-                <p class="text-xs text-tf-muted mt-1">Pick as many as apply — e.g. a laptop might be both Editing and Livestream.</p>
-            </div>
-            {% if form.status %}
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Status</label>
-                {{ form.status }}
-                <p class="text-xs text-tf-muted mt-1">Check-in/out and event equipment marking usually keep this in sync automatically — change it manually here for things like sending an item for Maintenance.</p>
-            </div>
-            {% endif %}
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Description</label>
-                {{ form.description }}
-            </div>
-
-            <div class="flex items-center gap-3 pt-2">
-                <button type="submit" class="tf-btn-primary">
-                    <span class="material-symbols-outlined text-[17px]">{% if mode == 'edit' %}save{% else %}add_box{% endif %}</span>
-                    {% if mode == 'edit' %}Save changes{% else %}Add item{% endif %}
-                </button>
-                {% if mode == 'edit' %}
-                <a href="{% url 'inventory:inventory_detail' item_id=item.id %}" class="text-sm text-tf-muted hover:text-tf-gold transition">Cancel</a>
-                {% else %}
-                <a href="{% url 'inventory:inventory_list' %}" class="text-sm text-tf-muted hover:text-tf-gold transition">Cancel</a>
-                {% endif %}
-            </div>
-        </form>
+<div class="tf-page-head">
+    <div>
+        <h1>{% if mode == 'edit' %}Edit item{% else %}New item{% endif %}</h1>
+        <span class="tf-eyebrow">{% if mode == 'edit' %}Gear{% else %}Gear register{% endif %}</span>
+    </div>
+    <div class="tf-page-actions">
+        <a href="{% url 'inventory:category_list' %}" class="tf-btn-ghost">Categories</a>
     </div>
 </div>
+
+<form method="post" class="tf-form">
+    {% csrf_token %}
+
+    <div class="tf-field">
+        <label for="id_name">Name</label>
+        {{ form.name }}
+        {% for error in form.name.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+    </div>
+
+    <div class="tf-field">
+        <label>Categories</label>
+        <div class="tf-checkgroup">
+            {% for checkbox in form.categories %}
+            <label>{{ checkbox.tag }}{{ checkbox.choice_label }}</label>
+            {% endfor %}
+        </div>
+        <p class="tf-help">Pick as many as apply — a laptop can be both Editing and Livestream.</p>
+    </div>
+
+    {% if form.status %}
+    <div class="tf-field">
+        <label for="id_status">Status</label>
+        {{ form.status }}
+        <p class="tf-help">Check-in, check-out and event marking keep this in step by themselves. Set it here only to force a state, such as sending something to Maintenance.</p>
+    </div>
+    {% endif %}
+
+    <div class="tf-field">
+        <label for="id_description">Description</label>
+        {{ form.description }}
+    </div>
+
+    <div class="tf-form-actions">
+        <button type="submit" class="tf-btn-primary">{% if mode == 'edit' %}Save changes{% else %}Add item{% endif %}</button>
+        {% if mode == 'edit' %}
+        <a href="{% url 'inventory:inventory_detail' item_id=item.id %}" class="tf-btn-ghost">Cancel</a>
+        {% else %}
+        <a href="{% url 'inventory:inventory_list' %}" class="tf-btn-ghost">Cancel</a>
+        {% endif %}
+    </div>
+</form>
 {% endblock %}

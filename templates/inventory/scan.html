@@ -1,33 +1,39 @@
 {% extends 'base.html' %}
-{% block title %}Scan QR — The Winepress{% endblock %}
+{% block title %}Scan · Winepress{% endblock %}
 
 {% block extra_head %}
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 {% endblock %}
 
 {% block content %}
-<div class="max-w-md">
-    <h1 class="font-display text-2xl font-bold text-tf-white mb-1">Scan QR Code</h1>
-    <p class="text-tf-muted text-sm mb-6">
-        {% if event %}Scanning for <span class="text-tf-gold font-semibold">{{ event.title }}</span>{% else %}Point your camera at an item's QR code{% endif %}
-    </p>
+<div class="tf-page-head">
+    <div>
+        <h1>Scan</h1>
+        <span class="tf-eyebrow">{% if event %}{{ event.title }}{% else %}Gear register{% endif %}</span>
+    </div>
+    <div class="tf-page-actions">
+        <a href="{% url 'inventory:inventory_list' %}" class="tf-btn-ghost">Gear</a>
+    </div>
+</div>
 
-    <div class="tf-card p-4 mb-4">
-        <div id="qr-reader" class="rounded-lg overflow-hidden"></div>
-        <p id="qr-reader-status" class="text-xs text-tf-muted text-center mt-3">Requesting camera access…</p>
+<div class="tf-form">
+    <div class="mb-6">
+        <div id="qr-reader" style="border: 1px solid var(--tf-border); border-radius: var(--r-card); overflow: hidden; background: var(--tf-surface); min-height: 240px"></div>
+        <p id="qr-reader-status" class="text-[11.5px] text-tf-muted mt-2">Requesting camera access…</p>
     </div>
 
-    <div class="tf-card p-5">
-        <form method="get" action="{% url 'inventory:scan_result' %}" class="space-y-3">
-            <label class="block text-sm text-tf-muted font-medium">{{ manual_form.code.label }}</label>
+    <form method="get" action="{% url 'inventory:scan_result' %}">
+        <div class="tf-field">
+            <label for="{{ manual_form.code.id_for_label }}">{{ manual_form.code.label }}</label>
             {{ manual_form.code }}
             {% if event %}<input type="hidden" name="event" value="{{ event.id }}">{% endif %}
-            <button type="submit" class="w-full tf-btn-primary justify-center !py-2 text-sm">
-                <span class="material-symbols-outlined text-[16px]">search</span> Look up code
-            </button>
-        </form>
-        <p class="text-xs text-tf-muted mt-3">No camera? Type the item's code (printed under its QR label) instead.</p>
-    </div>
+            <p class="tf-help">No camera? Type the code printed under the item's label.</p>
+        </div>
+
+        <div class="tf-form-actions" style="border-top: 0; padding-top: 0">
+            <button type="submit" class="tf-btn-primary">Look up code</button>
+        </div>
+    </form>
 </div>
 
 <script>

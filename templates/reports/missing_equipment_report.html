@@ -1,46 +1,57 @@
 {% extends 'base.html' %}
-{% block title %}Missing Equipment Report — The Winepress{% endblock %}
+{% block title %}Missing gear · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-4xl">
-    <a href="{% url 'reports:dashboard' %}" class="text-xs text-tf-muted hover:text-tf-gold">&larr; Back to reports</a>
-    <div class="flex items-center justify-between mt-2 mb-6 flex-wrap gap-3">
-        <h1 class="text-2xl font-semibold text-tf-white">Missing Equipment Report</h1>
-        <div class="flex items-center gap-2">
-            <a href="?export=csv" class="border border-tf-border text-tf-white hover:bg-tf-surface text-sm font-medium px-3 py-2 rounded-md transition">
-                CSV
-            </a>
-            <a href="?export=xlsx" class="border border-tf-border text-tf-white hover:bg-tf-surface text-sm font-medium px-3 py-2 rounded-md transition">
-                Excel
-            </a>
-            <a href="?export=pdf" class="bg-tf-gold hover:bg-tf-gold-light text-tf-black text-sm font-medium px-3 py-2 rounded-md transition">
-                PDF
-            </a>
-        </div>
+<div class="tf-page-head">
+    <div>
+        <h1>Missing gear</h1>
+        <span class="tf-eyebrow">Written off, or unaccounted for after a service</span>
     </div>
-
-    <h2 class="text-sm font-medium text-tf-gold uppercase tracking-wider mb-2">Lost Items (Catalog Status)</h2>
-    <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border mb-8">
-        {% for item in lost_items %}
-        <div class="px-5 py-3">
-            <p class="text-sm text-tf-white">{{ item.name }}</p>
-            <p class="text-xs text-tf-muted">Code {{ item.code }}</p>
-        </div>
-        {% empty %}
-        <p class="text-sm text-tf-muted px-5 py-6">No items currently marked Lost.</p>
-        {% endfor %}
-    </div>
-
-    <h2 class="text-sm font-medium text-tf-gold uppercase tracking-wider mb-2">Missing After an Event</h2>
-    <div class="bg-tf-charcoal border border-tf-border rounded-xl divide-y divide-tf-border">
-        {% for ei in missing_event_items %}
-        <div class="px-5 py-3">
-            <p class="text-sm text-tf-white">{{ ei.item.name }}</p>
-            <p class="text-xs text-tf-muted">After "{{ ei.event.title }}" — {{ ei.event.event_date|date:"M j, Y" }}{% if ei.notes %} — {{ ei.notes }}{% endif %}</p>
-        </div>
-        {% empty %}
-        <p class="text-sm text-tf-muted px-5 py-6">Nothing reported missing after an event.</p>
-        {% endfor %}
+    <div class="tf-page-actions">
+        <a href="{% url 'reports:dashboard' %}" class="tf-btn-ghost">Reports</a>
+        <a href="?export=csv" class="tf-btn-ghost">CSV</a>
+        <a href="?export=xlsx" class="tf-btn-ghost">Excel</a>
+        <a href="?export=pdf" class="tf-btn-ghost">PDF</a>
     </div>
 </div>
+
+<section class="tf-sheet">
+    <h2>Marked lost</h2>
+    <div class="tf-rundown is-index">
+        {% for item in lost_items %}
+        <a href="{% url 'inventory:inventory_detail' item_id=item.id %}">
+            <span class="what">
+                <strong>{{ item.name }}</strong>
+                <span>{{ item.code }}</span>
+            </span>
+            <span class="when">{{ item.get_status_display }}</span>
+        </a>
+        {% empty %}
+        <div>
+            <span class="what"><strong>Nothing marked lost</strong><span>Every case on the register has a home</span></span>
+            <span class="when">—</span>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="tf-sheet">
+    <h2>Missing after a service</h2>
+    <div class="tf-rundown is-index">
+        {% for ei in missing_event_items %}
+        <div>
+            <span class="what">
+                <strong>{{ ei.item.name }}</strong>
+                <span>After {{ ei.event.title }} · {{ ei.event.event_date|date:"j M Y" }}{% if ei.notes %} · {{ ei.notes }}{% endif %}</span>
+            </span>
+            <span class="when">{{ ei.event.event_date|date:"j M" }}</span>
+        </div>
+        {% empty %}
+        <div>
+            <span class="what"><strong>Nothing reported missing</strong><span>Item tallies on past services all balance</span></span>
+            <span class="when">—</span>
+        </div>
+        {% endfor %}
+    </div>
+</section>
 {% endblock %}

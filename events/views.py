@@ -427,7 +427,9 @@ def calendar_week_view(request, year=None, week=None):
 
     return render(request, 'events/calendar_week.html', {
         'days': day_data,
-        'week_label': f'{days[0].strftime("%b %-d")} – {days[-1].strftime("%b %-d, %Y")}',
+        # %-d is a glibc extension; Windows strftime raises "Invalid format
+        # string" on it, which broke this view entirely. %d is zero-padded.
+        'week_label': f'{days[0].strftime("%b %d")} – {days[-1].strftime("%b %d, %Y")}',
         'prev_year': prev_iso[0], 'prev_week': prev_iso[1],
         'next_year': next_iso[0], 'next_week': next_iso[1],
     })

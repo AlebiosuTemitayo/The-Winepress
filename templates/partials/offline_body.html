@@ -1,15 +1,8 @@
-<div class="max-w-md mx-auto mt-16 text-center px-4">
-    <div class="w-16 h-16 bg-tf-gold/10 text-tf-gold rounded-full flex items-center justify-center mx-auto mb-4">
-        <span class="material-symbols-outlined text-3xl">wifi_off</span>
-    </div>
-    <h1 class="text-xl font-bold text-tf-white mb-2">You're offline</h1>
-    <p class="text-tf-muted text-sm mb-6">
-        This page hasn't been saved for offline viewing yet. Pages you've already visited while
-        online (like your Tasks or the Calendar) should still work — try going back or checking
-        the sidebar.
+<div class="tf-form">
+    <span class="tf-eyebrow">No connection</span>
+    <h1 class="mt-2 mb-3">This page isn't saved</h1>
+    <p class="text-[13.5px] leading-relaxed text-tf-muted max-w-[52ch] mb-6">
+        Pages you opened while online — the task board, the calendar — still open from cache. Anything else needs a connection.
     </p>
-    <button onclick="window.location.reload()"
-        class="bg-tf-gold hover:bg-tf-gold-light text-white text-sm font-medium px-4 py-2 rounded-lg transition">
-        Try Again
-    </button>
+    <button onclick="window.location.reload()" class="tf-btn-primary">Try again</button>
 </div>

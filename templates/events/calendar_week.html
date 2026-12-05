@@ -1,54 +1,59 @@
 {% extends 'base.html' %}
-{% block title %}Calendar (Week) — The Winepress{% endblock %}
+{% block title %}Schedule · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-5xl">
-    <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
-        <h1 class="text-2xl font-semibold text-tf-white">{{ week_label }}</h1>
-        <div class="flex items-center gap-2 text-sm">
-            <a href="{% url 'events:calendar_week' year=prev_year week=prev_week %}" class="border border-tf-border text-tf-white hover:bg-tf-surface px-3 py-1.5 rounded-md transition">&larr;</a>
-            <a href="{% url 'events:calendar_week' %}" class="border border-tf-border text-tf-white hover:bg-tf-surface px-3 py-1.5 rounded-md transition">This week</a>
-            <a href="{% url 'events:calendar_week' year=next_year week=next_week %}" class="border border-tf-border text-tf-white hover:bg-tf-surface px-3 py-1.5 rounded-md transition">&rarr;</a>
-            <span class="mx-2 text-tf-border">|</span>
-            <a href="{% url 'events:calendar_month' %}" class="text-tf-muted hover:text-tf-gold-light">Month</a>
-            <a href="{% url 'events:calendar_day' %}" class="text-tf-muted hover:text-tf-gold-light">Day</a>
-        </div>
+<div class="tf-page-head">
+    <div>
+        <h1>{{ week_label }}</h1>
+        <span class="tf-eyebrow">Schedule</span>
+    </div>
+    <div class="tf-page-actions">
+        <a href="{% url 'events:calendar_week' year=prev_year week=prev_week %}" class="tf-btn-ghost" aria-label="Previous week">&#8592;</a>
+        <a href="{% url 'events:calendar_week' %}" class="tf-btn-ghost">This week</a>
+        <a href="{% url 'events:calendar_week' year=next_year week=next_week %}" class="tf-btn-ghost" aria-label="Next week">&#8594;</a>
+        {% if user.can_create_events %}
+        <a href="{% url 'events:event_create' %}" class="tf-btn-primary">New service</a>
+        {% endif %}
+    </div>
+</div>
+
+<nav class="tf-tabs">
+    <a href="{% url 'events:calendar_month' %}">Month</a>
+    <a href="{% url 'events:calendar_week' %}" aria-current="page">Week</a>
+    <a href="{% url 'events:calendar_day' %}">Day</a>
+</nav>
+
+<div class="tf-cal is-week">
+    <div class="tf-cal-head">
+        <span>Mon</span>
+        <span>Tue</span>
+        <span>Wed</span>
+        <span>Thu</span>
+        <span>Fri</span>
+        <span>Sat</span>
+        <span>Sun</span>
     </div>
 
-    <div class="grid grid-cols-7 gap-3">
+    <div class="tf-cal-week">
         {% for day in days %}
-        <div class="bg-tf-charcoal border border-tf-border rounded-xl p-3 min-h-[180px]">
-            <p class="text-xs text-tf-muted mb-1">{{ day.date|date:"D" }}</p>
-            {% with count=day.events|length %}
-            {% if count == 0 and user.can_create_events %}
-            <p onclick="tfConfirm('Create a new event on {{ day.date|date:"N j, Y" }}?', function() { window.location.href='{% url "events:event_create" %}?date={{ day.date|date:"Y-m-d" }}'; })"
-               class="text-sm mb-2 cursor-pointer select-none {% if day.is_today %}inline-flex items-center justify-center w-6 h-6 rounded-full bg-tf-gold text-tf-black font-semibold{% else %}text-tf-white hover:text-tf-gold-light{% endif %}">
-                {{ day.date|date:"j" }}
-            </p>
-            {% elif count == 1 %}
-            <a href="{% url 'events:event_detail' event_id=day.events.0.id %}"
-               class="text-sm mb-2 cursor-pointer select-none {% if day.is_today %}inline-flex items-center justify-center w-6 h-6 rounded-full bg-tf-gold text-tf-black font-semibold{% else %}text-tf-white hover:text-tf-gold-light{% endif %}">
-                {{ day.date|date:"j" }}
-            </a>
-            {% elif count > 1 %}
-            <a href="{% url 'events:calendar_day' year=day.date.year month=day.date.month day=day.date.day %}"
-               class="text-sm mb-2 cursor-pointer select-none {% if day.is_today %}inline-flex items-center justify-center w-6 h-6 rounded-full bg-tf-gold text-tf-black font-semibold{% else %}text-tf-white hover:text-tf-gold-light{% endif %}">
-                {{ day.date|date:"j" }}
-            </a>
+        <div class="tf-cal-day{% if day.is_today %} is-today{% endif %}">
+            {% if day.events|length == 1 %}
+            <a class="num" href="{% url 'events:event_detail' event_id=day.events.0.id %}">{{ day.date|date:"j" }}</a>
+            {% elif day.events|length > 1 %}
+            <a class="num" href="{% url 'events:calendar_day' year=day.date.year month=day.date.month day=day.date.day %}">{{ day.date|date:"j" }}</a>
+            {% elif user.can_create_events %}
+            <a class="num" href="{% url 'events:event_create' %}?date={{ day.date|date:'Y-m-d' }}"
+               title="New service on {{ day.date|date:'j F' }}">{{ day.date|date:"j" }}</a>
             {% else %}
-            <p class="text-sm mb-2 {% if day.is_today %}inline-flex items-center justify-center w-6 h-6 rounded-full bg-tf-gold text-tf-black font-semibold{% else %}text-tf-white{% endif %}">
-                {{ day.date|date:"j" }}
-            </p>
+            <span class="num">{{ day.date|date:"j" }}</span>
             {% endif %}
-            {% endwith %}
-            <div class="space-y-1.5">
-                {% for event in day.events %}
-                <a href="{% url 'events:event_detail' event_id=event.id %}"
-                   class="block text-xs px-2 py-1.5 rounded bg-amber-400/15 border border-amber-500/30 text-[#8a5a0a] hover:bg-amber-400/25 truncate">
-                    {{ event.title }}
-                </a>
-                {% endfor %}
-            </div>
+
+            {% for event in day.events %}
+            <a class="tf-cal-ev" href="{% url 'events:event_detail' event_id=event.id %}">
+                {% if event.start_time %}<time>{{ event.start_time|time:"H:i" }}</time>{% endif %}
+                <span>{{ event.title }}</span>
+            </a>
+            {% endfor %}
         </div>
         {% endfor %}
     </div>

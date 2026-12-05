@@ -1,21 +1,23 @@
 {% extends 'base.html' %}
-{% block title %}Delete Page — The Winepress{% endblock %}
+{% block title %}Delete page · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-md">
-    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6">
-        <h1 class="text-lg font-medium text-tf-white mb-2">Delete this page?</h1>
-        <p class="text-sm text-tf-muted mb-5">"{{ page.title }}" will be permanently deleted. This can't be undone.</p>
-        <form method="post" class="flex items-center gap-2">
-            {% csrf_token %}
-            <button type="submit"
-                class="bg-red-500/20 border border-red-500/40 text-tf-red hover:bg-red-500/30 text-sm font-medium px-4 py-2 rounded-md transition">
-                Yes, delete it
-            </button>
-            <a href="{% url 'sop:page_detail' page_id=page.id %}" class="text-sm text-tf-muted hover:text-tf-gold px-2">
-                Cancel
-            </a>
-        </form>
+<div class="tf-page-head">
+    <div>
+        <h1>Delete this page</h1>
+        <span class="tf-eyebrow">{{ page.title }}</span>
     </div>
+</div>
+
+<div class="tf-form">
+    <p class="text-[14px] leading-relaxed text-tf-muted mb-6 max-w-[54ch]">
+        The page and everything written on it are removed. This cannot be undone.
+    </p>
+
+    <form method="post" class="tf-form-actions">
+        {% csrf_token %}
+        <button type="submit" class="tf-btn-primary">Delete page</button>
+        <a href="{% url 'sop:page_detail' page_id=page.id %}" class="tf-btn-ghost">Keep it</a>
+    </form>
 </div>
 {% endblock %}

@@ -1,13 +1,14 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en" class="h-full" data-theme="{{ active_theme|default:'golden' }}">
+<html lang="en" class="h-full"
+      data-theme="{% if active_theme == 'golden' %}midnight{% else %}{{ active_theme|default:'midnight' }}{% endif %}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Winepress Media — The Winepress{% endblock %}</title>
+    <title>{% block title %}Winepress{% endblock %}</title>
+
+    {# Apply the saved theme before first paint, so there is no flash. #}
     <script>
-        // Apply the saved theme before first paint so there's no flash of the
-        // wrong palette. Golden Hour is the default when nothing is saved.
         (function () {
             try {
                 var t = localStorage.getItem('tf-theme');
@@ -17,20 +18,24 @@
     </script>
 
     <link rel="manifest" href="{% static 'manifest.json' %}">
-    <meta name="theme-color" content="#C69B3C">
-    <meta name="description" content="The Winepress — church media management, events, tasks, and equipment tracking.">
+    <meta name="theme-color" content="#0a0b0c">
+    <meta name="description" content="The Winepress — the media team's call sheet. Services, crew, gear and procedures in one place.">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Winepress">
     <meta name="application-name" content="Winepress">
-    <meta name="msapplication-TileColor" content="#C69B3C">
+    <meta name="msapplication-TileColor" content="#0a0b0c">
     <meta name="msapplication-tap-highlight" content="no">
-    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'icons/apple-touch-icon.png' %}?v=4">
-    <link rel="icon" type="image/png" sizes="192x192" href="{% static 'icons/icon-192.png' %}?v=4">
-    <link rel="icon" type="image/png" sizes="512x512" href="{% static 'icons/icon-512.png' %}?v=4">
-    <link rel="icon" type="image/png" href="{% static 'icons/favicon.png' %}?v=4">
-    <link rel="mask-icon" href="{% static 'icons/icon-192.png' %}?v=4" color="#C69B3C">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'icons/apple-touch-icon.png' %}?v=5">
+    <link rel="icon" type="image/png" sizes="192x192" href="{% static 'icons/icon-192.png' %}?v=5">
+    <link rel="icon" type="image/png" sizes="512x512" href="{% static 'icons/icon-512.png' %}?v=5">
+    <link rel="icon" type="image/png" href="{% static 'icons/favicon.png' %}?v=5">
+    <link rel="mask-icon" href="{% static 'icons/icon-192.png' %}?v=5" color="#f2554a">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -38,60 +43,59 @@
             theme: {
                 extend: {
                     colors: {
-                        // Design tokens — mapped to CSS variables so every template
-                        // using tf-* classes picks up the palette automatically.
-                        // Winepress Media — "Golden Hour": warm ivory studio, ink
-                        // text, amber light, glass surfaces over sunlight gradients.
-                        'tf-black': 'var(--tf-black)',       // page canvas (warm ivory)
-                        'tf-charcoal': 'var(--tf-charcoal)', // glass card surface
-                        'tf-surface': 'var(--tf-surface)',   // low-emphasis surface / hover
+                        // Every tf-* utility resolves through a CSS variable, so the
+                        // seven themes re-skin the app without touching a template.
+                        'tf-black': 'var(--tf-black)',
+                        'tf-elevated': 'var(--tf-elevated)',
+                        'tf-charcoal': 'var(--tf-charcoal)',
+                        'tf-surface': 'var(--tf-surface)',
                         'tf-border': 'var(--tf-border)',
-                        'tf-gold': 'var(--tf-gold)',         // primary accent (amber)
+                        'tf-line': 'var(--tf-line)',
+                        'tf-gold': 'var(--tf-gold)',
                         'tf-gold-light': 'var(--tf-gold-light)',
-                        'tf-white': 'var(--tf-white)',       // primary text (warm ink)
-                        'tf-muted': 'var(--tf-muted)',       // secondary text
+                        'tf-white': 'var(--tf-white)',
+                        'tf-muted': 'var(--tf-muted)',
                         'tf-cyan': 'var(--tf-cyan)',
                         'tf-violet': 'var(--tf-violet)',
                         'tf-green': 'var(--tf-green)',
                         'tf-amber': 'var(--tf-amber)',
                         'tf-red': 'var(--tf-red)',
+                        'tf-tally': 'var(--tf-tally)',
                     },
                     fontFamily: {
-                        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                        display: ['"Fraunces"', 'Georgia', 'serif'],
-                        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                        sans: ['"IBM Plex Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                        display: ['"IBM Plex Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
                     },
                     borderRadius: {
                         'none': '0px',
-                        'sm': '0.25rem',
-                        DEFAULT: '0.375rem',
-                        'md': '0.5rem',
-                        'lg': '0.75rem',
-                        'xl': '1rem',
-                        '2xl': '1.25rem',
-                        '3xl': '1.5rem',
+                        'sm': '4px',
+                        DEFAULT: '6px',
+                        'md': '8px',
+                        'lg': '10px',
+                        'xl': '12px',
+                        '2xl': '16px',
+                        '3xl': '20px',
                         'full': '9999px',
                     },
                 },
             },
         };
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
     <style>
     @font-face {
       font-family: 'Material Symbols Outlined';
       font-style: normal;
       font-weight: 400;
-      font-display: swap;
+      font-display: block;
       src: url("{% static 'fonts/material-symbols.ttf' %}") format('truetype');
     }
     .material-symbols-outlined {
       font-family: 'Material Symbols Outlined';
       font-weight: normal;
       font-style: normal;
-      font-size: 24px;
+      font-size: 18px;
       line-height: 1;
       letter-spacing: normal;
       text-transform: none;
@@ -102,966 +106,454 @@
       -webkit-font-smoothing: antialiased;
     }
     </style>
+
+    <link rel="stylesheet" href="{% static 'css/winepress.css' %}?v=24">
     <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 
-    <style>
-        /* ---------------------------------------------------------------
-           Theme system — every tf-* token resolves to these variables, so
-           each theme below re-skins the entire app. The default is "golden"
-           (Golden Hour). Themes are switched via the palette button in the
-           topbar / auth pages; the choice persists in localStorage
-           ['tf-theme'] and is applied before first paint (see head script).
-           --------------------------------------------------------------- */
-        :root, html[data-theme="golden"] {
-            /* Golden Hour (default) — warm ivory studio, amber light */
-            --tf-black: #f6f2e9;
-            --tf-charcoal: rgba(255, 255, 255, 0.68);
-            --tf-surface: rgba(140, 110, 60, 0.09);
-            --tf-border: rgba(140, 112, 66, 0.22);
-            --tf-gold: #b47a16;
-            --tf-gold-light: #d99a2b;
-            --tf-white: #272117;
-            --tf-muted: #8a7e68;
-            --tf-cyan: #2f7fb8;
-            --tf-violet: #7c5cd6;
-            --tf-green: #1e7a5f;
-            --tf-amber: #b45309;
-            --tf-red: #c2442c;
-            --tf-card-top: rgba(255, 255, 255, 0.92);
-            --tf-card-bottom: rgba(255, 255, 255, 0.55);
-            --tf-card-highlight: rgba(255, 255, 255, 0.9);
-            --tf-input-bg: rgba(255, 255, 255, 0.85);
-            --tf-panel: rgba(250, 247, 240, 0.72);
-            --tf-overlay: rgba(58, 47, 29, 0.4);
-            --tf-btn-text: #ffffff;
-        }
-
-        html[data-theme="midnight"] {
-            /* Midnight — deep navy canvas with a warm gold glow */
-            --tf-black: #0b1220;
-            --tf-charcoal: rgba(255, 255, 255, 0.05);
-            --tf-surface: rgba(255, 255, 255, 0.07);
-            --tf-border: rgba(148, 163, 184, 0.16);
-            --tf-gold: #e3ae4a;
-            --tf-gold-light: #f3c56b;
-            --tf-white: #e8edf6;
-            --tf-muted: #8b96ab;
-            --tf-cyan: #5db8ea;
-            --tf-violet: #a78bfa;
-            --tf-green: #4ade80;
-            --tf-amber: #fbbf24;
-            --tf-red: #f87171;
-            --tf-card-top: rgba(23, 32, 54, 0.72);
-            --tf-card-bottom: rgba(15, 22, 40, 0.55);
-            --tf-card-highlight: rgba(255, 255, 255, 0.08);
-            --tf-input-bg: rgba(9, 14, 28, 0.75);
-            --tf-panel: rgba(11, 18, 32, 0.72);
-            --tf-overlay: rgba(2, 6, 16, 0.62);
-            --tf-btn-text: #0b1220;
-        }
-
-        html[data-theme="emerald"] {
-            /* Emerald — deep green canvas with a mint glow */
-            --tf-black: #0b1512;
-            --tf-charcoal: rgba(255, 255, 255, 0.05);
-            --tf-surface: rgba(255, 255, 255, 0.07);
-            --tf-border: rgba(148, 190, 170, 0.16);
-            --tf-gold: #34d399;
-            --tf-gold-light: #6ee7b7;
-            --tf-white: #e7f2ee;
-            --tf-muted: #8aa69b;
-            --tf-cyan: #38bdf8;
-            --tf-violet: #a78bfa;
-            --tf-green: #4ade80;
-            --tf-amber: #fbbf24;
-            --tf-red: #f87171;
-            --tf-card-top: rgba(20, 42, 35, 0.72);
-            --tf-card-bottom: rgba(12, 28, 23, 0.55);
-            --tf-card-highlight: rgba(255, 255, 255, 0.08);
-            --tf-input-bg: rgba(8, 22, 17, 0.75);
-            --tf-panel: rgba(11, 21, 18, 0.72);
-            --tf-overlay: rgba(2, 12, 8, 0.62);
-            --tf-btn-text: #0b1512;
-        }
-
-        html[data-theme="royal"] {
-            /* Royal — deep indigo canvas with a violet glow */
-            --tf-black: #100d1f;
-            --tf-charcoal: rgba(255, 255, 255, 0.05);
-            --tf-surface: rgba(255, 255, 255, 0.07);
-            --tf-border: rgba(180, 170, 230, 0.16);
-            --tf-gold: #a78bfa;
-            --tf-gold-light: #c4b5fd;
-            --tf-white: #eceaf6;
-            --tf-muted: #9790b3;
-            --tf-cyan: #38bdf8;
-            --tf-violet: #a78bfa;
-            --tf-green: #4ade80;
-            --tf-amber: #fbbf24;
-            --tf-red: #f87171;
-            --tf-card-top: rgba(34, 28, 58, 0.72);
-            --tf-card-bottom: rgba(22, 18, 40, 0.55);
-            --tf-card-highlight: rgba(255, 255, 255, 0.08);
-            --tf-input-bg: rgba(14, 11, 28, 0.75);
-            --tf-panel: rgba(16, 13, 31, 0.72);
-            --tf-overlay: rgba(4, 2, 12, 0.62);
-            --tf-btn-text: #100d1f;
-        }
-
-        html[data-theme="dawn"] {
-            /* Dawn — cool light canvas with a sky-blue accent */
-            --tf-black: #f4f6fa;
-            --tf-charcoal: rgba(255, 255, 255, 0.72);
-            --tf-surface: rgba(90, 120, 170, 0.08);
-            --tf-border: rgba(120, 145, 180, 0.24);
-            --tf-gold: #3b76c4;
-            --tf-gold-light: #5b93dd;
-            --tf-white: #1f2733;
-            --tf-muted: #75839a;
-            --tf-cyan: #0e9cc0;
-            --tf-violet: #7c5cd6;
-            --tf-green: #1e7a5f;
-            --tf-amber: #b45309;
-            --tf-red: #c2442c;
-            --tf-card-top: rgba(255, 255, 255, 0.94);
-            --tf-card-bottom: rgba(255, 255, 255, 0.6);
-            --tf-card-highlight: rgba(255, 255, 255, 0.95);
-            --tf-input-bg: rgba(255, 255, 255, 0.9);
-            --tf-panel: rgba(244, 247, 252, 0.72);
-            --tf-overlay: rgba(31, 39, 51, 0.4);
-            --tf-btn-text: #ffffff;
-        }
-
-        html[data-theme="sunset"] {
-            /* Sunset — deep dusk canvas with a coral-amber glow */
-            --tf-black: #1b0f16;
-            --tf-charcoal: rgba(255, 255, 255, 0.05);
-            --tf-surface: rgba(255, 255, 255, 0.07);
-            --tf-border: rgba(214, 170, 160, 0.16);
-            --tf-gold: #f0a06a;
-            --tf-gold-light: #f8c084;
-            --tf-white: #f7ece9;
-            --tf-muted: #a8918d;
-            --tf-cyan: #7fd1d9;
-            --tf-violet: #c9a2f0;
-            --tf-green: #7fd9a0;
-            --tf-amber: #ffb454;
-            --tf-red: #f48b7a;
-            --tf-card-top: rgba(58, 30, 42, 0.72);
-            --tf-card-bottom: rgba(38, 18, 28, 0.55);
-            --tf-card-highlight: rgba(255, 255, 255, 0.08);
-            --tf-input-bg: rgba(30, 12, 20, 0.75);
-            --tf-panel: rgba(27, 15, 22, 0.72);
-            --tf-overlay: rgba(10, 4, 8, 0.62);
-            --tf-btn-text: #1b0f16;
-        }
-
-        html[data-theme="paper"] {
-            /* Paper — minimal clean light canvas, graphite accent */
-            --tf-black: #fafafa;
-            --tf-charcoal: rgba(255, 255, 255, 0.8);
-            --tf-surface: rgba(60, 70, 90, 0.06);
-            --tf-border: rgba(40, 50, 70, 0.14);
-            --tf-gold: #55637a;
-            --tf-gold-light: #6d7d96;
-            --tf-white: #1d232d;
-            --tf-muted: #6b7686;
-            --tf-cyan: #2f7fb8;
-            --tf-violet: #7c5cd6;
-            --tf-green: #1e7a5f;
-            --tf-amber: #b45309;
-            --tf-red: #c2442c;
-            --tf-card-top: rgba(255, 255, 255, 0.96);
-            --tf-card-bottom: rgba(255, 255, 255, 0.7);
-            --tf-card-highlight: rgba(255, 255, 255, 1);
-            --tf-input-bg: rgba(255, 255, 255, 0.95);
-            --tf-panel: rgba(250, 250, 250, 0.85);
-            --tf-overlay: rgba(29, 35, 45, 0.35);
-            --tf-btn-text: #ffffff;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--tf-black);
-            color: var(--tf-white);
-        }
-
-        /* ---------- ambient background: golden-hour light + faint grid ---------- */
-        .tf-aurora {
-            position: fixed;
-            inset: 0;
-            z-index: -3;
-            pointer-events: none;
-            background:
-                radial-gradient(52rem 36rem at 84% -12%, color-mix(in srgb, var(--tf-gold) 20%, transparent), transparent 62%),
-                radial-gradient(44rem 32rem at -10% 16%, color-mix(in srgb, var(--tf-gold-light) 16%, transparent), transparent 62%),
-                radial-gradient(58rem 42rem at 50% 118%, color-mix(in srgb, var(--tf-gold) 14%, transparent), transparent 60%),
-                linear-gradient(color-mix(in srgb, var(--tf-border) 40%, transparent) 1px, transparent 1px),
-                linear-gradient(90deg, color-mix(in srgb, var(--tf-border) 40%, transparent) 1px, transparent 1px);
-            background-size: auto, auto, auto, 44px 44px, 44px 44px;
-            mask-image: radial-gradient(120% 90% at 50% 0%, #000 30%, transparent 100%);
-            -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 30%, transparent 100%);
-        }
-
-        /* Large soft 3D "lens" watermark — faint texture, never competes with content */
-        .tf-watermark {
-            position: fixed;
-            z-index: -2;
-            pointer-events: none;
-            border-radius: 50%;
-            border: 1px solid color-mix(in srgb, var(--tf-gold) 12%, transparent);
-        }
-        .tf-watermark .ring {
-            position: absolute;
-            inset: 6%;
-            border-radius: 50%;
-            border: 1px solid color-mix(in srgb, var(--tf-gold) 11%, transparent);
-        }
-        .tf-watermark .ring.two { inset: 15%; border-color: color-mix(in srgb, var(--tf-gold) 9%, transparent); }
-        .tf-watermark .ring.three { inset: 25%; border-color: color-mix(in srgb, var(--tf-gold-light) 14%, transparent); }
-        .tf-watermark .hub {
-            position: absolute;
-            inset: 34%;
-            border-radius: 50%;
-            background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--tf-gold-light) 16%, transparent), color-mix(in srgb, var(--tf-gold-light) 3%, transparent) 70%);
-        }
-        .tf-watermark-slow { animation: tfSpin 90s linear infinite; }
-
-        @keyframes tfSpin { to { transform: rotate(360deg); } }
-
-        /* ---------- glass & surfaces ---------- */
-        .tf-card {
-            position: relative;
-            background: linear-gradient(165deg, var(--tf-card-top), var(--tf-card-bottom) 60%);
-            -webkit-backdrop-filter: blur(14px);
-            backdrop-filter: blur(14px);
-            border: 1px solid var(--tf-border);
-            border-radius: 1.1rem;
-            box-shadow:
-                0 22px 44px -20px color-mix(in srgb, var(--tf-gold) 24%, transparent),
-                0 6px 16px -10px color-mix(in srgb, var(--tf-gold) 15%, transparent),
-                inset 0 1px 0 var(--tf-card-highlight);
-        }
-        .tf-card-hover { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
-        .tf-card-hover:hover {
-            transform: translateY(-3px);
-            border-color: color-mix(in srgb, var(--tf-gold) 50%, transparent);
-            box-shadow:
-                0 30px 54px -22px color-mix(in srgb, var(--tf-gold) 30%, transparent),
-                0 0 0 1px color-mix(in srgb, var(--tf-gold) 10%, transparent),
-                0 0 30px -8px color-mix(in srgb, var(--tf-gold-light) 35%, transparent),
-                inset 0 1px 0 var(--tf-card-highlight);
-        }
-
-        .tf-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: .35rem;
-            padding: .2rem .6rem;
-            border-radius: 9999px;
-            font-size: .7rem;
-            font-weight: 700;
-            letter-spacing: .04em;
-            border: 1px solid var(--tf-border);
-            background: var(--tf-surface);
-            color: var(--tf-muted);
-            white-space: nowrap;
-        }
-
-        .tf-btn-primary {
-            display: inline-flex;
-            align-items: center;
-            gap: .45rem;
-            padding: .55rem 1rem;
-            border-radius: .75rem;
-            font-weight: 700;
-            font-size: .85rem;
-            color: var(--tf-btn-text);
-            background: linear-gradient(135deg, var(--tf-gold-light) 0%, var(--tf-gold) 45%, color-mix(in srgb, var(--tf-gold) 68%, #000) 130%);
-            box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--tf-gold) 55%, transparent), inset 0 1px 0 var(--tf-card-highlight);
-            transition: transform .15s ease, box-shadow .2s ease, filter .2s ease;
-        }
-        .tf-btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 14px 28px -8px color-mix(in srgb, var(--tf-gold) 65%, transparent), inset 0 1px 0 var(--tf-card-highlight); }
-
-        .tf-btn-ghost {
-            display: inline-flex;
-            align-items: center;
-            gap: .45rem;
-            padding: .5rem .9rem;
-            border-radius: .75rem;
-            font-weight: 600;
-            font-size: .82rem;
-            color: var(--tf-white);
-            background: var(--tf-surface);
-            border: 1px solid var(--tf-border);
-            transition: all .2s ease;
-        }
-        .tf-btn-ghost:hover { background: color-mix(in srgb, var(--tf-gold) 14%, transparent); border-color: color-mix(in srgb, var(--tf-gold) 45%, transparent); }
-
-        .tf-input, input.tf-input, select.tf-input, textarea.tf-input {
-            width: 100%;
-            background: var(--tf-input-bg);
-            border: 1px solid var(--tf-border);
-            border-radius: .7rem;
-            padding: .55rem .8rem;
-            font-size: .875rem;
-            color: var(--tf-white);
-            transition: border-color .2s ease, box-shadow .2s ease;
-        }
-        .tf-input::placeholder { color: color-mix(in srgb, var(--tf-muted) 75%, transparent); }
-        .tf-input:focus {
-            outline: none;
-            border-color: color-mix(in srgb, var(--tf-gold) 65%, transparent);
-            box-shadow: 0 0 0 3px color-mix(in srgb, var(--tf-gold) 18%, transparent), 0 0 20px -4px color-mix(in srgb, var(--tf-gold) 35%, transparent);
-        }
-
-        /* ---------- legacy pattern compat (old templates use these combos) ---------- */
-        .bg-tf-gold { background: linear-gradient(135deg, #e8b34b 0%, #d99a2b 55%, #b47a16 140%) !important; color: #fff !important; }
-        .bg-tf-gold:hover, .hover\:bg-tf-gold-light:hover { filter: brightness(1.06); }
-        .border-l-tf-gold, .border-tf-gold { border-color: rgba(196, 140, 40, 0.55) !important; }
-        /* Old flat card: give it the glass treatment without per-template edits */
-        .bg-tf-charcoal {
-            background: linear-gradient(165deg, var(--tf-card-top), var(--tf-card-bottom) 60%) !important;
-            border-radius: 1rem;
-        }
-        .bg-tf-charcoal.border, .bg-tf-charcoal.border-tf-border { box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--tf-gold) 22%, transparent), inset 0 1px 0 var(--tf-card-highlight); }
-
-        /* ---------- tables ---------- */
-        .tf-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
-        .tf-table thead th {
-            text-align: left;
-            font-size: .66rem;
-            text-transform: uppercase;
-            letter-spacing: .1em;
-            font-weight: 700;
-            color: var(--tf-muted);
-            padding: .7rem .9rem;
-            border-bottom: 1px solid var(--tf-border);
-            background: rgba(140, 112, 66, 0.05);
-        }
-        .tf-table tbody td { padding: .8rem .9rem; border-bottom: 1px solid rgba(140, 112, 66, 0.1); vertical-align: middle; }
-        .tf-table tbody tr { transition: background .15s ease; }
-        .tf-table tbody tr:hover { background: rgba(217, 154, 43, 0.07); }
-
-        /* ---------- status pills ---------- */
-        .tf-pill { display: inline-flex; align-items: center; gap: .3rem; border-radius: 9999px; padding: .18rem .6rem; font-size: .68rem; font-weight: 700; letter-spacing: .03em; border: 1px solid transparent; }
-        .tf-pill .dot { width: .38rem; height: .38rem; border-radius: 9999px; background: currentColor; box-shadow: 0 0 6px currentColor; }
-        .tf-pill-blue { color: #1e4e8c; background: rgba(47, 127, 184, 0.12); border-color: rgba(47, 127, 184, 0.35); }
-        .tf-pill-cyan { color: #155e8c; background: rgba(47, 178, 220, 0.12); border-color: rgba(47, 178, 220, 0.35); }
-        .tf-pill-violet { color: #5b3fb0; background: rgba(124, 92, 214, 0.12); border-color: rgba(124, 92, 214, 0.35); }
-        .tf-pill-green { color: #166b4f; background: rgba(30, 122, 95, 0.12); border-color: rgba(30, 122, 95, 0.35); }
-        .tf-pill-amber { color: #9a5b06; background: rgba(217, 154, 43, 0.14); border-color: rgba(217, 154, 43, 0.4); }
-        .tf-pill-red { color: #a83b26; background: rgba(194, 68, 44, 0.12); border-color: rgba(194, 68, 44, 0.35); }
-
-        /* ---------- 3D icon tiles (warm studio materials) ---------- */
-        .tf3d-wrap {
-            position: absolute;
-            z-index: 0;
-            pointer-events: none;
-            will-change: transform;
-        }
-        .tf3d {
-            --c: #b47a16;
-            position: relative;
-            width: 52px;
-            height: 52px;
-            border-radius: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background:
-                radial-gradient(120% 90% at 28% 18%, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0) 48%),
-                linear-gradient(150deg, color-mix(in srgb, var(--c) 55%, #ffffff) 0%, var(--c) 38%, color-mix(in srgb, var(--c) 30%, #4a3410) 100%);
-            box-shadow:
-                inset 0 1.5px 1px rgba(255, 255, 255, 0.75),
-                inset 0 -5px 10px rgba(80, 55, 20, 0.28),
-                0 16px 30px -10px rgba(110, 80, 35, 0.5),
-                0 5px 12px -5px rgba(110, 80, 35, 0.35),
-                0 0 0 1px rgba(255, 255, 255, 0.25);
-            animation: tfFloat var(--d, 7s) ease-in-out infinite;
-            animation-delay: var(--dl, 0s);
-        }
-        .tf3d::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            background: linear-gradient(115deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 30%);
-            pointer-events: none;
-        }
-        .tf3d .material-symbols-outlined {
-            color: #fff;
-            font-size: 27px;
-            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-            text-shadow: 0 2px 5px rgba(70, 45, 10, 0.5);
-            filter: drop-shadow(0 1.5px 2px rgba(70, 45, 10, 0.45));
-            position: relative;
-            z-index: 1;
-        }
-        .tf3d .badge-dot {
-            position: absolute;
-            top: -3px; right: -3px;
-            width: 13px; height: 13px;
-            border-radius: 9999px;
-            background: radial-gradient(circle at 35% 30%, #fff, var(--c) 60%);
-            box-shadow: 0 0 10px color-mix(in srgb, var(--c) 80%, transparent), 0 2px 4px rgba(80,55,20,.45);
-            border: 2px solid var(--tf-black);
-            z-index: 2;
-        }
-        .tf3d-a { --c: #c07f1e; --d: 7s; }
-        .tf3d-b { --c: #1e6b55; --d: 8.5s; --dl: -.8s; }
-        .tf3d-c { --c: #2f7fb8; --d: 7.8s; --dl: -1.6s; }
-        .tf3d-d { --c: #7c5cd6; --d: 9s; --dl: -2.4s; }
-        .tf3d-e { --c: #b0452c; --d: 8.2s; --dl: -3s; }
-        .tf3d-f { --c: #6a5326; --d: 7.4s; --dl: -1.2s; }
-        .tf3d-sm { width: 42px; height: 42px; border-radius: 12px; }
-        .tf3d-sm .material-symbols-outlined { font-size: 22px; }
-        .tf3d-lg { width: 64px; height: 64px; border-radius: 18px; }
-        .tf3d-lg .material-symbols-outlined { font-size: 33px; }
-
-        @keyframes tfFloat {
-            0%, 100% { transform: translateY(0) rotate(-1.4deg); }
-            50% { transform: translateY(-10px) rotate(1.6deg); }
-        }
-
-        /* ---------- section headers ---------- */
-        .tf-section-title {
-            display: flex;
-            align-items: center;
-            gap: .55rem;
-            font-family: 'Fraunces', Georgia, serif;
-            font-weight: 600;
-            font-size: 1.02rem;
-            color: var(--tf-white);
-            letter-spacing: .005em;
-        }
-        .tf-section-title::before {
-            content: '';
-            width: .34rem;
-            height: .34rem;
-            border-radius: 9999px;
-            background: linear-gradient(135deg, var(--tf-gold), var(--tf-gold-light));
-            box-shadow: 0 0 10px color-mix(in srgb, var(--tf-gold) 80%, transparent);
-        }
-
-        /* ---------- nav ---------- */
-        .tf-nav-link {
-            display: flex;
-            align-items: center;
-            gap: .7rem;
-            padding: .55rem .8rem;
-            border-radius: .7rem;
-            font-size: .85rem;
-            font-weight: 600;
-            color: var(--tf-muted);
-            transition: all .18s ease;
-            position: relative;
-        }
-        .tf-nav-link .material-symbols-outlined { font-size: 20px; }
-        .tf-nav-link:hover { color: var(--tf-white); background: var(--tf-surface); transform: translateX(2px); }
-        .tf-nav-link.active {
-            color: color-mix(in srgb, var(--tf-gold) 72%, var(--tf-white));
-            background: linear-gradient(135deg, color-mix(in srgb, var(--tf-gold) 26%, transparent), color-mix(in srgb, var(--tf-gold) 10%, transparent));
-            border: 1px solid color-mix(in srgb, var(--tf-gold) 45%, transparent);
-            box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--tf-gold) 45%, transparent), inset 0 1px 0 var(--tf-card-highlight);
-        }
-        .tf-nav-link.active .material-symbols-outlined { color: var(--tf-gold); font-variation-settings: 'FILL' 1; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tf-gold) 70%, transparent)); }
-        .tf-nav-link.active::after {
-            content: '';
-            position: absolute;
-            left: -0.65rem; top: 50%;
-            transform: translateY(-50%);
-            width: .3rem; height: 1.4rem;
-            border-radius: 9999px;
-            background: linear-gradient(180deg, var(--tf-gold), var(--tf-gold-light));
-            box-shadow: 0 0 10px color-mix(in srgb, var(--tf-gold) 80%, transparent);
-        }
-
-        /* ---------- reveal on scroll ---------- */
-        .tf-reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
-        .tf-reveal.is-visible { opacity: 1; transform: translateY(0); }
-
-        /* ---------- chart ---------- */
-        .tf-chart-line {
-            stroke-dasharray: 1;
-            stroke-dashoffset: 1;
-            animation: tfDash 1.8s ease forwards;
-        }
-        .tf-chart-area { opacity: 0; animation: tfFadeIn 1.2s ease forwards; animation-delay: .9s; }
-        @keyframes tfDash { to { stroke-dashoffset: 0; } }
-        @keyframes tfFadeIn { to { opacity: 1; } }
-
-        /* ---------- scrollbar ---------- */
-        ::-webkit-scrollbar { width: 10px; height: 10px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(140, 112, 66, 0.28); border-radius: 9999px; border: 2px solid transparent; background-clip: content-box; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(140, 112, 66, 0.45); background-clip: content-box; }
-
-        @media (prefers-reduced-motion: reduce) {
-            .tf3d, .tf-watermark-slow { animation: none !important; }
-            .tf-reveal { opacity: 1; transform: none; transition: none; }
-            .tf-chart-line { stroke-dashoffset: 0; animation: none; }
-            .tf-chart-area { opacity: 1; animation: none; }
-        }
-    </style>
     {% block extra_head %}{% endblock %}
 </head>
-<body class="h-full bg-tf-black text-tf-white antialiased">
-    <div class="tf-aurora"></div>
+<body class="h-full antialiased">
 
-    {# Ambient 3D lens watermarks — large, faint, add depth to empty space #}
-    <div class="tf-watermark tf-watermark-slow" style="width: 34rem; height: 34rem; top: -12rem; right: -10rem;">
-        <div class="ring"></div><div class="ring two"></div><div class="ring three"></div><div class="hub"></div>
-    </div>
-    <div class="tf-watermark" style="width: 26rem; height: 26rem; bottom: -9rem; left: -8rem; opacity: .8;">
-        <div class="ring"></div><div class="ring two"></div><div class="hub"></div>
-    </div>
+{% if user.is_authenticated %}
+<div class="flex h-screen overflow-hidden">
 
-    {% if user.is_authenticated %}
-        <div class="flex h-screen overflow-hidden relative">
-            {# Backdrop shown behind the sidebar on mobile when it's open #}
-            <div id="tf-sidebar-overlay" onclick="tfToggleSidebar()"
-                 class="hidden fixed inset-0 bg-ink/40 backdrop-blur-sm z-30 md:hidden"></div>
-            {% include 'partials/sidebar.html' %}
-            <div class="flex-1 flex flex-col overflow-hidden min-w-0 relative">
-                {% include 'partials/topbar.html' %}
-                <main class="flex-1 overflow-y-auto p-4 md:p-7 relative">
-                    {% include 'partials/messages.html' %}
-                    {% block content %}{% endblock %}
-                </main>
+    {# Backdrop behind the sidebar on small screens #}
+    <div id="tf-sidebar-overlay" onclick="tfToggleSidebar()"
+         class="hidden fixed inset-0 z-30 md:hidden"
+         style="background: var(--tf-overlay)"></div>
+
+    {% include 'partials/sidebar.html' %}
+
+    <div class="flex-1 flex flex-col overflow-hidden min-w-0">
+        {% include 'partials/topbar.html' %}
+        <main class="flex-1 overflow-y-auto">
+            <div class="tf-content px-4 py-5 md:px-8 md:py-7">
+                {% include 'partials/messages.html' %}
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+</div>
+
+{% else %}
+
+{# ---- signed out: the room on the left, the form on the right ---- #}
+<main class="tf-auth-shell">
+    <section class="tf-auth-brand" style="--auth-photo: url('{% static 'img/press/screens.jpg' %}')">
+        <div class="tf-brand-lockup">
+            <img src="{% static 'icons/emblem.png' %}" alt="">
+            <div>
+                <p class="text-[13px] font-medium text-white leading-tight">Winepress</p>
+                <p class="tf-eyebrow mt-0.5" style="color: rgba(255,255,255,.42)">Media production office</p>
             </div>
         </div>
-    {% else %}
-        <main class="min-h-screen flex items-center justify-center px-4 relative overflow-hidden">
-            <div class="absolute top-4 right-4 z-20">
-                {% include 'partials/theme_picker.html' %}
+
+        <div class="tf-brand-foot">
+            <div class="tf-brand-copy">
+                <p class="tf-eyebrow mb-3" style="color: rgba(255,255,255,.55)">Sunday, 09:00 service</p>
+                <h2>Everything the room needs, before the doors open</h2>
+                <p class="mt-4">
+                    Call times, crew, gear and the procedure for every position — one place,
+                    kept current, readable from the back of the room.
+                </p>
             </div>
+
+            <div class="tf-brand-list">
+                <div class="tf-rule mb-4" style="background: rgba(255,255,255,.16)"></div>
+                <ul>
+                    <li><span>01</span> Call the crew</li>
+                    <li><span>02</span> Book the gear out</li>
+                    <li><span>03</span> Run the service</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="tf-auth-form">
+        <div class="tf-theme-corner">
+            {% include 'partials/theme_picker.html' %}
+        </div>
+        <div class="w-full flex flex-col items-center gap-4" style="max-width: 26rem">
             {% include 'partials/messages.html' %}
             {% block auth_content %}{% endblock %}
-        </main>
-    {% endif %}
+        </div>
+    </section>
+</main>
 
-    {# Themed confirm modal — used instead of the browser's native confirm() #}
-    <div id="tf-confirm-overlay" class="hidden fixed inset-0 bg-[var(--tf-overlay)] backdrop-blur-sm z-50 flex items-center justify-center px-4">
-        <div class="tf-card p-6 max-w-sm w-full">
-            <p id="tf-confirm-message" class="text-tf-white text-sm mb-5"></p>
-            <div class="flex items-center justify-end gap-2">
-                <button id="tf-confirm-cancel" type="button"
-                    class="text-sm text-tf-muted hover:text-tf-white px-3 py-1.5 rounded-lg transition">
-                    Cancel
-                </button>
-                <button id="tf-confirm-ok" type="button"
-                    class="tf-btn-primary text-sm px-4 py-1.5">
-                    Yes, continue
-                </button>
-            </div>
+{% endif %}
+
+{# Confirmation dialog — replaces the browser's native confirm() #}
+<div id="tf-confirm-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4"
+     style="background: var(--tf-overlay)">
+    <div class="tf-card p-5 w-full" style="max-width: 24rem">
+        <p id="tf-confirm-message" class="text-tf-white text-sm leading-relaxed"></p>
+        <div class="flex items-center justify-end gap-2 mt-5">
+            <button id="tf-confirm-cancel" type="button"
+                    class="tf-btn-ghost">Cancel</button>
+            <button id="tf-confirm-ok" type="button"
+                    class="tf-btn-primary">Continue</button>
         </div>
     </div>
-    <script>
-        function tfToggleSidebar() {
-            document.getElementById('tf-sidebar').classList.toggle('-translate-x-full');
-            document.getElementById('tf-sidebar-overlay').classList.toggle('hidden');
-        }
-    </script>
+</div>
 
-    {# Scroll parallax for scattered 3D icons (data-depth on .tf3d-wrap) #}
-    <script>
-        (function () {
-            var wraps = document.querySelectorAll('.tf3d-wrap[data-depth]');
-            if (!wraps.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-            var ticking = false;
-            function apply() {
-                var vh = window.innerHeight;
-                wraps.forEach(function (w) {
-                    var r = w.getBoundingClientRect();
-                    var center = r.top + r.height / 2 - vh / 2;
-                    var depth = parseFloat(w.getAttribute('data-depth')) || 0.08;
-                    w.style.transform = 'translate3d(0, ' + (center * -depth) + 'px, 0)';
-                });
-                ticking = false;
-            }
-            window.addEventListener('scroll', function () {
-                if (!ticking) { ticking = true; requestAnimationFrame(apply); }
-            }, { passive: true });
-            apply();
-        })();
-    </script>
+<div id="wp-offline-banner" class="hidden fixed top-0 inset-x-0 z-50 text-center py-1.5 text-[13px] font-medium"
+     style="background: var(--tf-amber); color: #0a0b0c">
+    Offline — showing the pages that are already on this device
+</div>
 
-    {# Gentle reveal for dashboard sections #}
-    <script>
-        (function () {
-            var els = document.querySelectorAll('.tf-reveal');
-            if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('is-visible'); }); return; }
-            var io = new IntersectionObserver(function (entries) {
-                entries.forEach(function (en) {
-                    if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); }
-                });
-            }, { threshold: 0.08 });
-            els.forEach(function (e) { io.observe(e); });
-        })();
-    </script>
+<script>
+    function tfToggleSidebar() {
+        document.getElementById('tf-sidebar').classList.toggle('-translate-x-full');
+        document.getElementById('tf-sidebar-overlay').classList.toggle('hidden');
+    }
+</script>
 
-    <div id="wp-offline-banner" class="hidden fixed top-0 inset-x-0 z-50 bg-gradient-to-r from-amber-600 to-orange-600 text-white text-sm text-center py-1.5 shadow-lg">
-        You're offline — showing previously loaded pages only.
-    </div>
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', function () {
-                navigator.serviceWorker.register('/sw.js').catch(function (err) {
-                    console.warn('Service worker registration failed:', err);
-                });
+{# ---- service worker, install prompt, offline banner ---- #}
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/sw.js').catch(function (err) {
+                console.warn('Service worker registration failed:', err);
             });
-        }
-
-        // PWA install prompt — Chrome/Edge/Android fire this event when the
-        // app is installable (manifest + service worker + https all present).
-        // Safari/iOS doesn't support this event; there, "Add to Home Screen"
-        // via the Share menu is the only install path, which we can't
-        // trigger programmatically — the button simply won't appear there.
-        let wpDeferredInstallPrompt = null;
-        window.addEventListener('beforeinstallprompt', function (e) {
-            e.preventDefault();
-            wpDeferredInstallPrompt = e;
-            const btn = document.getElementById('wp-install-btn');
-            if (btn) btn.classList.remove('hidden');
         });
+    }
 
-        function wpInstallApp() {
-            if (!wpDeferredInstallPrompt) return;
-            wpDeferredInstallPrompt.prompt();
-            wpDeferredInstallPrompt.userChoice.finally(function () {
-                wpDeferredInstallPrompt = null;
-                const btn = document.getElementById('wp-install-btn');
-                if (btn) btn.classList.add('hidden');
-            });
-        }
+    // Chrome/Edge/Android fire beforeinstallprompt when the app qualifies as
+    // installable. Safari has no equivalent, so the button simply never shows.
+    let wpDeferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        wpDeferredInstallPrompt = e;
+        const btn = document.getElementById('wp-install-btn');
+        if (btn) btn.classList.remove('hidden');
+    });
 
-        window.addEventListener('appinstalled', function () {
+    function wpInstallApp() {
+        if (!wpDeferredInstallPrompt) return;
+        wpDeferredInstallPrompt.prompt();
+        wpDeferredInstallPrompt.userChoice.finally(function () {
+            wpDeferredInstallPrompt = null;
             const btn = document.getElementById('wp-install-btn');
             if (btn) btn.classList.add('hidden');
         });
+    }
 
-        function wpUpdateOfflineBanner() {
-            var banner = document.getElementById('wp-offline-banner');
-            if (!banner) return;
-            banner.classList.toggle('hidden', navigator.onLine);
-        }
-        window.addEventListener('online', wpUpdateOfflineBanner);
-        window.addEventListener('offline', wpUpdateOfflineBanner);
-        document.addEventListener('DOMContentLoaded', wpUpdateOfflineBanner);
-    </script>
+    window.addEventListener('appinstalled', function () {
+        const btn = document.getElementById('wp-install-btn');
+        if (btn) btn.classList.add('hidden');
+    });
 
-    {% if user.is_authenticated %}
-    {# Floating AI assistant widget — available on every page #}
-    <div id="wp-ai-widget" class="fixed bottom-5 right-5 z-40">
-        <button id="wp-ai-fab" type="button"
-            class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-[0_16px_32px_-10px_rgba(217,154,43,0.7)] flex items-center justify-center transition hover:scale-105"
-            title="Ask Winepress AI">
-            <span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
-        </button>
+    function wpUpdateOfflineBanner() {
+        var banner = document.getElementById('wp-offline-banner');
+        if (!banner) return;
+        banner.classList.toggle('hidden', navigator.onLine);
+    }
+    window.addEventListener('online', wpUpdateOfflineBanner);
+    window.addEventListener('offline', wpUpdateOfflineBanner);
+    document.addEventListener('DOMContentLoaded', wpUpdateOfflineBanner);
+</script>
 
-        <div id="wp-ai-panel" class="hidden absolute bottom-16 right-0 w-80 sm:w-96 tf-card flex flex-col h-[28rem] shadow-2xl overflow-hidden">
-            <div class="flex items-center justify-between px-4 py-3 border-b border-tf-border bg-tf-surface">
-                <p class="text-sm font-bold text-tf-white">Ask Winepress AI</p>
-                <button id="wp-ai-close" type="button" class="text-tf-muted hover:text-tf-white">
-                    <span class="material-symbols-outlined text-[20px]">close</span>
-                </button>
-            </div>
-            <div id="wp-ai-log" class="flex-1 overflow-y-auto p-3 space-y-2 text-sm">
-                <div class="flex justify-start">
-                    <div class="bg-tf-surface text-tf-white rounded-lg px-3 py-2 max-w-[85%] border border-tf-border">
-                        Hi! Ask me about tasks, events, inventory, or SOP — I'll only answer with what your account can already see.
-                    </div>
+{% if user.is_authenticated %}
+{# ---- assistant: docked, not floating over the work ---- #}
+<div id="wp-ai-widget" class="fixed bottom-5 right-5 z-40">
+    <button id="wp-ai-fab" type="button"
+            class="w-11 h-11 rounded-lg flex items-center justify-center transition-colors"
+            style="background: var(--tf-elevated); border: 1px solid var(--tf-line); color: var(--tf-white)"
+            title="Ask about tasks, gear or run sheets">
+        <span class="material-symbols-outlined" style="font-size: 20px">forum</span>
+    </button>
+
+    <div id="wp-ai-panel" class="hidden absolute bottom-14 right-0 w-80 sm:w-96 tf-card flex flex-col overflow-hidden"
+         style="height: 26rem">
+        <div class="flex items-center justify-between px-3 h-11 border-b border-tf-border">
+            <p class="text-[13px] font-medium text-tf-white">Ask the office</p>
+            <button id="wp-ai-close" type="button" class="text-tf-muted hover:text-tf-white transition-colors" aria-label="Close">
+                <span class="material-symbols-outlined" style="font-size: 17px">close</span>
+            </button>
+        </div>
+        <div id="wp-ai-log" class="flex-1 overflow-y-auto p-3 space-y-2 text-[13px]">
+            <div class="flex justify-start">
+                <div class="bg-tf-surface text-tf-white rounded-lg px-3 py-2 max-w-[85%] border border-tf-border">
+                    Ask about a task, a call time, a piece of gear or a procedure. Answers are limited to what your account can already open.
                 </div>
             </div>
-            <form id="wp-ai-form" class="border-t border-tf-border p-2 flex gap-2">
-                <input id="wp-ai-input" type="text" placeholder="Ask something..."
-                       class="tf-input flex-1 !py-2 text-sm">
-                <button type="submit" class="tf-btn-primary px-3 py-2 !rounded-lg">
-                    <span class="material-symbols-outlined text-[18px]">send</span>
-                </button>
-            </form>
         </div>
+        <form id="wp-ai-form" class="border-t border-tf-border p-2 flex gap-2">
+            <input id="wp-ai-input" type="text" placeholder="Ask a question"
+                   class="tf-input flex-1">
+            <button type="submit" class="tf-btn-ghost !px-2" aria-label="Send">
+                <span class="material-symbols-outlined" style="font-size: 16px">arrow_upward</span>
+            </button>
+        </form>
     </div>
-    <script>
+</div>
+<script>
+(function () {
+    function getCookie(name) {
+        const match = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+        return match ? match.pop() : '';
+    }
+    const csrftoken = getCookie('csrftoken');
+    const fab = document.getElementById('wp-ai-fab');
+    const panel = document.getElementById('wp-ai-panel');
+    const closeBtn = document.getElementById('wp-ai-close');
+    const log = document.getElementById('wp-ai-log');
+    const form = document.getElementById('wp-ai-form');
+    const input = document.getElementById('wp-ai-input');
+    let history = [];
+
+    fab.addEventListener('click', function () { panel.classList.toggle('hidden'); });
+    closeBtn.addEventListener('click', function () { panel.classList.add('hidden'); });
+
+    function addBubble(role, text) {
+        const wrap = document.createElement('div');
+        wrap.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+        const bubble = document.createElement('div');
+        bubble.className = role === 'user'
+            ? 'rounded-lg px-3 py-2 max-w-[85%] whitespace-pre-wrap bg-tf-gold text-[var(--tf-btn-text)]'
+            : 'bg-tf-surface text-tf-white rounded-lg px-3 py-2 max-w-[85%] whitespace-pre-wrap border border-tf-border';
+        bubble.textContent = text;
+        wrap.appendChild(bubble);
+        log.appendChild(wrap);
+        log.scrollTop = log.scrollHeight;
+        return bubble;
+    }
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const q = input.value.trim();
+        if (!q) return;
+        addBubble('user', q);
+        history.push({ role: 'user', content: q });
+        input.value = '';
+        const thinking = addBubble('assistant', 'Looking…');
+
+        fetch("{% url 'assistant:ask' %}", {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+            body: JSON.stringify({ question: q, history: history }),
+        })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+            thinking.textContent = data.ok ? data.answer : (data.error || 'That did not go through. Try again.');
+            if (data.ok) history.push({ role: 'assistant', content: data.answer });
+        })
+        .catch(function () {
+            thinking.textContent = 'No connection to the assistant.';
+        });
+    });
+})();
+</script>
+{% endif %}
+
+<script>
+    // ── push subscriptions ─────────────────────────────────────────
+    // The scheduler sends real phone alerts for call times and tasks.
     (function () {
+        if (!('serviceWorker' in navigator) || !('Notification' in window) || !('PushManager' in window)) {
+            var btn = document.getElementById('tf-push-toggle');
+            if (btn) btn.style.display = 'none';
+            return;
+        }
+
+        var VAPID_KEY = '{{ vapid_public_key|escapejs }}';
+        if (!VAPID_KEY) {
+            var btn = document.getElementById('tf-push-toggle');
+            if (btn) btn.style.display = 'none';
+            return;
+        }
+
+        function urlBase64ToUint8Array(base64String) {
+            var padding = '='.repeat((4 - base64String.length % 4) % 4);
+            var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+            var rawData = window.atob(base64);
+            var outputArray = new Uint8Array(rawData.length);
+            for (var i = 0; i < rawData.length; ++i) {
+                outputArray[i] = rawData.charCodeAt(i);
+            }
+            return outputArray;
+        }
+
         function getCookie(name) {
-            const match = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+            var match = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
             return match ? match.pop() : '';
         }
-        const csrftoken = getCookie('csrftoken');
-        const fab = document.getElementById('wp-ai-fab');
-        const panel = document.getElementById('wp-ai-panel');
-        const closeBtn = document.getElementById('wp-ai-close');
-        const log = document.getElementById('wp-ai-log');
-        const form = document.getElementById('wp-ai-form');
-        const input = document.getElementById('wp-ai-input');
-        let history = [];
 
-        fab.addEventListener('click', function () { panel.classList.toggle('hidden'); });
-        closeBtn.addEventListener('click', function () { panel.classList.add('hidden'); });
-
-        function addBubble(role, text) {
-            const wrap = document.createElement('div');
-            wrap.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
-            const bubble = document.createElement('div');
-            bubble.className = role === 'user'
-                ? 'bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-lg px-3 py-2 max-w-[85%] whitespace-pre-wrap'
-                : 'bg-tf-surface text-tf-white rounded-lg px-3 py-2 max-w-[85%] whitespace-pre-wrap border border-tf-border';
-            bubble.textContent = text;
-            wrap.appendChild(bubble);
-            log.appendChild(wrap);
-            log.scrollTop = log.scrollHeight;
-            return bubble;
+        function updatePushIcon() {
+            var icon = document.getElementById('tf-push-icon');
+            if (!icon) return;
+            if (Notification.permission === 'granted') {
+                icon.textContent = 'notifications_active';
+                icon.parentElement.title = 'Phone alerts on — click to turn off';
+            } else {
+                icon.textContent = 'notifications_off';
+                icon.parentElement.title = 'Turn on phone alerts';
+            }
         }
 
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-            const q = input.value.trim();
-            if (!q) return;
-            addBubble('user', q);
-            history.push({ role: 'user', content: q });
-            input.value = '';
-            const thinking = addBubble('assistant', 'Thinking...');
+        if ('Notification' in window) {
+            updatePushIcon();
+        }
 
-            fetch("{% url 'assistant:ask' %}", {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
-                body: JSON.stringify({ question: q, history: history }),
-            })
-            .then(function (res) { return res.json(); })
-            .then(function (data) {
-                thinking.textContent = data.ok ? data.answer : (data.error || 'Something went wrong.');
-                if (data.ok) history.push({ role: 'assistant', content: data.answer });
-            })
-            .catch(function () {
-                thinking.textContent = 'Network error — could not reach the assistant.';
-            });
-        });
-    })();
-    </script>
-    {% endif %}
-    <script>
-        // ── Web Push subscription manager ──────────────────────────
-        // Requests notification permission and subscribes to Web Push.
-        // The subscription is stored server-side so the scheduler can
-        // send real-time phone alerts (event reminders, task alerts).
-        (function () {
-            if (!('serviceWorker' in navigator) || !('Notification' in window) || !('PushManager' in window)) {
-                var btn = document.getElementById('tf-push-toggle');
-                if (btn) btn.style.display = 'none';
+        window.tfTogglePush = async function () {
+            if (!('Notification' in window)) {
+                alert('This browser does not support push notifications.');
                 return;
             }
 
-            var VAPID_KEY = '{{ vapid_public_key|escapejs }}';
-            if (!VAPID_KEY) {
-                var btn = document.getElementById('tf-push-toggle');
-                if (btn) btn.style.display = 'none';
-                return;
-            }
-
-            function urlBase64ToUint8Array(base64String) {
-                var padding = '='.repeat((4 - base64String.length % 4) % 4);
-                var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-                var rawData = window.atob(base64);
-                var outputArray = new Uint8Array(rawData.length);
-                for (var i = 0; i < rawData.length; ++i) {
-                    outputArray[i] = rawData.charCodeAt(i);
-                }
-                return outputArray;
-            }
-
-            function getCookie(name) {
-                var match = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
-                return match ? match.pop() : '';
-            }
-
-            function updatePushIcon() {
-                var icon = document.getElementById('tf-push-icon');
-                if (!icon) return;
-                if (Notification.permission === 'granted') {
-                    icon.textContent = 'notifications_active';
-                    icon.parentElement.title = 'Phone alerts ON — tap to disable';
-                } else {
-                    icon.textContent = 'notifications_off';
-                    icon.parentElement.title = 'Enable phone alerts';
-                }
-            }
-
-            // Check current state on load
-            if ('Notification' in window) {
+            var permission = await Notification.requestPermission();
+            if (permission !== 'granted') {
+                alert('Notifications are blocked. Allow them in the browser settings to get call times.');
                 updatePushIcon();
+                return;
             }
 
-            window.tfTogglePush = async function () {
-                if (!('Notification' in window)) {
-                    alert('Your browser does not support push notifications.');
-                    return;
-                }
+            try {
+                var reg = await navigator.serviceWorker.ready;
+                var existing = await reg.pushManager.getSubscription();
 
-                var permission = await Notification.requestPermission();
-                if (permission !== 'granted') {
-                    alert('Notification permission denied. Please allow notifications in your browser settings.');
-                    updatePushIcon();
-                    return;
-                }
-
-                try {
-                    var reg = await navigator.serviceWorker.ready;
-                    var existing = await reg.pushManager.getSubscription();
-
-                    if (existing) {
-                        // Already subscribed — unsubscribe
-                        await existing.unsubscribe();
-                        var csrftoken = getCookie('csrftoken');
-                        await fetch('{% url "tasks:push_unsubscribe" %}', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-CSRFToken': csrftoken,
-                            },
-                            body: JSON.stringify({ endpoint: existing.endpoint }),
-                        });
-                        updatePushIcon();
-                        return;
-                    }
-
-                    // Subscribe
-                    var applicationServerKey = urlBase64ToUint8Array(VAPID_KEY);
-                    var subscription = await reg.pushManager.subscribe({
-                        userVisibleOnly: true,
-                        applicationServerKey: applicationServerKey,
-                    });
-
-                    // Send subscription to server
+                if (existing) {
+                    await existing.unsubscribe();
                     var csrftoken = getCookie('csrftoken');
-                    var resp = await fetch('{% url "tasks:push_subscribe" %}', {
+                    await fetch('{% url "tasks:push_unsubscribe" %}', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
                             'X-CSRFToken': csrftoken,
                         },
-                        body: JSON.stringify(subscription.toJSON()),
+                        body: JSON.stringify({ endpoint: existing.endpoint }),
                     });
-
-                    if (resp.ok) {
-                        updatePushIcon();
-                        // Show a test notification via the service worker
-                        reg.showNotification('Winepress', {
-                            body: 'Phone alerts are now ON! You\'ll get notified about events and tasks.',
-                            icon: '/static/icons/icon-192.png?v=4',
-                            badge: '/static/icons/favicon.png?v=4',
-                            vibrate: [200, 100, 200],
-                        });
-                    }
-                } catch (err) {
-                    console.error('Push subscription failed:', err);
-                    alert('Could not enable push notifications: ' + err.message);
+                    updatePushIcon();
+                    return;
                 }
-            };
 
-            // Handle messages from service worker (badge updates)
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.addEventListener('message', function (event) {
-                    if (event.data && event.data.type === 'PUSH_RECEIVED') {
-                        // Could update badge count here if needed
-                    }
+                var applicationServerKey = urlBase64ToUint8Array(VAPID_KEY);
+                var subscription = await reg.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: applicationServerKey,
                 });
-            }
-        })();
-    </script>
 
-    <!-- PWA Install Banner -->
-    <div id="pwa-install-banner" class="fixed bottom-0 left-0 right-0 z-50 hidden" style="padding: env(safe-area-inset-bottom, 0) 16px 16px;">
-        <div class="max-w-lg mx-auto bg-[var(--tf-charcoal)] backdrop-blur-xl border border-tf-border rounded-2xl p-4 shadow-2xl flex items-center gap-3">
-            <img src="{% static 'icons/icon-192.png' %}?v=4" alt="" class="w-10 h-10 rounded-xl flex-shrink-0">
-            <div class="flex-1 min-w-0">
-                <p class="text-sm font-semibold text-tf-white">Install Winepress</p>
-                <p class="text-xs text-tf-muted truncate">Add to home screen for the full app experience</p>
-            </div>
-            <button id="pwa-install-btn" class="text-xs font-bold text-tf-gold hover:text-tf-gold-light transition px-3 py-2 rounded-lg hover:bg-tf-surface">Install</button>
-            <button id="pwa-dismiss-btn" class="text-tf-muted hover:text-tf-white transition p-1" aria-label="Dismiss">
-                <span class="material-symbols-outlined text-[18px]">close</span>
-            </button>
-        </div>
-    </div>
-
-    <script>
-        /* ── PWA Install Prompt ──────────────────────────────────────
-           Captures the browser's beforeinstallprompt event and shows a
-           custom install banner. Works on Android / Chrome / Edge.
-           iOS Safari lacks this API — it shows a manual "Share → Add to
-           Home Screen" hint instead.
-           ─────────────────────────────────────────────────────────── */
-        (function () {
-            var deferredPrompt = null;
-            var banner = document.getElementById('pwa-install-banner');
-            var installBtn = document.getElementById('pwa-install-btn');
-            var dismissBtn = document.getElementById('pwa-dismiss-btn');
-            if (!banner || !installBtn || !dismissBtn) return;
-
-            // Don't show if already installed (standalone)
-            if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
-                return;
-            }
-
-            // Don't show if user dismissed recently (24h cooldown)
-            try {
-                var dismissed = parseInt(localStorage.getItem('pwa-dismissed') || '0', 10);
-                if (Date.now() - dismissed < 86400000) return;
-            } catch (e) {}
-
-            window.addEventListener('beforeinstallprompt', function (e) {
-                e.preventDefault();
-                deferredPrompt = e;
-                banner.classList.remove('hidden');
-            });
-
-            installBtn.addEventListener('click', function () {
-                if (!deferredPrompt) return;
-                deferredPrompt.prompt();
-                deferredPrompt.userChoice.then(function (choice) {
-                    deferredPrompt = null;
-                    banner.classList.add('hidden');
+                var csrftoken = getCookie('csrftoken');
+                var resp = await fetch('{% url "tasks:push_subscribe" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken,
+                    },
+                    body: JSON.stringify(subscription.toJSON()),
                 });
-            });
 
-            dismissBtn.addEventListener('click', function () {
-                banner.classList.add('hidden');
-                try { localStorage.setItem('pwa-dismissed', Date.now().toString()); } catch (e) {}
-            });
-
-            window.addEventListener('appinstalled', function () {
-                banner.classList.add('hidden');
-                deferredPrompt = null;
-            });
-        })();
-    </script>
-
-    <script>
-        function tfConfirm(message, onConfirm) {
-            const overlay = document.getElementById('tf-confirm-overlay');
-            const messageEl = document.getElementById('tf-confirm-message');
-            const okBtn = document.getElementById('tf-confirm-ok');
-            const cancelBtn = document.getElementById('tf-confirm-cancel');
-
-            messageEl.textContent = message;
-            overlay.classList.remove('hidden');
-
-            function cleanup() {
-                overlay.classList.add('hidden');
-                okBtn.removeEventListener('click', handleOk);
-                cancelBtn.removeEventListener('click', handleCancel);
-                overlay.removeEventListener('click', handleOverlayClick);
+                if (resp.ok) {
+                    updatePushIcon();
+                    reg.showNotification('Winepress', {
+                        body: 'Phone alerts are on. Call times will arrive here.',
+                        icon: '/static/icons/icon-192.png?v=5',
+                        badge: '/static/icons/favicon.png?v=5',
+                        vibrate: [200, 100, 200],
+                    });
+                }
+            } catch (err) {
+                console.error('Push subscription failed:', err);
+                alert('Could not turn on push notifications: ' + err.message);
             }
-            function handleOk() { cleanup(); onConfirm(); }
-            function handleCancel() { cleanup(); }
-            function handleOverlayClick(e) { if (e.target === overlay) cleanup(); }
+        };
 
-            okBtn.addEventListener('click', handleOk);
-            cancelBtn.addEventListener('click', handleCancel);
-            overlay.addEventListener('click', handleOverlayClick);
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.addEventListener('message', function (event) {
+                if (event.data && event.data.type === 'PUSH_RECEIVED') {
+                    // room for a badge counter
+                }
+            });
         }
-    </script>
+    })();
+</script>
+
+{# ---- install banner ---- #}
+<div id="pwa-install-banner" class="fixed bottom-0 inset-x-0 z-50 hidden"
+     style="padding: 0 16px calc(16px + env(safe-area-inset-bottom, 0px))">
+    <div class="tf-card max-w-md mx-auto p-3 flex items-center gap-3" style="background: var(--tf-elevated)">
+        <img src="{% static 'icons/icon-192.png' %}?v=5" alt="" class="w-9 h-9 rounded-lg flex-shrink-0">
+        <div class="flex-1 min-w-0">
+            <p class="text-[13px] font-medium text-tf-white">Install Winepress</p>
+            <p class="text-xs text-tf-muted truncate">Add to the home screen, opens like an app</p>
+        </div>
+        <button id="pwa-install-btn" class="tf-btn-primary">Install</button>
+        <button id="pwa-dismiss-btn" class="text-tf-muted hover:text-tf-white transition-colors p-1" aria-label="Dismiss">
+            <span class="material-symbols-outlined" style="font-size: 16px">close</span>
+        </button>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var deferredPrompt = null;
+        var banner = document.getElementById('pwa-install-banner');
+        var installBtn = document.getElementById('pwa-install-btn');
+        var dismissBtn = document.getElementById('pwa-dismiss-btn');
+        if (!banner || !installBtn || !dismissBtn) return;
+
+        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+            return;
+        }
+
+        try {
+            var dismissed = parseInt(localStorage.getItem('pwa-dismissed') || '0', 10);
+            if (Date.now() - dismissed < 86400000) return;
+        } catch (e) {}
+
+        window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            deferredPrompt = e;
+            banner.classList.remove('hidden');
+        });
+
+        installBtn.addEventListener('click', function () {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(function () {
+                deferredPrompt = null;
+                banner.classList.add('hidden');
+            });
+        });
+
+        dismissBtn.addEventListener('click', function () {
+            banner.classList.add('hidden');
+            try { localStorage.setItem('pwa-dismissed', Date.now().toString()); } catch (e) {}
+        });
+
+        window.addEventListener('appinstalled', function () {
+            banner.classList.add('hidden');
+            deferredPrompt = null;
+        });
+    })();
+</script>
+
+<script>
+    function tfConfirm(message, onConfirm) {
+        const overlay = document.getElementById('tf-confirm-overlay');
+        const messageEl = document.getElementById('tf-confirm-message');
+        const okBtn = document.getElementById('tf-confirm-ok');
+        const cancelBtn = document.getElementById('tf-confirm-cancel');
+
+        messageEl.textContent = message;
+        overlay.classList.remove('hidden');
+
+        function cleanup() {
+            overlay.classList.add('hidden');
+            okBtn.removeEventListener('click', handleOk);
+            cancelBtn.removeEventListener('click', handleCancel);
+            overlay.removeEventListener('click', handleOverlayClick);
+        }
+        function handleOk() { cleanup(); onConfirm(); }
+        function handleCancel() { cleanup(); }
+        function handleOverlayClick(e) { if (e.target === overlay) cleanup(); }
+
+        okBtn.addEventListener('click', handleOk);
+        cancelBtn.addEventListener('click', handleCancel);
+        overlay.addEventListener('click', handleOverlayClick);
+    }
+</script>
+
+<script src="{% static 'js/tf-ui.js' %}?v=3" defer></script>
 </body>
 </html>

@@ -1,31 +1,42 @@
 {% extends 'base.html' %}
-{% block title %}Scan for {{ audit.title }} — The Winepress{% endblock %}
+{% block title %}Scan · {{ audit.title }}{% endblock %}
 
 {% block extra_head %}
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 {% endblock %}
 
 {% block content %}
-<div class="max-w-md">
-    <a href="{% url 'inventory:audit_detail' audit_id=audit.id %}" class="text-xs text-tf-muted hover:text-tf-gold transition">&larr; Back to {{ audit.title }}</a>
-    <h1 class="font-display text-2xl font-bold text-tf-white mt-2 mb-1">Scan to Add</h1>
-    <p class="text-tf-muted text-sm mb-6">Each scan adds — or updates — a row on <span class="text-tf-gold font-semibold">{{ audit.title }}</span>.</p>
+<div class="tf-page-head">
+    <div>
+        <h1>Scan to add</h1>
+        <span class="tf-eyebrow">{{ audit.title }}</span>
+    </div>
+    <div class="tf-page-actions">
+        <a href="{% url 'inventory:audit_detail' audit_id=audit.id %}" class="tf-btn-ghost">Sheet</a>
+    </div>
+</div>
 
-    <div class="tf-card p-4 mb-4">
-        <div id="qr-reader" class="rounded-lg overflow-hidden"></div>
-        <p id="qr-reader-status" class="text-xs text-tf-muted text-center mt-3">Requesting camera access…</p>
+<div class="tf-form">
+    <p class="text-[14px] leading-relaxed text-tf-muted mb-6 max-w-[52ch]">
+        Each scan adds a row to this sheet, or updates the row already there for that item.
+    </p>
+
+    <div class="mb-6">
+        <div id="qr-reader" style="border: 1px solid var(--tf-border); border-radius: var(--r-card); overflow: hidden; background: var(--tf-surface); min-height: 240px"></div>
+        <p id="qr-reader-status" class="text-[11.5px] text-tf-muted mt-2">Requesting camera access…</p>
     </div>
 
-    <div class="tf-card p-5">
-        <form method="get" action="{% url 'inventory:audit_scan_result' audit_id=audit.id %}" class="space-y-3">
-            <label class="block text-sm text-tf-muted font-medium">{{ manual_form.code.label }}</label>
+    <form method="get" action="{% url 'inventory:audit_scan_result' audit_id=audit.id %}">
+        <div class="tf-field">
+            <label for="{{ manual_form.code.id_for_label }}">{{ manual_form.code.label }}</label>
             {{ manual_form.code }}
-            <button type="submit" class="w-full tf-btn-primary justify-center !py-2 text-sm">
-                <span class="material-symbols-outlined text-[16px]">search</span> Look up code
-            </button>
-        </form>
-        <p class="text-xs text-tf-muted mt-3">No camera? Type the item's code (printed under its QR label) instead.</p>
-    </div>
+            <p class="tf-help">No camera? Type the code printed under the item's label.</p>
+        </div>
+
+        <div class="tf-form-actions" style="border-top: 0; padding-top: 0">
+            <button type="submit" class="tf-btn-primary">Look up code</button>
+        </div>
+    </form>
 </div>
 
 <script>

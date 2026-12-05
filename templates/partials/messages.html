@@ -1,13 +1,13 @@
 {% if messages %}
-<div class="space-y-2 mb-4 w-full max-w-2xl mx-auto">
+<div class="mb-4 space-y-1.5">
     {% for message in messages %}
-        <div class="rounded-md border px-4 py-3 text-sm
-            {% if message.tags == 'success' %} border-tf-gold/40 bg-tf-gold/10 text-tf-gold
-            {% elif message.tags == 'error' %} border-red-500/40 bg-red-500/10 text-tf-red
-            {% else %} border-tf-border bg-tf-surface text-tf-muted
-            {% endif %}">
-            {{ message }}
-        </div>
+    {% comment %}
+        The tag picks a class; the colour lives in winepress.css, because a Django
+        if-tag inside a style attribute is not CSS the editor can parse.
+    {% endcomment %}
+    <div class="tf-notice{% if message.tags == 'error' %} is-error{% elif message.tags == 'success' %} is-success{% elif message.tags == 'warning' %} is-warning{% endif %}">
+        <span class="min-w-0">{{ message }}</span>
+    </div>
     {% endfor %}
 </div>
 {% endif %}

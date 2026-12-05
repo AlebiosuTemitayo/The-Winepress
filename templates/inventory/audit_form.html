@@ -1,47 +1,52 @@
 {% extends 'base.html' %}
-{% block title %}New Inventory Sheet — The Winepress{% endblock %}
+{% block title %}New sheet · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-lg">
-    <a href="{% url 'inventory:audit_list' %}" class="text-xs text-tf-muted hover:text-tf-gold transition">&larr; Back to sheets</a>
-    <h1 class="font-display text-2xl font-bold text-tf-white mt-2 mb-6">Start an Inventory Sheet</h1>
-
-    <div class="tf-card p-6">
-        <form method="post" class="space-y-4">
-            {% csrf_token %}
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Title</label>
-                {{ form.title }}
-                {% for error in form.title.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Date</label>
-                    {{ form.date }}
-                    {% for error in form.date.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-                </div>
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Location</label>
-                    {{ form.location }}
-                </div>
-            </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Taken by</label>
-                {{ form.taken_by_name }}
-                {% for error in form.taken_by_name.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-            </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Description</label>
-                {{ form.description }}
-            </div>
-
-            <div class="flex items-center gap-3 pt-2">
-                <button type="submit" class="tf-btn-primary">
-                    <span class="material-symbols-outlined text-[17px]">playlist_add</span> Start sheet
-                </button>
-                <a href="{% url 'inventory:audit_list' %}" class="text-sm text-tf-muted hover:text-tf-gold transition">Cancel</a>
-            </div>
-        </form>
+<div class="tf-page-head">
+    <div>
+        <h1>New inventory sheet</h1>
+        <span class="tf-eyebrow">Gear register</span>
+    </div>
+    <div class="tf-page-actions">
+        <a href="{% url 'inventory:audit_list' %}" class="tf-btn-ghost">Sheets</a>
     </div>
 </div>
+
+<form method="post" class="tf-form">
+    {% csrf_token %}
+
+    <div class="tf-field">
+        <label for="id_title">Title</label>
+        {{ form.title }}
+        {% for error in form.title.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+    </div>
+
+    <div class="tf-form-row">
+        <div class="tf-field">
+            <label for="id_date">Date</label>
+            {{ form.date }}
+            {% for error in form.date.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="tf-field">
+            <label for="id_location">Location</label>
+            {{ form.location }}
+        </div>
+    </div>
+
+    <div class="tf-field">
+        <label for="id_taken_by_name">Taken by</label>
+        {{ form.taken_by_name }}
+        {% for error in form.taken_by_name.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+    </div>
+
+    <div class="tf-field">
+        <label for="id_description">Description</label>
+        {{ form.description }}
+    </div>
+
+    <div class="tf-form-actions">
+        <button type="submit" class="tf-btn-primary">Start sheet</button>
+        <a href="{% url 'inventory:audit_list' %}" class="tf-btn-ghost">Cancel</a>
+    </div>
+</form>
 {% endblock %}

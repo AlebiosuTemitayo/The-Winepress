@@ -1,44 +1,40 @@
 {% extends 'base.html' %}
-{% block title %}Delete Item — The Winepress{% endblock %}
+{% block title %}Delete item · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-md">
-    <div class="tf-card p-6">
-        {% if has_history %}
-        <div class="flex items-center gap-3 mb-3">
-            <span class="w-11 h-11 rounded-xl bg-amber-400/18 border border-amber-500/30 flex items-center justify-center text-tf-amber">
-                <span class="material-symbols-outlined text-[22px]" style="font-variation-settings:'FILL' 1;">lock</span>
-            </span>
-            <h1 class="font-display text-lg font-semibold text-tf-white">Can't delete this item</h1>
-        </div>
-        <p class="text-sm text-tf-muted mb-5 leading-relaxed">
-            "<span class="text-tf-white font-medium">{{ item.name }}</span>" has activity history (checked out, used on an event, etc.), so it can't be deleted —
-            this keeps the inventory history record intact. If it's no longer usable, edit it and mark it Lost or Damaged instead.
-        </p>
-        <a href="{% url 'inventory:inventory_detail' item_id=item.id %}" class="text-sm text-tf-gold hover:text-amber-800 transition font-medium">
-            Back to item
-        </a>
-        {% else %}
-        <div class="flex items-center gap-3 mb-3">
-            <span class="w-11 h-11 rounded-xl bg-red-500/12 border border-red-500/30 flex items-center justify-center text-tf-red">
-                <span class="material-symbols-outlined text-[22px]" style="font-variation-settings:'FILL' 1;">delete</span>
-            </span>
-            <h1 class="font-display text-lg font-semibold text-tf-white">Delete this item?</h1>
-        </div>
-        <p class="text-sm text-tf-muted mb-5 leading-relaxed">
-            "<span class="text-tf-white font-medium">{{ item.name }}</span>" has no activity history yet, so it can be safely deleted. This can't be undone.
-        </p>
-        <form method="post" class="flex items-center gap-2">
-            {% csrf_token %}
-            <button type="submit"
-                class="inline-flex items-center gap-1.5 border border-red-500/40 text-tf-red hover:bg-red-500/10 text-sm font-medium px-4 py-2 rounded-lg transition">
-                <span class="material-symbols-outlined text-[16px]">delete_forever</span> Yes, delete it
-            </button>
-            <a href="{% url 'inventory:inventory_detail' item_id=item.id %}" class="text-sm text-tf-muted hover:text-tf-gold transition px-2">
-                Cancel
-            </a>
-        </form>
-        {% endif %}
+{% if has_history %}
+<div class="tf-page-head">
+    <div>
+        <h1>This item stays</h1>
+        <span class="tf-eyebrow">{{ item.name }} · has history</span>
     </div>
 </div>
+
+<div class="tf-form">
+    <p class="text-[14px] leading-relaxed text-tf-muted mb-6 max-w-[56ch]">
+        {{ item.name }} has been out, on a service or moved between hands, so deleting it would leave a hole in the gear history.
+        If it is no longer usable, edit it and set it to Lost or Damaged instead.
+    </p>
+    <a href="{% url 'inventory:inventory_detail' item_id=item.id %}" class="tf-btn-primary">Back to item</a>
+</div>
+{% else %}
+<div class="tf-page-head">
+    <div>
+        <h1>Delete this item</h1>
+        <span class="tf-eyebrow">{{ item.name }}</span>
+    </div>
+</div>
+
+<div class="tf-form">
+    <p class="text-[14px] leading-relaxed text-tf-muted mb-6 max-w-[54ch]">
+        This item has no history behind it, so nothing is lost by removing it. This cannot be undone.
+    </p>
+
+    <form method="post" class="tf-form-actions">
+        {% csrf_token %}
+        <button type="submit" class="tf-btn-primary">Delete item</button>
+        <a href="{% url 'inventory:inventory_detail' item_id=item.id %}" class="tf-btn-ghost">Keep it</a>
+    </form>
+</div>
+{% endif %}
 {% endblock %}

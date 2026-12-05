@@ -1,85 +1,88 @@
 {% extends 'base.html' %}
-{% block title %}{{ audit.title }} — The Winepress{% endblock %}
+{% block title %}{{ audit.title }} · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-4xl">
-    <a href="{% url 'inventory:audit_list' %}" class="text-xs text-tf-muted hover:text-tf-gold transition">&larr; Back to sheets</a>
-
-    <div class="flex items-start justify-between gap-4 mt-2 mb-6 flex-wrap">
-        <div>
-            <h1 class="font-display text-2xl font-bold text-tf-white mb-1">{{ audit.title }}</h1>
-            <p class="text-sm text-tf-muted">
-                {{ audit.date|date:"l, M j, Y" }}{% if audit.location %} · {{ audit.location }}{% endif %} · Taken by {{ audit.taken_by_name }}
-            </p>
-            {% if audit.description %}<p class="text-sm text-tf-muted mt-1">{{ audit.description }}</p>{% endif %}
-        </div>
-        <div class="flex items-center gap-2">
-            <a href="{% url 'inventory:audit_scan' audit_id=audit.id %}" class="tf-btn-primary !py-2 text-sm">
-                <span class="material-symbols-outlined text-[16px]">qr_code_scanner</span> Scan to Add
-            </a>
-            <a href="{% url 'inventory:audit_download' audit_id=audit.id %}" class="tf-btn-ghost !py-2 text-sm">
-                <span class="material-symbols-outlined text-[16px]">download</span> Download CSV
-            </a>
-        </div>
+<div class="tf-page-head">
+    <div>
+        <h1>{{ audit.title }}</h1>
+        <span class="tf-eyebrow">
+            {{ audit.date|date:"j M Y" }}{% if audit.location %} · {{ audit.location }}{% endif %} · Taken by {{ audit.taken_by_name }}
+        </span>
     </div>
-
-    <div class="tf-card overflow-hidden mb-6">
-        <table class="tf-table">
-            <thead>
-                <tr>
-                    <th class="w-12">S/N</th>
-                    <th>Equipment</th>
-                    <th class="w-40">State</th>
-                    <th>Description</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-tf-border">
-                {% for row in rows %}
-                <tr>
-                    <td class="text-tf-muted">{{ forloop.counter }}</td>
-                    <td class="text-tf-white font-medium">{{ row.equipment_name }}</td>
-                    <td>
-                        <span class="tf-pill {% if row.state == 'good' %}tf-pill-green{% else %}tf-pill-red{% endif %}"><span class="dot"></span>{{ row.get_state_display }}</span>
-                    </td>
-                    <td class="text-tf-muted">{{ row.description|default:"—" }}</td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="4" class="px-4 py-8 text-center text-tf-muted">
-                        No rows yet — scan an item's QR code or add one manually below to get started.
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-
-    <div class="tf-card p-5">
-        <h2 class="tf-section-title mb-4">Add a row manually</h2>
-        <form method="post" action="{% url 'inventory:audit_add_row' audit_id=audit.id %}" class="grid sm:grid-cols-4 gap-3 items-start">
-            {% csrf_token %}
-            <div>
-                <label class="block text-xs text-tf-muted mb-1 font-medium">From catalog</label>
-                {{ row_form.item }}
-            </div>
-            <div>
-                <label class="block text-xs text-tf-muted mb-1 font-medium">Or type a name</label>
-                {{ row_form.equipment_name }}
-            </div>
-            <div>
-                <label class="block text-xs text-tf-muted mb-1 font-medium">State</label>
-                {{ row_form.state }}
-            </div>
-            <div>
-                <label class="block text-xs text-tf-muted mb-1 font-medium">Description <span class="text-tf-red">*if not Good</span></label>
-                {{ row_form.description }}
-            </div>
-            <div class="sm:col-span-4">
-                <button type="submit" class="tf-btn-primary !py-2 text-sm">
-                    <span class="material-symbols-outlined text-[15px]">add</span> Add row
-                </button>
-            </div>
-        </form>
+    <div class="tf-page-actions">
+        <a href="{% url 'inventory:audit_download' audit_id=audit.id %}" class="tf-btn-ghost">Download CSV</a>
+        <a href="{% url 'inventory:audit_scan' audit_id=audit.id %}" class="tf-btn-primary">Scan to add</a>
     </div>
 </div>
+
+{% if audit.description %}
+<p class="text-[14px] leading-relaxed text-tf-muted max-w-[62ch] mb-8">{{ audit.description }}</p>
+{% endif %}
+
+<section class="tf-sheet">
+    <h2>{{ rows|length }} row{{ rows|length|pluralize }}</h2>
+
+    <table class="tf-table">
+        <thead>
+            <tr>
+                <th style="width: 3rem">S/N</th>
+                <th>Equipment</th>
+                <th style="width: 9rem">State</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr>
+                <td class="tabular-nums text-tf-muted">{{ forloop.counter }}</td>
+                <td class="text-tf-white">{{ row.equipment_name }}</td>
+                <td>
+                    <span class="tf-state {% if row.state == 'good' %}tf-state-ok{% else %}tf-state-warn{% endif %}">{{ row.get_state_display }}</span>
+                </td>
+                <td class="text-tf-muted">{{ row.description|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="text-tf-muted py-4">No rows yet. Scan an item's tag, or add one by hand below.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="tf-sheet">
+    <h2>Add a row by hand</h2>
+
+    <form method="post" action="{% url 'inventory:audit_add_row' audit_id=audit.id %}" class="tf-form">
+        {% csrf_token %}
+
+        <div class="tf-form-row">
+            <div class="tf-field">
+                <label for="id_item">From the register</label>
+                {{ row_form.item }}
+            </div>
+            <div class="tf-field">
+                <label for="id_equipment_name">Or type a name</label>
+                {{ row_form.equipment_name }}
+            </div>
+        </div>
+
+        <div class="tf-form-row">
+            <div class="tf-field">
+                <label for="id_state">State</label>
+                {{ row_form.state }}
+            </div>
+            <div class="tf-field">
+                <label for="id_description">Description</label>
+                {{ row_form.description }}
+                <p class="tf-help">Required when the state is anything but good.</p>
+            </div>
+        </div>
+
+        <div class="tf-form-actions">
+            <button type="submit" class="tf-btn-primary">Add row</button>
+            <a href="{% url 'inventory:audit_list' %}" class="tf-btn-ghost">Done</a>
+        </div>
+    </form>
+</section>
 {% endblock %}

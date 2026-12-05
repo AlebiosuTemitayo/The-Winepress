@@ -1,24 +1,26 @@
 {% extends 'base.html' %}
-{% block title %}Ask AI — The Winepress{% endblock %}
+{% block title %}Assistant · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-3xl mx-auto">
-    <h1 class="text-2xl font-bold text-tf-white mb-1">Ask The Winepress AI</h1>
-    <p class="text-tf-muted text-sm mb-6">
-        Ask about tasks, events, inventory, or SOP. Answers are limited to what your account can already see in the app.
-    </p>
-
-    <div class="bg-tf-charcoal border border-tf-border rounded-xl flex flex-col h-[65vh]">
-        <div id="wp-ai-page-log" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
-        <form id="wp-ai-page-form" class="border-t border-tf-border p-3 flex gap-2">
-            <input id="wp-ai-page-input" type="text" placeholder="e.g. What tasks are overdue?"
-                   class="flex-1 bg-tf-surface border border-tf-border rounded-lg px-3 py-2 text-sm text-tf-white placeholder-tf-muted focus:outline-none focus:ring-2 focus:ring-tf-gold">
-            <button type="submit"
-                class="bg-tf-gold hover:bg-tf-gold-light text-white text-sm font-medium px-4 py-2 rounded-lg transition">
-                Ask
-            </button>
-        </form>
+<div class="tf-page-head">
+    <div>
+        <h1>Assistant</h1>
+        <span class="tf-eyebrow">Answers from what your account can already see</span>
     </div>
+</div>
+
+<div class="max-w-[46rem] border border-tf-border rounded-[var(--r-panel)] overflow-hidden flex flex-col h-[62vh] min-h-[380px]">
+    <div id="wp-ai-page-log" class="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-3">
+        <p class="wp-ai-hint text-[12.5px] leading-relaxed text-tf-muted max-w-[52ch]">
+            Ask about the board, the schedule, the cage or a procedure. It answers from what your account can already see — nothing wider.
+        </p>
+    </div>
+
+    <form id="wp-ai-page-form" class="flex items-center gap-2 px-4 py-3 border-t border-tf-border">
+        <input id="wp-ai-page-input" type="text" placeholder="What gear is out, and with whom?"
+               class="flex-1">
+        <button type="submit" class="tf-btn-primary">Ask</button>
+    </form>
 </div>
 
 <script>
@@ -38,8 +40,8 @@
         wrap.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
         const bubble = document.createElement('div');
         bubble.className = role === 'user'
-            ? 'bg-tf-gold text-white rounded-lg px-3 py-2 text-sm max-w-[80%] whitespace-pre-wrap'
-            : 'bg-tf-surface text-tf-white rounded-lg px-3 py-2 text-sm max-w-[80%] whitespace-pre-wrap';
+            ? 'bg-tf-gold text-[var(--tf-btn-text)] rounded-[10px] px-3 py-2 text-[13px] max-w-[80%] whitespace-pre-wrap'
+            : 'bg-tf-surface text-tf-white border border-tf-border rounded-[10px] px-3 py-2 text-[13px] max-w-[80%] whitespace-pre-wrap';
         bubble.textContent = text;
         wrap.appendChild(bubble);
         log.appendChild(wrap);
@@ -51,10 +53,13 @@
         e.preventDefault();
         const q = input.value.trim();
         if (!q) return;
+        // the opening hint describes the empty state, so it goes on first use
+        const hint = log.querySelector('.wp-ai-hint');
+        if (hint) hint.remove();
         addBubble('user', q);
         history.push({ role: 'user', content: q });
         input.value = '';
-        const thinking = addBubble('assistant', 'Thinking...');
+        const thinking = addBubble('assistant', 'Reading the record…');
 
         fetch("{% url 'assistant:ask' %}", {
             method: 'POST',

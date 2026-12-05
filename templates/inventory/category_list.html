@@ -1,42 +1,45 @@
 {% extends 'base.html' %}
-{% block title %}Manage Categories — The Winepress{% endblock %}
+{% block title %}Categories · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-lg">
-    <a href="{% url 'inventory:inventory_list' %}" class="text-xs text-tf-muted hover:text-tf-gold transition">&larr; Back to inventory</a>
-    <h1 class="font-display text-2xl font-bold text-tf-white mt-2 mb-6">Manage Categories</h1>
+<div class="tf-page-head">
+    <div>
+        <h1>Categories</h1>
+        <span class="tf-eyebrow">{{ categories|length }} in use</span>
+    </div>
+    <div class="tf-page-actions">
+        <a href="{% url 'inventory:inventory_list' %}" class="tf-btn-ghost">Gear</a>
+    </div>
+</div>
 
-    <div class="tf-card p-5 mb-6">
-        <h2 class="tf-section-title mb-4">Add a new category</h2>
-        <form method="post" class="flex items-end gap-2">
+<div class="tf-form">
+    <form method="post" class="tf-form-actions" style="border-top: 0; padding-top: 0; margin-top: 0">
+        {% csrf_token %}
+        <div class="tf-field" style="flex: 1 1 18rem; margin-bottom: 0">
+            <label for="id_name">New category</label>
+            {{ form.name }}
+            {% for error in form.name.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+        </div>
+        <button type="submit" class="tf-btn-primary">Add</button>
+    </form>
+</div>
+
+<div class="tf-sheet" style="margin-top: 32px">
+    <h2>In use</h2>
+
+    {% for category in categories %}
+    <div class="flex items-center justify-between gap-4 py-3 border-b border-tf-border">
+        <div>
+            <p class="text-[13px] text-tf-white">{{ category.name }}</p>
+            <p class="text-[11.5px] text-tf-muted">{{ category.items.count }} item{{ category.items.count|pluralize }}</p>
+        </div>
+        <form method="post" action="{% url 'inventory:category_delete' category_id=category.id %}">
             {% csrf_token %}
-            <div class="flex-1">
-                {{ form.name }}
-                {% for error in form.name.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-            </div>
-            <button type="submit" class="tf-btn-primary !py-2 text-sm">
-                <span class="material-symbols-outlined text-[15px]">add</span> Add
-            </button>
+            <button type="submit" class="text-[12px] text-tf-muted hover:text-tf-red transition-colors">Remove</button>
         </form>
     </div>
-
-    <div class="tf-card divide-y divide-tf-border overflow-hidden">
-        {% for category in categories %}
-        <div class="flex items-center justify-between px-5 py-3">
-            <div>
-                <p class="text-sm text-tf-white font-medium">{{ category.name }}</p>
-                <p class="text-xs text-tf-muted">{{ category.items.count }} item{{ category.items.count|pluralize }}</p>
-            </div>
-            <form method="post" action="{% url 'inventory:category_delete' category_id=category.id %}">
-                {% csrf_token %}
-                <button type="submit" class="text-xs border border-red-500/40 text-tf-red hover:bg-red-500/10 px-3 py-1 rounded-md transition">
-                    Remove
-                </button>
-            </form>
-        </div>
-        {% empty %}
-        <p class="text-sm text-tf-muted px-5 py-6">No categories yet.</p>
-        {% endfor %}
-    </div>
+    {% empty %}
+    <p class="text-[13px] text-tf-muted">No categories yet. Everything filed under Gear is uncategorised.</p>
+    {% endfor %}
 </div>
 {% endblock %}

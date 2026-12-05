@@ -1,61 +1,32 @@
 {% extends 'base.html' %}
-{% block title %}{{ page.title }} — The Winepress{% endblock %}
-
-{% block extra_head %}
-<style>
-    .sop-content h2 { color: #9a5b06; font-size: 1.25rem; font-weight: 700; margin-top: 1.75rem; margin-bottom: 0.75rem; font-family: 'Fraunces', Georgia, serif; }
-    .sop-content h2:first-child { margin-top: 0; }
-    .sop-content h3 { color: #272117; font-size: 1.05rem; font-weight: 700; margin-top: 1.25rem; margin-bottom: 0.5rem; }
-    .sop-content h4 { color: #b47a16; font-size: 0.9rem; font-weight: 700; margin-top: 1rem; margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.03em; }
-    .sop-content p { color: #3d3527; line-height: 1.75; margin-bottom: 0.9rem; }
-    .sop-content ul, .sop-content ol { color: #3d3527; line-height: 1.75; margin-bottom: 0.9rem; padding-left: 1.4rem; }
-    .sop-content ul { list-style-type: disc; }
-    .sop-content ol { list-style-type: decimal; }
-    .sop-content li { margin-bottom: 0.3rem; }
-    .sop-content strong, .sop-content b { color: #272117; font-weight: 700; }
-    .sop-content em { font-style: italic; }
-    .sop-content a { color: #b47a16; text-decoration: underline; }
-    .sop-content blockquote { border-left: 3px solid #d99a2b; padding-left: 1rem; color: #8a7e68; font-style: italic; margin: 1rem 0; }
-    .sop-content table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 0.85rem; }
-    .sop-content th { background: #f3eddf; color: #9a5b06; text-align: left; padding: 0.6rem 0.75rem; border: 1px solid #e4dccb; font-weight: 700; }
-    .sop-content td { padding: 0.6rem 0.75rem; border: 1px solid #e4dccb; color: #3d3527; vertical-align: top; }
-    .sop-content tr:nth-child(even) td { background: rgba(140, 112, 66, 0.05); }
-    .sop-content hr { border-color: #e4dccb; margin: 1.5rem 0; }
-    .sop-content code { background: #f3eddf; padding: 0.1rem 0.35rem; border-radius: 3px; font-size: 0.85em; }
-</style>
-{% endblock %}
+{% block title %}{{ page.title }} · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-4xl">
-    <a href="{% url 'sop:home' %}" class="text-xs text-tf-muted hover:text-tf-gold-light">&larr; Back to SOP</a>
-
-    <div class="flex items-start justify-between gap-4 mt-2 mb-6 flex-wrap">
-        <div>
-            <p class="text-xs text-tf-gold font-semibold uppercase tracking-wider mb-1">{{ page.category.name }}</p>
-            <h1 class="text-2xl font-semibold text-tf-white">{{ page.title }}</h1>
-            <p class="text-xs text-tf-muted mt-1">
-                Last updated {{ page.updated_at|date:"M j, Y" }}
-                {% if page.updated_by %}by {{ page.updated_by.get_full_name|default:page.updated_by.email }}{% endif %}
-            </p>
-        </div>
-        {% if user.is_admin_role %}
-        <div class="flex items-center gap-2">
-            <a href="{% url 'sop:page_edit' page_id=page.id %}"
-               class="text-sm border border-tf-border text-tf-white hover:bg-tf-surface px-3 py-1.5 rounded-md transition">
-                Edit
-            </a>
-            <a href="{% url 'sop:page_delete' page_id=page.id %}"
-               class="text-sm border border-red-500/40 text-tf-red hover:bg-red-500/10 px-3 py-1.5 rounded-md transition">
-                Delete
-            </a>
-        </div>
-        {% endif %}
+<div class="tf-page-head">
+    <div>
+        <h1>{{ page.title }}</h1>
+        <span class="tf-eyebrow">{{ page.category.name }}</span>
     </div>
-
-    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6 sm:p-8">
-        <div class="sop-content">
-            {{ page.content|safe }}
-        </div>
+    {% if user.is_admin_role %}
+    <div class="tf-page-actions">
+        <a href="{% url 'sop:page_edit' page_id=page.id %}" class="tf-btn-ghost">Edit</a>
     </div>
+    {% endif %}
 </div>
+
+<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-tf-muted mb-8 pb-4 border-b border-tf-border">
+    <span>Updated {{ page.updated_at|date:"j M Y" }}</span>
+    {% if page.updated_by %}<span>{{ page.updated_by.get_full_name|default:page.updated_by.email }}</span>{% endif %}
+    <a href="{% url 'sop:home' %}" class="tf-underline text-tf-white">All procedures</a>
+</div>
+
+<div class="tf-prose">
+    {{ page.content|safe }}
+</div>
+
+{% if user.is_admin_role %}
+<div class="flex items-center gap-4 mt-10 pt-4 border-t border-tf-border">
+    <a href="{% url 'sop:page_delete' page_id=page.id %}" class="tf-underline text-[12px] text-tf-muted">Delete this page</a>
+</div>
+{% endif %}
 {% endblock %}

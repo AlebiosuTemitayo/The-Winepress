@@ -1,115 +1,182 @@
 {% extends 'base.html' %}
-{% block title %}{{ task.title }} — The Winepress{% endblock %}
+
+{% block title %}{{ task.title }} · Tasks{% endblock %}
 
 {% block content %}
-<div class="max-w-3xl">
-    <a href="{% url 'tasks:task_list' %}" class="text-xs text-tf-muted hover:text-tf-gold transition">&larr; Back to tasks</a>
+<a href="{% url 'tasks:task_list' %}" class="tf-eyebrow hover:text-tf-white transition-colors">← Tasks</a>
 
-    <div class="flex items-start justify-between gap-4 mt-2 mb-6 flex-wrap">
-        <div>
-            <h1 class="font-display text-2xl font-bold text-tf-white mb-2">{{ task.title }}</h1>
-            <div class="flex items-center gap-2 text-xs flex-wrap">
-                <span class="tf-pill {% if task.priority == 'high' or task.priority == 'urgent' %}tf-pill-red{% elif task.priority == 'low' %}tf-pill-green{% else %}tf-pill-amber{% endif %}">{{ task.get_priority_display }} priority</span>
-                <span class="tf-pill tf-pill-amber"><span class="dot"></span>{{ task.get_status_display }}</span>
-                {% if task.is_overdue %}<span class="tf-pill tf-pill-red"><span class="dot"></span>Overdue</span>{% endif %}
-            </div>
-        </div>
+{# ------------------------------------------------------------- the work order #}
+<header class="flex items-end justify-between gap-6 flex-wrap mt-3 pb-5 mb-6"
+        style="border-bottom: 1px solid var(--tf-border)">
+    <div class="min-w-0 max-w-[62ch]">
+        <p class="tf-eyebrow">Work order {{ task.id }}</p>
+        <h1 class="mt-1 text-[21px] md:text-[25px] font-medium leading-[1.18] text-tf-white"
+            style="letter-spacing: -.02em">{{ task.title }}</h1>
+
+        <p class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px]">
+            <span class="tf-state
+                {% if task.status == 'completed' %}tf-state-ok
+                {% elif task.status == 'accepted' %}tf-state-warn
+                {% elif task.status == 'in_progress' %}tf-state-now
+                {% else %}tf-state-idle{% endif %}">
+                {{ task.get_status_display }}
+            </span>
+
+            {% if task.priority == 'urgent' %}
+            <span class="tf-eyebrow" style="color: var(--tf-tally)">Urgent</span>
+            {% elif task.priority == 'high' %}
+            <span class="tf-eyebrow" style="color: var(--tf-amber)">High priority</span>
+            {% endif %}
+
+            {% if task.due_date %}
+            <span class="tabular-nums text-tf-muted">
+                {% if task.is_overdue %}<span style="color: var(--tf-tally)">Overdue</span> · {% endif %}Due {{ task.due_date|date:"D j M Y" }}
+            </span>
+            {% else %}
+            <span class="text-tf-muted">No due date</span>
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="tf-page-actions">
         {% if can_manage %}
-        <div class="flex items-center gap-2">
-            <a href="{% url 'tasks:task_edit' task_id=task.id %}" class="tf-btn-ghost !py-2 text-sm">
-                <span class="material-symbols-outlined text-[16px]">edit</span> Edit
-            </a>
-            <a href="{% url 'tasks:task_delete' task_id=task.id %}"
-               class="text-sm border border-red-500/40 text-tf-red hover:bg-red-500/10 px-3 py-2 rounded-lg transition">
-                Delete
-            </a>
-        </div>
+        <a href="{% url 'tasks:task_edit' task_id=task.id %}" class="tf-btn-ghost">Edit</a>
         {% endif %}
-    </div>
-
-    <div class="tf-card p-5 md:p-6 mb-6">
-        {% if task.description %}
-        <p class="text-sm text-tf-white whitespace-pre-line mb-5 leading-relaxed">{{ task.description }}</p>
-        {% endif %}
-        <div class="grid sm:grid-cols-2 gap-3 text-sm">
-            <p class="text-tf-muted">Created by <span class="text-tf-white font-medium">{% if task.created_by %}{{ task.created_by.get_full_name|default:task.created_by.email }}{% else %}—{% endif %}</span></p>
-            <p class="text-tf-muted">Assigned to <span class="text-tf-white font-medium">{% if task.assigned_to %}{{ task.assigned_to.get_full_name|default:task.assigned_to.email }}{% else %}Unassigned{% endif %}</span></p>
-            <p class="text-tf-muted">Due <span class="text-tf-white font-medium">{{ task.due_date|date:"M j, Y"|default:"No due date" }}</span></p>
-            <p class="text-tf-muted">Created <span class="text-tf-white font-medium">{{ task.created_at|date:"M j, Y" }}</span></p>
-        </div>
-
-        {% if can_advance_status or can_cancel %}
-        <div class="flex items-center gap-2 mt-5 pt-4 border-t border-tf-border">
-            {% if can_advance_status and next_status %}
-            <form method="post" action="{% url 'tasks:task_advance' task_id=task.id %}">
-                {% csrf_token %}
-                <button type="submit" class="tf-btn-primary !py-2 text-sm">
-                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span> {{ next_label }}
-                </button>
-            </form>
-            {% endif %}
-            {% if can_cancel %}
-            <form method="post" action="{% url 'tasks:task_cancel' task_id=task.id %}">
-                {% csrf_token %}
-                <button type="submit"
-                    class="border border-red-500/40 text-tf-red hover:bg-red-500/10 text-sm font-medium px-4 py-2 rounded-lg transition">
-                    Cancel task
-                </button>
-            </form>
-            {% endif %}
-        </div>
-        {% endif %}
-    </div>
-
-    <div class="tf-card p-5 md:p-6 mb-6">
-        <h2 class="tf-section-title mb-4">Attachments</h2>
-        {% for attachment in task.attachments.all %}
-        <div class="flex items-center justify-between py-2 text-sm border-b border-tf-border/60 last:border-0">
-            <a href="{{ attachment.file.url }}" target="_blank" class="text-tf-gold hover:text-amber-800 font-medium flex items-center gap-2">
-                <span class="material-symbols-outlined text-[17px]">attach_file</span>
-                {{ attachment.original_name|default:attachment.file.name }}
-            </a>
-            <span class="text-xs text-tf-muted">{% if attachment.uploaded_by %}{{ attachment.uploaded_by.get_full_name|default:attachment.uploaded_by.email }}{% else %}Unknown{% endif %} · {{ attachment.uploaded_at|date:"M j" }}</span>
-        </div>
-        {% empty %}
-        <p class="text-sm text-tf-muted">No attachments yet.</p>
-        {% endfor %}
-
-        {% if can_comment %}
-        <form method="post" action="{% url 'tasks:task_add_attachment' task_id=task.id %}" enctype="multipart/form-data" class="flex items-center gap-2 mt-3 pt-3 border-t border-tf-border">
+        {% if can_advance_status and next_status %}
+        <form method="post" action="{% url 'tasks:task_advance' task_id=task.id %}">
             {% csrf_token %}
-            {{ attachment_form.file }}
-            <button type="submit" class="tf-btn-ghost !py-2 text-xs">
-                <span class="material-symbols-outlined text-[15px]">upload</span> Upload
-            </button>
+            <button type="submit" class="tf-btn-primary">{{ next_label }} task</button>
         </form>
         {% endif %}
     </div>
+</header>
 
-    <div class="tf-card p-5 md:p-6">
-        <h2 class="tf-section-title mb-4">Comments</h2>
-        <div class="space-y-3 mb-4">
+{% if task.description %}
+<p class="text-[14px] leading-relaxed text-tf-white whitespace-pre-line max-w-[62ch] mb-8">{{ task.description }}</p>
+{% else %}
+<p class="text-[13.5px] text-tf-muted max-w-[62ch] mb-8">Nothing written down for this one yet.</p>
+{% endif %}
+
+<div class="grid lg:grid-cols-12 lg:gap-x-12">
+
+    <div class="lg:col-span-7">
+
+        {# ---- what came with it ---- #}
+        <section class="tf-sheet">
+            <h2>Attachments <span class="tf-eyebrow">{{ task.attachments.count }}</span></h2>
+
+            <div class="tf-rundown">
+                {% for attachment in task.attachments.all %}
+                <a href="{{ attachment.file.url }}" target="_blank" rel="noopener">
+                    <span class="when">{{ attachment.uploaded_at|date:"j M" }}</span>
+                    <span class="what">
+                        <strong>{{ attachment.original_name|default:attachment.file.name }}</strong>
+                        <span>{% if attachment.uploaded_by %}{{ attachment.uploaded_by.get_full_name|default:attachment.uploaded_by.email }}{% else %}Unknown{% endif %}</span>
+                    </span>
+                    <span class="tf-eyebrow">Open</span>
+                </a>
+                {% empty %}
+                <div>
+                    <span class="when">—</span>
+                    <span class="what">
+                        <strong>Nothing attached</strong>
+                        <span>Stills, scripts, mix bounces go here</span>
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if can_comment %}
+            <form method="post" action="{% url 'tasks:task_add_attachment' task_id=task.id %}"
+                  enctype="multipart/form-data" class="pt-3 mt-1">
+                {% csrf_token %}
+                <label class="block tf-eyebrow mb-1" for="{{ attachment_form.file.id_for_label }}">Attach a file</label>
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="min-w-0">{{ attachment_form.file }}</div>
+                    <button type="submit" class="tf-btn-ghost">Upload</button>
+                </div>
+            </form>
+            {% endif %}
+        </section>
+
+        {# ---- the thread ---- #}
+        <section class="tf-sheet">
+            <h2>Comments <span class="tf-eyebrow">{{ task.comments.count }}</span></h2>
+
             {% for comment in task.comments.all %}
-            <div class="rounded-xl border border-tf-border bg-tf-surface p-3">
-                <p class="text-sm text-tf-white">{{ comment.body }}</p>
-                <p class="text-xs text-tf-muted mt-1">
+            <div class="py-3" style="border-top: 1px solid var(--tf-border)">
+                <p class="text-[13.5px] leading-relaxed text-tf-white whitespace-pre-line">{{ comment.body }}</p>
+                <p class="mt-1.5 text-[12px] text-tf-muted">
                     {% if comment.author %}{{ comment.author.get_full_name|default:comment.author.email }}{% else %}Removed user{% endif %}
-                    · {{ comment.created_at|date:"M j, Y g:i A" }}
+                    · {{ comment.created_at|date:"j M Y, H:i" }}
                 </p>
             </div>
             {% empty %}
-            <p class="text-sm text-tf-muted">No comments yet.</p>
+            <p class="py-3 text-[13px] text-tf-muted" style="border-top: 1px solid var(--tf-border)">
+                Nothing said yet.
+            </p>
             {% endfor %}
-        </div>
 
-        {% if can_comment %}
-        <form method="post" action="{% url 'tasks:task_add_comment' task_id=task.id %}" class="flex items-start gap-2 pt-3 border-t border-tf-border">
-            {% csrf_token %}
-            <div class="flex-1">{{ comment_form.body }}</div>
-            <button type="submit" class="tf-btn-primary !py-2 text-sm">
-                <span class="material-symbols-outlined text-[16px]">send</span> Post
-            </button>
-        </form>
+            {% if can_comment %}
+            <form method="post" action="{% url 'tasks:task_add_comment' task_id=task.id %}" class="pt-3 mt-3 border-t border-tf-border">
+                {% csrf_token %}
+                <label class="block tf-eyebrow mb-1" for="{{ comment_form.body.id_for_label }}">Add to the thread</label>
+                {{ comment_form.body }}
+                <button type="submit" class="tf-btn-primary mt-2">Post comment</button>
+            </form>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="lg:col-span-5">
+
+        {# ---- the paperwork ---- #}
+        <section class="tf-sheet">
+            <h2>Details</h2>
+            <dl class="tf-kv">
+                <div>
+                    <dt>Assigned to</dt>
+                    <dd>{% if task.assigned_to %}{{ task.assigned_to.get_full_name|default:task.assigned_to.email }}{% else %}Unassigned{% endif %}</dd>
+                </div>
+                <div>
+                    <dt>Due</dt>
+                    <dd class="tabular-nums">{% if task.due_date %}{{ task.due_date|date:"D j M Y" }}{% else %}None set{% endif %}</dd>
+                </div>
+                <div>
+                    <dt>Raised by</dt>
+                    <dd>{% if task.created_by %}{{ task.created_by.get_full_name|default:task.created_by.email }}{% else %}—{% endif %}</dd>
+                </div>
+                <div>
+                    <dt>Filed</dt>
+                    <dd class="tabular-nums">{{ task.created_at|date:"j M Y" }}</dd>
+                </div>
+                <div>
+                    <dt>Last change</dt>
+                    <dd class="tabular-nums">{{ task.updated_at|date:"j M Y, H:i" }}</dd>
+                </div>
+            </dl>
+        </section>
+
+        {# ---- the few things that change the record ---- #}
+        {% if can_cancel or can_manage %}
+        <section class="tf-sheet">
+            <h2>Manage</h2>
+            <div class="space-y-1.5">
+                {% if can_cancel %}
+                <form method="post" action="{% url 'tasks:task_cancel' task_id=task.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="tf-btn-ghost w-full justify-center">Cancel this task</button>
+                </form>
+                {% endif %}
+
+                {% if can_manage %}
+                <p class="pt-1">
+                    <a href="{% url 'tasks:task_delete' task_id=task.id %}"
+                       class="tf-eyebrow hover:text-tf-tally transition-colors">Delete this task</a>
+                </p>
+                {% endif %}
+            </div>
+        </section>
         {% endif %}
     </div>
 </div>

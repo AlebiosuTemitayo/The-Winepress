@@ -1,48 +1,52 @@
 {% extends 'base.html' %}
-{% block title %}Team Directory — Winepress Media{% endblock %}
+{% load static %}
+{% block title %}Crew · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-4xl relative">
-    <div class="tf3d-wrap hidden lg:block" data-depth="0.14" style="top: 0.5rem; right: -1rem;"><div class="tf3d tf3d-c tf3d-sm"><span class="material-symbols-outlined">groups</span></div></div>
-
-    <h1 class="font-display text-3xl font-bold text-tf-white tracking-tight mb-1 relative z-10">Team Directory</h1>
-    <p class="text-tf-muted text-sm mb-6 relative z-10">{{ members.count }} approved member{{ members.count|pluralize }}</p>
-
-    <div class="grid sm:grid-cols-2 gap-4 relative z-10">
-        {% for member in members %}
-        <div class="tf-card tf-card-hover p-5">
-            <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <span class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0 shadow-[0_8px_18px_-6px_rgba(180,122,22,0.45)]">
-                        {{ member.get_full_name|default:member.email|slice:":1"|upper }}{{ member.get_full_name|default:member.email|slice:"1:2"|upper }}
-                    </span>
-                    <div class="min-w-0">
-                        <p class="font-semibold text-tf-white truncate">{{ member.get_full_name|default:member.email }}</p>
-                        <p class="text-[11px] text-tf-muted truncate">{{ member.email }}</p>
-                    </div>
-                </div>
-                <span class="tf-pill {% if member.role == 'admin' %}tf-pill-violet{% elif member.role == 'member' %}tf-pill-blue{% else %}tf-pill-cyan{% endif %} flex-shrink-0">
-                    {{ member.get_role_display }}
-                </span>
-            </div>
-            {% if member.phone_number %}<p class="text-xs text-tf-muted mb-2 flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">call</span>{{ member.phone_number }}</p>{% endif %}
-            {% if member.profile.skills %}
-            <div class="flex flex-wrap gap-1.5 mb-2">
-                {% for skill in member.profile.skill_labels %}
-                <span class="tf-chip !text-[10px]">{{ skill }}</span>
-                {% endfor %}
-            </div>
-            {% endif %}
-            {% if member.profile.notes %}
-            <p class="text-xs text-tf-muted italic border-l-2 border-tf-gold/40 pl-2.5 mt-1">{{ member.profile.notes }}</p>
-            {% endif %}
-            <p class="text-[10px] text-tf-muted mt-3 uppercase tracking-wider flex items-center gap-1">
-                <span class="material-symbols-outlined text-[12px]">calendar_today</span> Joined {{ member.created_at|date:"M Y" }}
-            </p>
-        </div>
-        {% empty %}
-        <p class="text-tf-muted text-sm">No approved members yet.</p>
-        {% endfor %}
+<div class="tf-page-head">
+    <div>
+        <h1>Crew</h1>
+        <span class="tf-eyebrow">{{ members.count }} approved member{{ members.count|pluralize }}</span>
     </div>
+</div>
+
+{# the one photograph on this page: it is who the register is about #}
+<div class="tf-plate tf-plate-band">
+    <img src="{% static 'img/press/operator.jpg' %}"
+         alt="A camera operator at the tripod, silhouetted against the stage lights"
+         loading="lazy">
+</div>
+
+<div class="tf-rundown is-ledger">
+    <div class="tf-rundown-head" aria-hidden="true">
+        <span>Access</span>
+        <span>Person</span>
+        <span>Joined</span>
+    </div>
+    {% for member in members %}
+    <div>
+        <span class="when">{{ member.get_role_display }}</span>
+        <span class="what">
+            <strong>{{ member.get_full_name|default:member.email }}</strong>
+            <span>
+                {{ member.email }}{% if member.phone_number %} · {{ member.phone_number }}{% endif %}{% if member.profile.skills %} · {{ member.profile.skill_labels|join:", " }}{% endif %}
+            </span>
+            {% if member.profile.bio %}
+            <span>{{ member.profile.bio }}</span>
+            {% elif member.profile.notes %}
+            <span>{{ member.profile.notes }}</span>
+            {% endif %}
+        </span>
+        <span class="text-[12px] text-tf-muted tabular-nums">{{ member.created_at|date:"M Y" }}</span>
+    </div>
+    {% empty %}
+    <div>
+        <span class="when">—</span>
+        <span class="what">
+            <strong>No approved members yet</strong>
+            <span>Accounts appear here once an admin signs them off</span>
+        </span>
+    </div>
+    {% endfor %}
 </div>
 {% endblock %}

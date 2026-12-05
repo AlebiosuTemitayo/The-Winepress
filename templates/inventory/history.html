@@ -1,29 +1,37 @@
 {% extends 'base.html' %}
-{% block title %}Inventory History — The Winepress{% endblock %}
+{% block title %}Gear history · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-4xl">
-    <h1 class="font-display text-2xl font-bold text-tf-white mb-1">Inventory History</h1>
-    <p class="text-tf-muted text-sm mb-6">Every check-in, check-out, and event assignment, most recent first.</p>
-
-    <div class="tf-card divide-y divide-tf-border overflow-hidden">
-        {% for entry in entries %}
-        <div class="px-5 py-3 flex items-center justify-between gap-4 flex-wrap">
-            <div>
-                <p class="text-sm text-tf-white font-medium">
-                    {{ entry.item_name_snapshot }} — {{ entry.get_action_display }}
-                    {% if entry.event %} <span class="text-tf-muted">({{ entry.event.title }})</span>{% endif %}
-                </p>
-                {% if entry.notes %}<p class="text-xs text-tf-muted mt-0.5">{{ entry.notes }}</p>{% endif %}
-            </div>
-            <div class="text-right">
-                <p class="text-xs text-tf-muted">{{ entry.created_at|date:"M j, Y g:i A" }}</p>
-                {% if entry.by_user %}<p class="text-xs text-tf-muted">by {{ entry.by_user.get_full_name|default:entry.by_user.email }}</p>{% endif %}
-            </div>
-        </div>
-        {% empty %}
-        <p class="text-sm text-tf-muted px-5 py-6">No history yet.</p>
-        {% endfor %}
+<div class="tf-page-head">
+    <div>
+        <h1>Gear history</h1>
+        <span class="tf-eyebrow">Every move, most recent first</span>
+    </div>
+    <div class="tf-page-actions">
+        <a href="{% url 'inventory:inventory_list' %}" class="tf-btn-ghost">Gear</a>
     </div>
 </div>
+
+{% if entries %}
+<div class="tf-rundown">
+    {% for entry in entries %}
+    <div>
+        <span class="when">{{ entry.created_at|date:"j M Y" }}</span>
+        <span class="what">
+            <strong>{{ entry.item_name_snapshot }}</strong>
+            <span>
+                {{ entry.get_action_display }}{% if entry.event %} · {{ entry.event.title }}{% endif %}
+                {% if entry.notes %} — {{ entry.notes }}{% endif %}
+            </span>
+        </span>
+        <span class="text-[11.5px] text-tf-muted">{% if entry.by_user %}{{ entry.by_user.get_full_name|default:entry.by_user.email }}{% endif %}</span>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="tf-sheet">
+    <h2>Nothing logged</h2>
+    <p class="text-[13px] text-tf-muted">Check-outs, check-ins and event assignments are recorded here as they happen.</p>
+</div>
+{% endif %}
 {% endblock %}

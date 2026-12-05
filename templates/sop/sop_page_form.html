@@ -1,52 +1,50 @@
 {% extends 'base.html' %}
-{% block title %}{% if mode == 'edit' %}Edit SOP Page{% else %}New SOP Page{% endif %} — The Winepress{% endblock %}
+{% block title %}{% if mode == 'edit' %}Edit page{% else %}New page{% endif %} · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-3xl">
-    <h1 class="text-2xl font-semibold text-tf-white mb-6">
-        {% if mode == 'edit' %}Edit SOP Page{% else %}New SOP Page{% endif %}
-    </h1>
-
-    <div class="bg-tf-charcoal border border-tf-border rounded-xl p-6">
-        <form method="post" class="space-y-4">
-            {% csrf_token %}
-            <div class="grid sm:grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1">Category</label>
-                    {{ form.category }}
-                    {% for error in form.category.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-                </div>
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1">Order (lower shows first)</label>
-                    {{ form.order }}
-                </div>
-            </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1">Title</label>
-                {{ form.title }}
-                {% for error in form.title.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-            </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1">Content (HTML)</label>
-                {{ form.content }}
-                <p class="text-xs text-tf-muted mt-1">
-                    Use &lt;h2&gt;, &lt;h3&gt;, &lt;p&gt;, &lt;ul&gt;/&lt;li&gt;, &lt;table&gt; — it's styled automatically to match the app.
-                </p>
-                {% for error in form.content.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-            </div>
-
-            <div class="flex items-center gap-2 pt-2">
-                <button type="submit"
-                    class="bg-tf-gold hover:bg-tf-gold-light text-tf-black font-medium px-5 py-2 rounded-md transition">
-                    {% if mode == 'edit' %}Save changes{% else %}Publish page{% endif %}
-                </button>
-                {% if mode == 'edit' %}
-                <a href="{% url 'sop:page_detail' page_id=page.id %}" class="text-sm text-tf-muted hover:text-tf-gold">Cancel</a>
-                {% else %}
-                <a href="{% url 'sop:home' %}" class="text-sm text-tf-muted hover:text-tf-gold">Cancel</a>
-                {% endif %}
-            </div>
-        </form>
+<div class="tf-page-head">
+    <div>
+        <h1>{% if mode == 'edit' %}Edit page{% else %}New page{% endif %}</h1>
+        <span class="tf-eyebrow">Procedures</span>
     </div>
 </div>
+
+<form method="post" class="tf-form">
+    {% csrf_token %}
+
+    <div class="tf-form-row">
+        <div class="tf-field">
+            <label for="id_category">Category</label>
+            {{ form.category }}
+            {% for error in form.category.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="tf-field">
+            <label for="id_order">Order</label>
+            {{ form.order }}
+            <p class="tf-help">Lower numbers sit higher in the section.</p>
+        </div>
+    </div>
+
+    <div class="tf-field">
+        <label for="id_title">Title</label>
+        {{ form.title }}
+        {% for error in form.title.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+    </div>
+
+    <div class="tf-field">
+        <label for="id_content">Content</label>
+        {{ form.content }}
+        <p class="tf-help">HTML. <code>&lt;h2&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;ul&gt;</code> and <code>&lt;table&gt;</code> are styled to match the rest of the app.</p>
+        {% for error in form.content.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+    </div>
+
+    <div class="tf-form-actions">
+        <button type="submit" class="tf-btn-primary">{% if mode == 'edit' %}Save changes{% else %}Publish page{% endif %}</button>
+        {% if mode == 'edit' %}
+        <a href="{% url 'sop:page_detail' page_id=page.id %}" class="tf-btn-ghost">Cancel</a>
+        {% else %}
+        <a href="{% url 'sop:home' %}" class="tf-btn-ghost">Cancel</a>
+        {% endif %}
+    </div>
+</form>
 {% endblock %}

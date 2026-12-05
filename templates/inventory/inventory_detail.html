@@ -1,94 +1,152 @@
 {% extends 'base.html' %}
-{% block title %}{{ item.name }} — The Winepress{% endblock %}
+{% block title %}{{ item.name }} · Gear{% endblock %}
 
 {% block content %}
-<div class="max-w-2xl">
-    <a href="{% url 'inventory:inventory_list' %}" class="text-xs text-tf-muted hover:text-tf-gold transition">&larr; Back to inventory</a>
+<a href="{% url 'inventory:inventory_list' %}" class="tf-eyebrow hover:text-tf-white transition-colors">← Gear</a>
 
-    <div class="flex items-start justify-between gap-4 mt-2 mb-6 flex-wrap">
-        <div>
-            <h1 class="font-display text-2xl font-bold text-tf-white mb-2">{{ item.name }}</h1>
-            <div class="flex items-center gap-2 text-xs flex-wrap">
-                <span class="tf-chip">{{ item.category_names }}</span>
-                <span class="tf-pill {% if item.status == 'available' %}tf-pill-green{% elif item.status == 'checked_out' %}tf-pill-blue{% else %}tf-pill-red{% endif %}"><span class="dot"></span>{{ item.get_status_display }}</span>
-            </div>
-        </div>
+{# --------------------------------------------------------------- the item #}
+<header class="flex items-end justify-between gap-6 flex-wrap mt-3 pb-5 mb-6"
+        style="border-bottom: 1px solid var(--tf-border)">
+    <div class="min-w-0 max-w-[62ch]">
+        <p class="tf-eyebrow">{{ item.code }}</p>
+        <h1 class="mt-1 text-[21px] md:text-[25px] font-medium leading-[1.18] text-tf-white"
+            style="letter-spacing: -.02em">{{ item.name }}</h1>
+
+        <p class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px]">
+            <span class="tf-state
+                {% if item.status == 'available' %}tf-state-ok
+                {% elif item.status == 'maintenance' %}tf-state-warn{% endif %}"
+                {% if item.status == 'damaged' or item.status == 'lost' %}style="color: var(--tf-red)"{% endif %}>
+                {{ item.get_status_display }}
+            </span>
+            <span class="text-tf-muted">{{ item.category_names }}</span>
+        </p>
+    </div>
+
+    <div class="tf-page-actions">
+        {% if can_manage and item.status == 'available' %}
+        <form method="post" action="{% url 'inventory:inventory_checkout' item_id=item.id %}">
+            {% csrf_token %}
+            <button type="submit" class="tf-btn-primary">Check out</button>
+        </form>
+        {% endif %}
         {% if can_manage %}
-        <div class="flex items-center gap-2">
-            <a href="{% url 'inventory:inventory_edit' item_id=item.id %}" class="tf-btn-ghost !py-2 text-sm">
-                <span class="material-symbols-outlined text-[16px]">edit</span> Edit
-            </a>
-            <a href="{% url 'inventory:inventory_delete' item_id=item.id %}"
-               class="text-sm border border-red-500/40 text-tf-red hover:bg-red-500/10 px-3 py-2 rounded-lg transition">
-                Delete
-            </a>
-        </div>
+        <a href="{% url 'inventory:inventory_edit' item_id=item.id %}" class="tf-btn-ghost">Edit</a>
         {% endif %}
     </div>
+</header>
 
-    <div class="grid sm:grid-cols-2 gap-4 mb-6">
-        <div class="tf-card p-5">
-            {% if item.description %}<p class="text-sm text-tf-white whitespace-pre-line mb-4 leading-relaxed">{{ item.description }}</p>{% endif %}
-            <p class="text-sm text-tf-muted">Code <span class="text-tf-white font-mono font-semibold">{{ item.code }}</span></p>
-            <p class="text-sm text-tf-muted mt-1">Added by <span class="text-tf-white font-medium">{% if item.added_by %}{{ item.added_by.get_full_name|default:item.added_by.email }}{% else %}—{% endif %}</span></p>
-            <p class="text-sm text-tf-muted mt-1">Added {{ item.created_at|date:"M j, Y" }}</p>
+{% if item.description %}
+<p class="text-[14px] leading-relaxed text-tf-white whitespace-pre-line max-w-[62ch] mb-8">{{ item.description }}</p>
+{% endif %}
 
-            {% if can_manage %}
-            <div class="mt-5 pt-4 border-t border-tf-border">
-                {% if item.status == 'available' %}
-                <form method="post" action="{% url 'inventory:inventory_checkout' item_id=item.id %}">
-                    {% csrf_token %}
-                    <button type="submit" class="tf-btn-primary !py-2 text-sm">
-                        <span class="material-symbols-outlined text-[16px]">logout</span> Check out
-                    </button>
-                </form>
-                {% elif item.status == 'checked_out' %}
-                <form method="post" action="{% url 'inventory:inventory_checkin' item_id=item.id %}" class="space-y-2">
-                    {% csrf_token %}
-                    <label class="block text-xs text-tf-muted font-medium">Check in as:</label>
-                    <select name="condition" class="w-full rounded-xl bg-[var(--tf-input-bg)] border border-tf-border px-3 py-2 text-sm text-tf-white focus:outline-none focus:ring-2 focus:ring-tf-gold/30 focus:border-tf-gold">
-                        <option value="good">Good condition</option>
-                        <option value="damaged">Damaged</option>
-                        <option value="lost">Lost / not returned</option>
-                    </select>
-                    <input type="text" name="notes" placeholder="Optional note"
-                        class="w-full rounded-xl bg-[var(--tf-input-bg)] border border-tf-border px-3 py-2 text-sm text-tf-white placeholder-tf-muted focus:outline-none focus:ring-2 focus:ring-tf-gold/30 focus:border-tf-gold">
-                    <button type="submit" class="tf-btn-primary !py-2 text-sm">
-                        <span class="material-symbols-outlined text-[16px]">login</span> Check in
-                    </button>
-                </form>
-                {% else %}
-                <p class="text-xs text-tf-muted">Edit this item to change its status directly, or use Check-in/out once it's Available or Checked Out again.</p>
-                {% endif %}
+<div class="grid lg:grid-cols-12 lg:gap-x-12">
+
+    <div class="lg:col-span-7">
+
+        {# ---- the log ---- #}
+        <section class="tf-sheet">
+            <h2>History <span class="tf-eyebrow">{{ history|length }}</span></h2>
+
+            <div class="tf-rundown is-ledger">
+                {% for entry in history %}
+                <div>
+                    <span class="when">{{ entry.created_at|date:"j M Y" }}</span>
+                    <span class="what">
+                        <strong>{{ entry.get_action_display }}</strong>
+                        <span>
+                            {% if entry.by_user %}{{ entry.by_user.get_full_name|default:entry.by_user.email }}{% else %}System{% endif %}
+                            {% if entry.event %} · {{ entry.event.title }}{% endif %}
+                            {% if entry.notes %} · {{ entry.notes }}{% endif %}
+                        </span>
+                    </span>
+                    <span class="tf-eyebrow tabular-nums">{{ entry.created_at|time:"H:i" }}</span>
+                </div>
+                {% empty %}
+                <div>
+                    <span class="when">—</span>
+                    <span class="what">
+                        <strong>Nothing logged yet</strong>
+                        <span>Check-outs, audits and damage reports land here</span>
+                    </span>
+                </div>
+                {% endfor %}
             </div>
-            {% endif %}
-        </div>
-
-        <div class="tf-card p-5 flex flex-col items-center justify-center text-center">
-            <img src="{% url 'inventory:inventory_qr_image' item_id=item.id %}" alt="QR code for {{ item.name }}" class="w-40 h-40 bg-white rounded-lg p-2 mb-3 border border-tf-border">
-            <p class="text-xs text-tf-muted">Scan this to check {{ item.name }} in or out</p>
-        </div>
+        </section>
     </div>
 
-    <div class="tf-card p-5">
-        <h2 class="tf-section-title mb-4">History</h2>
-        <div class="space-y-2">
-            {% for entry in history %}
-            <div class="text-sm py-2 border-b border-tf-border/60 last:border-0">
-                <p class="text-tf-white">
-                    {{ entry.get_action_display }}
-                    {% if entry.event %}<span class="text-tf-muted"> — {{ entry.event.title }}</span>{% endif %}
-                    {% if entry.notes %}<span class="text-tf-muted"> ({{ entry.notes }})</span>{% endif %}
-                </p>
-                <p class="text-xs text-tf-muted mt-0.5">
-                    {{ entry.created_at|date:"M j, Y g:i A" }}
-                    {% if entry.by_user %} · {{ entry.by_user.get_full_name|default:entry.by_user.email }}{% endif %}
+    <div class="lg:col-span-5">
+
+        {# ---- the tag ---- #}
+        <section class="tf-sheet">
+            <h2>Tag</h2>
+            <div class="flex items-start gap-3">
+                <div class="p-2.5 bg-white" style="border-radius: 8px; width: fit-content">
+                    <img src="{% url 'inventory:inventory_qr_image' item_id=item.id %}"
+                         alt="QR code for {{ item.name }}"
+                         class="w-[120px] h-[120px]">
+                </div>
+                <p class="text-[12px] text-tf-muted max-w-[22ch]">
+                    Scan at the cage to check this in or out.
                 </p>
             </div>
-            {% empty %}
-            <p class="text-sm text-tf-muted">No history yet.</p>
-            {% endfor %}
-        </div>
+        </section>
+
+        {# ---- the paperwork ---- #}
+        <section class="tf-sheet">
+            <h2>Details</h2>
+            <dl class="tf-kv">
+                <div>
+                    <dt>Category</dt>
+                    <dd>{{ item.category_names }}</dd>
+                </div>
+                <div>
+                    <dt>Added by</dt>
+                    <dd>{% if item.added_by %}{{ item.added_by.get_full_name|default:item.added_by.email }}{% else %}—{% endif %}</dd>
+                </div>
+                <div>
+                    <dt>Added</dt>
+                    <dd class="tabular-nums">{{ item.created_at|date:"j M Y" }}</dd>
+                </div>
+                <div>
+                    <dt>Last change</dt>
+                    <dd class="tabular-nums">{{ item.updated_at|date:"j M Y, H:i" }}</dd>
+                </div>
+            </dl>
+        </section>
+
+        {# ---- the few things that change the record ---- #}
+        {% if can_manage %}
+        {% if item.status != 'available' %}
+        <section class="tf-sheet">
+            <h2>Manage</h2>
+
+            {% if item.status == 'checked_out' %}
+            <form method="post" action="{% url 'inventory:inventory_checkin' item_id=item.id %}">
+                {% csrf_token %}
+                <label class="block tf-eyebrow mb-1" for="checkin-condition">Back as</label>
+                <select name="condition" id="checkin-condition" class="tf-input mb-3">
+                    <option value="good">Good condition</option>
+                    <option value="damaged">Damaged</option>
+                    <option value="lost">Lost / not returned</option>
+                </select>
+                <label class="block tf-eyebrow mb-1" for="checkin-notes">Note</label>
+                <input type="text" name="notes" id="checkin-notes" class="tf-input mb-3" placeholder="Optional">
+                <button type="submit" class="tf-btn-primary w-full justify-center">Check in</button>
+            </form>
+            {% else %}
+            <p class="text-[12.5px] text-tf-muted">
+                This one is out of circulation. Edit the item to put it back in service.
+            </p>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        <p class="pt-3" style="border-top: 1px solid var(--tf-border)">
+            <a href="{% url 'inventory:inventory_delete' item_id=item.id %}"
+               class="tf-eyebrow hover:text-tf-tally transition-colors">Delete this item</a>
+        </p>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

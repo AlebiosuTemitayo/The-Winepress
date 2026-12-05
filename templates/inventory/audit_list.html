@@ -1,33 +1,35 @@
 {% extends 'base.html' %}
-{% block title %}Inventory Sheets — The Winepress{% endblock %}
+{% block title %}Sheets · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-3xl">
-    <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
-        <div>
-            <a href="{% url 'inventory:inventory_list' %}" class="text-xs text-tf-muted hover:text-tf-gold transition">&larr; Back to inventory</a>
-            <h1 class="font-display text-2xl font-bold text-tf-white mt-2">Inventory Sheets</h1>
-        </div>
-        <a href="{% url 'inventory:audit_create' %}" class="tf-btn-primary !py-2 text-sm">
-            <span class="material-symbols-outlined text-[16px]">add</span> Add Inventory
-        </a>
+<div class="tf-page-head">
+    <div>
+        <h1>Sheets</h1>
+        <span class="tf-eyebrow">{{ audits|length }} inventory sheet{{ audits|length|pluralize }}</span>
     </div>
-
-    <div class="tf-card divide-y divide-tf-border overflow-hidden">
-        {% for audit in audits %}
-        <a href="{% url 'inventory:audit_detail' audit_id=audit.id %}"
-           class="flex items-center justify-between gap-4 px-5 py-4 hover:bg-tf-surface transition flex-wrap">
-            <div>
-                <p class="text-tf-white font-medium">{{ audit.title }}</p>
-                <p class="text-xs text-tf-muted mt-0.5">
-                    {{ audit.date|date:"M j, Y" }}{% if audit.location %} · {{ audit.location }}{% endif %} · Taken by {{ audit.taken_by_name }}
-                </p>
-            </div>
-            <span class="tf-chip">{{ audit.rows.count }} item{{ audit.rows.count|pluralize }}</span>
-        </a>
-        {% empty %}
-        <p class="text-sm text-tf-muted px-5 py-6">No inventory sheets yet.</p>
-        {% endfor %}
+    <div class="tf-page-actions">
+        <a href="{% url 'inventory:inventory_list' %}" class="tf-btn-ghost">Gear</a>
+        <a href="{% url 'inventory:audit_create' %}" class="tf-btn-primary">New sheet</a>
     </div>
 </div>
+
+{% if audits %}
+<div class="tf-rundown">
+    {% for audit in audits %}
+    <a href="{% url 'inventory:audit_detail' audit_id=audit.id %}">
+        <span class="when">{{ audit.date|date:"j M Y" }}</span>
+        <span class="what">
+            <strong>{{ audit.title }}</strong>
+            <span>{% if audit.location %}{{ audit.location }} · {% endif %}Taken by {{ audit.taken_by_name }}</span>
+        </span>
+        <span class="text-[11.5px] text-tf-muted tabular-nums">{{ audit.rows.count }} item{{ audit.rows.count|pluralize }}</span>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="tf-sheet">
+    <h2>Nothing counted yet</h2>
+    <p class="text-[13px] text-tf-muted">A sheet is one pass through the cage, checked off item by item. Start one and scan as you go.</p>
+</div>
+{% endif %}
 {% endblock %}

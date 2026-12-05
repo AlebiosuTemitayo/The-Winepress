@@ -1,75 +1,67 @@
 {% extends 'base.html' %}
-{% block title %}Calendar — Winepress Media{% endblock %}
+{% block title %}Schedule · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-5xl relative">
-    <div class="flex items-center justify-between mb-6 flex-wrap gap-3 relative z-10">
-        <div>
-            <h1 class="font-display text-3xl font-bold text-tf-white tracking-tight">{{ month_label }}</h1>
-            {% if user.can_create_events %}
-            <p class="text-tf-muted text-xs mt-1">Click any date to create or open its services.</p>
+<div class="tf-page-head">
+    <div>
+        <h1>{{ month_label }}</h1>
+        <span class="tf-eyebrow">Schedule</span>
+    </div>
+    <div class="tf-page-actions">
+        <a href="{% url 'events:calendar_month' year=prev_year month=prev_month %}" class="tf-btn-ghost" aria-label="Previous month">&#8592;</a>
+        <a href="{% url 'events:calendar_month' %}" class="tf-btn-ghost">This month</a>
+        <a href="{% url 'events:calendar_month' year=next_year month=next_month %}" class="tf-btn-ghost" aria-label="Next month">&#8594;</a>
+        {% if user.can_create_events %}
+        <a href="{% url 'events:event_create' %}" class="tf-btn-primary">New service</a>
+        {% endif %}
+    </div>
+</div>
+
+<nav class="tf-tabs">
+    <a href="{% url 'events:calendar_month' %}" aria-current="page">Month</a>
+    <a href="{% url 'events:calendar_week' %}">Week</a>
+    <a href="{% url 'events:calendar_day' %}">Day</a>
+</nav>
+
+<div class="tf-cal">
+    <div class="tf-cal-head">
+        <span>Mon</span>
+        <span>Tue</span>
+        <span>Wed</span>
+        <span>Thu</span>
+        <span>Fri</span>
+        <span>Sat</span>
+        <span>Sun</span>
+    </div>
+
+    {% for week in weeks %}
+    <div class="tf-cal-week">
+        {% for day in week %}
+        <div class="tf-cal-day{% if not day.in_month %} is-out{% endif %}{% if day.is_today %} is-today{% endif %}">
+            {% if day.events|length == 1 %}
+            <a class="num" href="{% url 'events:event_detail' event_id=day.events.0.id %}">{{ day.date|date:"j" }}</a>
+            {% elif day.events|length > 1 %}
+            <a class="num" href="{% url 'events:calendar_day' year=day.date.year month=day.date.month day=day.date.day %}">{{ day.date|date:"j" }}</a>
+            {% elif user.can_create_events %}
+            <a class="num" href="{% url 'events:event_create' %}?date={{ day.date|date:'Y-m-d' }}"
+               title="New service on {{ day.date|date:'j F' }}">{{ day.date|date:"j" }}</a>
+            {% else %}
+            <span class="num">{{ day.date|date:"j" }}</span>
+            {% endif %}
+
+            {% for event in day.events|slice:":3" %}
+            <a class="tf-cal-ev" href="{% url 'events:event_detail' event_id=event.id %}">
+                {% if event.start_time %}<time>{{ event.start_time|time:"H:i" }}</time>{% endif %}
+                <span>{{ event.title }}</span>
+            </a>
+            {% endfor %}
+
+            {% if day.events|length > 3 %}
+            <a class="tf-cal-more" href="{% url 'events:calendar_day' year=day.date.year month=day.date.month day=day.date.day %}">+{{ day.events|length|add:"-3" }} more</a>
             {% endif %}
         </div>
-        <div class="flex items-center gap-1.5 text-sm">
-            <a href="{% url 'events:calendar_month' year=prev_year month=prev_month %}" class="tf-btn-ghost !px-3 !py-1.5" aria-label="Previous month">&larr;</a>
-            <a href="{% url 'events:calendar_month' %}" class="tf-btn-ghost !px-3 !py-1.5">Today</a>
-            <a href="{% url 'events:calendar_month' year=next_year month=next_month %}" class="tf-btn-ghost !px-3 !py-1.5" aria-label="Next month">&rarr;</a>
-            <span class="mx-1 text-tf-border">|</span>
-            <a href="{% url 'events:calendar_week' %}" class="tf-chip hover:border-tf-gold/50 transition">Week</a>
-            <a href="{% url 'events:calendar_day' %}" class="tf-chip hover:border-tf-gold/50 transition">Day</a>
-        </div>
-    </div>
-
-    <div class="grid grid-cols-7 gap-px bg-tf-border rounded-t-2xl overflow-hidden border border-tf-border border-b-0">
-        <div class="bg-[rgba(250,247,240,0.95)] text-center text-[10px] uppercase tracking-[0.18em] text-tf-muted font-bold py-2.5">Mon</div>
-        <div class="bg-[rgba(250,247,240,0.95)] text-center text-[10px] uppercase tracking-[0.18em] text-tf-muted font-bold py-2.5">Tue</div>
-        <div class="bg-[rgba(250,247,240,0.95)] text-center text-[10px] uppercase tracking-[0.18em] text-tf-muted font-bold py-2.5">Wed</div>
-        <div class="bg-[rgba(250,247,240,0.95)] text-center text-[10px] uppercase tracking-[0.18em] text-tf-muted font-bold py-2.5">Thu</div>
-        <div class="bg-[rgba(250,247,240,0.95)] text-center text-[10px] uppercase tracking-[0.18em] text-tf-muted font-bold py-2.5">Fri</div>
-        <div class="bg-[rgba(250,247,240,0.95)] text-center text-[10px] uppercase tracking-[0.18em] text-tf-muted font-bold py-2.5">Sat</div>
-        <div class="bg-[rgba(250,247,240,0.95)] text-center text-[10px] uppercase tracking-[0.18em] text-tf-muted font-bold py-2.5">Sun</div>
-    </div>
-
-    <div class="grid grid-cols-7 gap-px bg-tf-border rounded-b-2xl overflow-hidden border border-tf-border">
-        {% for week in weeks %}
-            {% for day in week %}
-            <div class="bg-tf-surface min-h-[104px] p-2 {% if not day.in_month %}opacity-40{% endif %} transition-colors hover:bg-tf-surface/70">
-                {% with count=day.events|length %}
-                {% if count == 0 %}
-                    {% if user.can_create_events %}
-                    <p onclick="tfConfirm('Create a new event on {{ day.date|date:'N j, Y' }}?', function() { window.location.href='{% url 'events:event_create' %}?date={{ day.date|date:'Y-m-d' }}'; })"
-                       class="text-xs mb-1 cursor-pointer select-none w-6 h-6 flex items-center justify-center rounded-full {% if day.is_today %}bg-gradient-to-br from-amber-500 to-orange-600 text-white font-bold shadow-[0_0_12px_rgba(217,154,43,0.7)]{% else %}text-tf-muted hover:text-tf-gold hover:bg-amber-400/15{% endif %}">
-                        {{ day.date|date:"j" }}
-                    </p>
-                    {% else %}
-                    <p class="text-xs mb-1 w-6 h-6 flex items-center justify-center rounded-full {% if day.is_today %}bg-gradient-to-br from-amber-500 to-orange-600 text-white font-bold shadow-[0_0_12px_rgba(217,154,43,0.7)]{% else %}text-tf-muted{% endif %}">
-                        {{ day.date|date:"j" }}
-                    </p>
-                    {% endif %}
-                {% elif count == 1 %}
-                    <a href="{% url 'events:event_detail' event_id=day.events.0.id %}"
-                       class="text-xs mb-1 cursor-pointer select-none w-6 h-6 flex items-center justify-center rounded-full {% if day.is_today %}bg-gradient-to-br from-amber-500 to-orange-600 text-white font-bold shadow-[0_0_12px_rgba(217,154,43,0.7)]{% else %}text-tf-muted hover:text-tf-gold hover:bg-amber-400/15{% endif %}">
-                        {{ day.date|date:"j" }}
-                    </a>
-                {% else %}
-                    <a href="{% url 'events:calendar_day' year=day.date.year month=day.date.month day=day.date.day %}"
-                       class="text-xs mb-1 cursor-pointer select-none w-6 h-6 flex items-center justify-center rounded-full {% if day.is_today %}bg-gradient-to-br from-amber-500 to-orange-600 text-white font-bold shadow-[0_0_12px_rgba(217,154,43,0.7)]{% else %}text-tf-muted hover:text-tf-gold hover:bg-amber-400/15{% endif %}">
-                        {{ day.date|date:"j" }}
-                    </a>
-                {% endif %}
-                {% endwith %}
-                <div class="space-y-1">
-                    {% for event in day.events %}
-                    <a href="{% url 'events:event_detail' event_id=event.id %}"
-                       class="block text-[10px] leading-tight px-1.5 py-1 rounded-md bg-amber-400/15 border border-amber-500/30 text-[#8a5a0a] truncate hover:border-tf-gold/70 hover:bg-amber-400/25 transition">
-                        <span class="material-symbols-outlined text-[10px] align-text-bottom">videocam</span>
-                        {{ event.title }}
-                    </a>
-                    {% endfor %}
-                </div>
-            </div>
-            {% endfor %}
         {% endfor %}
     </div>
+    {% endfor %}
 </div>
 {% endblock %}

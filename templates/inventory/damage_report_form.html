@@ -1,57 +1,66 @@
 {% extends 'base.html' %}
-{% block title %}File Damage Report — The Winepress{% endblock %}
+{% block title %}Damage report · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-lg">
-    <a href="{% url 'inventory:inventory_list' %}" class="text-xs text-tf-muted hover:text-tf-gold transition">&larr; Back to inventory</a>
-    <h1 class="font-display text-2xl font-bold text-tf-white mt-2 mb-1">File Damage Report</h1>
-    <p class="text-tf-muted text-sm mb-6">Filing this as {{ user.get_full_name|default:user.email }}.</p>
-
-    <div class="tf-card p-6">
-        {% if form.non_field_errors %}
-        <div class="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-tf-red">
-            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
-        </div>
-        {% endif %}
-        <form method="post" class="space-y-4">
-            {% csrf_token %}
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Unit</label>
-                {{ form.unit }}
-            </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Equipment (from catalog)</label>
-                {{ form.item }}
-            </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Or type equipment name</label>
-                {{ form.equipment_text }}
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Date it happened</label>
-                    {{ form.date_occurred }}
-                    {% for error in form.date_occurred.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-                </div>
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Time (optional)</label>
-                    {{ form.time_occurred }}
-                </div>
-            </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">What happened?</label>
-                {{ form.description }}
-                {% for error in form.description.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-            </div>
-
-            <div class="flex items-center gap-3 pt-2">
-                <button type="submit"
-                    class="inline-flex items-center gap-1.5 border border-red-500/40 text-tf-red hover:bg-red-500/10 font-medium px-5 py-2 rounded-lg transition">
-                    <span class="material-symbols-outlined text-[16px]">warning</span> Submit report
-                </button>
-                <a href="{% url 'inventory:inventory_list' %}" class="text-sm text-tf-muted hover:text-tf-gold transition">Cancel</a>
-            </div>
-        </form>
+<div class="tf-page-head">
+    <div>
+        <h1>Damage report</h1>
+        <span class="tf-eyebrow">Filed as {{ user.get_full_name|default:user.email }}</span>
+    </div>
+    <div class="tf-page-actions">
+        <a href="{% url 'inventory:inventory_list' %}" class="tf-btn-ghost">Gear</a>
     </div>
 </div>
+
+{% if form.non_field_errors %}
+<div class="mb-5 rounded-md px-3 py-2 text-[13px] text-tf-red"
+     style="border: 1px solid color-mix(in srgb, var(--tf-red) 40%, transparent); background: color-mix(in srgb, var(--tf-red) 8%, transparent)">
+    {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+</div>
+{% endif %}
+
+<form method="post" class="tf-form">
+    {% csrf_token %}
+
+    <div class="tf-field">
+        <label for="id_unit">Unit</label>
+        {{ form.unit }}
+    </div>
+
+    <div class="tf-field">
+        <label for="id_item">Equipment</label>
+        {{ form.item }}
+        <p class="tf-help">Pick it from the register if it is there.</p>
+    </div>
+
+    <div class="tf-field">
+        <label for="id_equipment_text">Or type the name</label>
+        {{ form.equipment_text }}
+        <p class="tf-help">For anything not on the register yet.</p>
+    </div>
+
+    <div class="tf-form-row">
+        <div class="tf-field">
+            <label for="id_date_occurred">Date it happened</label>
+            {{ form.date_occurred }}
+            {% for error in form.date_occurred.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="tf-field">
+            <label for="id_time_occurred">Time</label>
+            {{ form.time_occurred }}
+            <p class="tf-help">Optional.</p>
+        </div>
+    </div>
+
+    <div class="tf-field">
+        <label for="id_description">What happened</label>
+        {{ form.description }}
+        {% for error in form.description.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+    </div>
+
+    <div class="tf-form-actions">
+        <button type="submit" class="tf-btn-primary">Submit report</button>
+        <a href="{% url 'inventory:inventory_list' %}" class="tf-btn-ghost">Cancel</a>
+    </div>
+</form>
 {% endblock %}

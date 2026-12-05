@@ -1,200 +1,280 @@
 {% extends 'base.html' %}
-{% block title %}{{ event.title }} — The Winepress{% endblock %}
+{% load static %}
+
+{% block title %}{{ event.title }} · The Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-3xl">
-    <a href="{% url 'events:event_list' %}" class="text-xs text-tf-muted hover:text-tf-gold transition">&larr; Back to events</a>
+<a href="{% url 'events:event_list' %}" class="tf-eyebrow hover:text-tf-white transition-colors">← Schedule</a>
 
-    <div class="flex items-start justify-between gap-4 mt-2 mb-6 flex-wrap">
+{# ------------------------------------------------------------ the call sheet #}
+<div class="tf-plate tf-slab mt-3">
+    <img src="{% static 'img/press/faders.jpg' %}"
+         alt="A hand riding the faders on the sound desk during a service"
+         loading="eager">
+    <div class="tf-slab-body">
         <div>
-            <h1 class="font-display text-2xl font-bold text-tf-white mb-2">{{ event.title }}</h1>
-            <div class="flex items-center gap-2 text-xs flex-wrap">
+            <p class="tf-eyebrow">
+                {% if event.location %}{{ event.location }}{% else %}Location to be confirmed{% endif %}
+            </p>
+            <h1>{{ event.title }}</h1>
+            <p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] text-white/65">
                 {% if event.status == 'ongoing' %}
-                <span class="tf-pill" style="color:#166534;background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.35);"><span class="dot"></span>Ongoing</span>
-                {% elif event.status == 'ended' %}
-                <span class="tf-pill" style="color:#6b7280;background:rgba(107,114,128,0.12);border-color:rgba(107,114,128,0.35);"><span class="dot"></span>Ended</span>
+                <span class="tf-badge-live">On air</span>
                 {% elif event.status == 'cancelled' %}
-                <span class="tf-pill tf-pill-red"><span class="dot"></span>Cancelled</span>
+                <span class="tf-state" style="color: var(--tf-tally)">Cancelled</span>
+                {% elif event.status == 'ended' %}
+                <span class="tf-state tf-state-idle">Ended</span>
                 {% else %}
-                <span class="tf-pill tf-pill-amber"><span class="dot"></span>{{ event.get_status_display }}</span>
+                <span class="tf-state">{{ event.get_status_display }}</span>
                 {% endif %}
-                <span class="text-tf-muted">{{ event.event_date|date:"l, M j, Y" }}{% if event.start_time %} · {{ event.start_time|time:"g:i A" }}{% endif %}{% if event.location %} · {{ event.location }}{% endif %}</span>
-            </div>
-            {% if event.end_time %}
-            <p class="text-xs text-tf-muted mt-1">Ended {{ event.end_time|date:"M j, Y g:i A" }}</p>
-            {% endif %}
+
+                <span class="tabular-nums">{{ event.event_date|date:"D j M Y" }}</span>
+                {% if event.start_time %}<span class="tabular-nums">{{ event.start_time|time:"H:i" }}</span>{% endif %}
+                {% if event.end_time %}<span class="tabular-nums">to {{ event.end_time|time:"H:i" }}</span>{% endif %}
+            </p>
         </div>
-        {% if can_edit %}
-        <div class="flex items-center gap-2">
-            <a href="{% url 'events:event_edit' event_id=event.id %}" class="tf-btn-ghost !py-2 text-sm">
-                <span class="material-symbols-outlined text-[16px]">edit</span> Edit
-            </a>
-            {% if event.status == 'upcoming' %}
-            <form method="post" action="{% url 'events:event_cancel' event_id=event.id %}">
+        <div class="tf-page-actions">
+            {% if can_check_in %}
+            <form method="post" action="{% url 'events:event_check_in' event_id=event.id %}">
                 {% csrf_token %}
-                <button type="submit" class="text-sm border border-amber-500/40 text-tf-amber hover:bg-amber-500/10 px-3 py-2 rounded-lg transition">
-                    Cancel event
-                </button>
-            </form>
-            {% elif event.status == 'ongoing' %}
-            <form method="post" action="{% url 'events:event_end' event_id=event.id %}">
-                {% csrf_token %}
-                <button type="submit" class="text-sm border border-red-500/40 text-tf-red hover:bg-red-500/10 px-3 py-2 rounded-lg transition">
-                    <span class="material-symbols-outlined text-[14px] align-text-bottom">stop_circle</span> End Event
-                </button>
-            </form>
-            {% elif event.status == 'ended' %}
-            <form method="post" action="{% url 'events:event_continue' event_id=event.id %}">
-                {% csrf_token %}
-                <button type="submit" class="text-sm border border-emerald-500/40 text-emerald-600 hover:bg-emerald-500/10 px-3 py-2 rounded-lg transition">
-                    <span class="material-symbols-outlined text-[14px] align-text-bottom">play_circle</span> Continue Event
-                </button>
+                <button type="submit" class="tf-btn-primary">Check in</button>
             </form>
             {% endif %}
-            <a href="{% url 'events:event_delete' event_id=event.id %}"
-               class="text-sm border border-red-500/40 text-tf-red hover:bg-red-500/10 px-3 py-2 rounded-lg transition">
-                Delete
-            </a>
-        </div>
-        {% endif %}
-    </div>
-
-    <div class="flex items-center gap-2 mb-6 flex-wrap">
-        {% if event.status == 'upcoming' and event.start_time %}
-        <a href="{% url 'events:event_calendar' event_id=event.id %}"
-           class="inline-flex items-center gap-1.5 text-sm border border-tf-border text-tf-gold hover:bg-tf-gold/10 px-3 py-2 rounded-lg transition">
-            <span class="material-symbols-outlined text-[16px]">calendar_today</span> Add to Calendar
-        </a>
-        {% endif %}
-    </div>
-
-    <div class="tf-card p-5 md:p-6 mb-6">
-        {% if event.description %}<p class="text-sm text-tf-white whitespace-pre-line mb-4 leading-relaxed">{{ event.description }}</p>{% endif %}
-        <div class="grid sm:grid-cols-2 gap-3 text-sm">
-            <p class="text-tf-muted">Created by <span class="text-tf-white font-medium">{% if event.created_by %}{{ event.created_by.get_full_name|default:event.created_by.email }}{% else %}—{% endif %}</span></p>
-            <p class="text-tf-muted">Coordinator <span class="text-tf-white font-medium">{% if event.coordinator %}{{ event.coordinator.get_full_name|default:event.coordinator.email }}{% else %}None assigned{% endif %}</span></p>
+            {% if can_edit %}
+            <a href="{% url 'events:event_edit' event_id=event.id %}" class="tf-btn-ghost">Edit</a>
+            {% endif %}
         </div>
     </div>
+</div>
 
-    <div class="tf-card p-5 md:p-6 mb-6">
-        <div class="flex items-center justify-between flex-wrap gap-3">
-            <div>
-                <h2 class="tf-section-title mb-1">Equipment</h2>
-                <p class="text-xs text-tf-muted">
-                    {{ equipment_count }} item{{ equipment_count|pluralize }} on this event's inventory sheet
-                    {% if equipment_discrepancy_count %}<span class="text-tf-red ml-1">· {{ equipment_discrepancy_count }} discrepanc{{ equipment_discrepancy_count|pluralize:"y,ies" }}</span>{% endif %}
-                </p>
+{# ---------------------------------------------------------------- the figures #}
+<div class="tf-statrow is-3">
+    <div class="tf-stat">
+        <span class="label">Gear on the sheet</span>
+        <span class="figure">{{ equipment_count }}</span>
+        <span class="change">Item{{ equipment_count|pluralize }} booked to this service</span>
+    </div>
+    <div class="tf-stat">
+        <span class="label">Discrepancies</span>
+        <span class="figure">{{ equipment_discrepancy_count }}</span>
+        <span class="change">
+            {% if equipment_discrepancy_count %}Needs looking at{% else %}Everything accounted for{% endif %}
+        </span>
+    </div>
+    <div class="tf-stat">
+        <span class="label">Checked in</span>
+        <span class="figure">{{ attendance.count }}</span>
+        <span class="change">
+            {% if is_checked_in %}You are on the list{% elif can_check_in %}Check in when you arrive{% else %}Opens on the day{% endif %}
+        </span>
+    </div>
+</div>
+
+{% if event.description %}
+<p class="text-[14px] leading-relaxed text-tf-white whitespace-pre-line max-w-[62ch] mb-8">{{ event.description }}</p>
+{% endif %}
+
+{# ------------------------------------------------------------- two columns #}
+<div class="grid lg:grid-cols-12 lg:gap-x-12">
+
+    <div class="lg:col-span-7">
+
+        {# ---- the rundown ---- #}
+        <section class="tf-sheet">
+            <h2>Rundown</h2>
+
+            <div class="tf-rundown">
+                {% for item in timeline_items %}
+                <div>
+                    <span class="when">{% if item.time %}{{ item.time|time:"H:i" }}{% else %}—{% endif %}</span>
+                    <span class="what">
+                        <strong>{{ item.label }}</strong>
+                        {% if item.notes %}<span>{{ item.notes }}</span>{% endif %}
+                    </span>
+                    {% if can_edit %}
+                    <form method="post" action="{% url 'events:event_delete_timeline_item' event_id=event.id item_id=item.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="tf-eyebrow hover:text-tf-tally transition-colors">Remove</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <div>
+                    <span class="when">—</span>
+                    <span class="what">
+                        <strong>No cue sheet yet</strong>
+                        <span>Call times and cues for this service go here</span>
+                    </span>
+                </div>
+                {% endfor %}
             </div>
-            <a href="{% url 'inventory:event_inventory' event_id=event.id %}" class="tf-btn-ghost !py-2 text-sm">
-                <span class="material-symbols-outlined text-[16px]">inventory_2</span> Manage Equipment
-            </a>
-        </div>
+
+            {% if can_edit %}
+            <form method="post" action="{% url 'events:event_add_timeline_item' event_id=event.id %}"
+                  class="pt-3 mt-3 border-t border-tf-border">
+                {% csrf_token %}
+                <div class="flex flex-wrap items-end gap-2 mb-2">
+                    <div class="flex-1 min-w-[120px]">
+                        <label class="block tf-eyebrow mb-1" for="{{ timeline_form.label.id_for_label }}">Cue</label>
+                        {{ timeline_form.label }}
+                    </div>
+                    <div class="w-[7.5rem] flex-shrink-0">
+                        <label class="block tf-eyebrow mb-1" for="{{ timeline_form.time.id_for_label }}">Time</label>
+                        {{ timeline_form.time }}
+                    </div>
+                    <div class="flex-1 min-w-[120px]">
+                        <label class="block tf-eyebrow mb-1" for="{{ timeline_form.notes.id_for_label }}">Notes</label>
+                        {{ timeline_form.notes }}
+                    </div>
+                </div>
+                <button type="submit" class="tf-btn-ghost">Add cue</button>
+            </form>
+            {% endif %}
+        </section>
+
+        {# ---- who is on it ---- #}
+        <section class="tf-sheet">
+            <h2>Crew</h2>
+
+            <div class="tf-rundown">
+                {% for assignment in assignments %}
+                <div>
+                    <span class="when">{% if assignment.note %}{{ assignment.note }}{% else %}Crew{% endif %}</span>
+                    <span class="what">
+                        <strong>{% if assignment.user %}{{ assignment.user.get_full_name|default:assignment.user.email }}{% else %}Removed user{% endif %}</strong>
+                    </span>
+                    {% if can_edit %}
+                    <form method="post" action="{% url 'events:event_remove_assignment' event_id=event.id assignment_id=assignment.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="tf-eyebrow hover:text-tf-tally transition-colors">Remove</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <div>
+                    <span class="when">—</span>
+                    <span class="what">
+                        <strong>Nobody assigned</strong>
+                        <span>Coverage for this service is still open</span>
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if can_edit %}
+            <form method="post" action="{% url 'events:event_assign_member' event_id=event.id %}"
+                  class="pt-3 mt-3 border-t border-tf-border">
+                {% csrf_token %}
+                <div class="flex flex-wrap items-end gap-2 mb-2">
+                    <div class="flex-1 min-w-[150px]">
+                        <label class="block tf-eyebrow mb-1" for="{{ assign_form.user.id_for_label }}">Member</label>
+                        {{ assign_form.user }}
+                    </div>
+                    <div class="flex-1 min-w-[150px]">
+                        <label class="block tf-eyebrow mb-1" for="{{ assign_form.note.id_for_label }}">Position</label>
+                        {{ assign_form.note }}
+                    </div>
+                </div>
+                <button type="submit" class="tf-btn-ghost">Assign</button>
+            </form>
+            {% endif %}
+        </section>
     </div>
 
-    <div class="tf-card p-5 md:p-6 mb-6">
-        <div class="flex items-center justify-between flex-wrap gap-3">
-            <div>
-                <h2 class="tf-section-title mb-1">Attendance</h2>
-                <p class="text-xs text-tf-muted">
-                    {{ attendance.count }} checked in
-                    {% if attendance %} — {% for a in attendance|slice:":5" %}{% if a.user %}{{ a.user.get_full_name|default:a.user.email }}{% else %}Removed user{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% if attendance.count > 5 %} +{{ attendance.count|add:"-5" }} more{% endif %}{% endif %}
-                </p>
-            </div>
+    <div class="lg:col-span-5">
+
+        {# ---- the paperwork ---- #}
+        <section class="tf-sheet">
+            <h2>Details</h2>
+            <dl class="tf-kv">
+                <div>
+                    <dt>Date</dt>
+                    <dd class="tabular-nums">{{ event.event_date|date:"D j M Y" }}</dd>
+                </div>
+                <div>
+                    <dt>Call time</dt>
+                    <dd class="tabular-nums">{% if event.start_time %}{{ event.start_time|time:"H:i" }}{% else %}To confirm{% endif %}</dd>
+                </div>
+                {% if event.end_time %}
+                <div>
+                    <dt>Wrapped</dt>
+                    <dd class="tabular-nums">{{ event.end_time|date:"j M, H:i" }}</dd>
+                </div>
+                {% endif %}
+                <div>
+                    <dt>Coordinator</dt>
+                    <dd>{% if event.coordinator %}{{ event.coordinator.get_full_name|default:event.coordinator.email }}{% else %}None{% endif %}</dd>
+                </div>
+                <div>
+                    <dt>Created by</dt>
+                    <dd>{% if event.created_by %}{{ event.created_by.get_full_name|default:event.created_by.email }}{% else %}—{% endif %}</dd>
+                </div>
+            </dl>
+        </section>
+
+        {# ---- the gear ---- #}
+        <section class="tf-sheet">
+            <h2>Gear</h2>
+            <p class="text-[13px] text-tf-muted mb-3">
+                {{ equipment_count }} item{{ equipment_count|pluralize }} booked
+                {% if equipment_discrepancy_count %}· <span style="color: var(--tf-tally)">{{ equipment_discrepancy_count }} discrepanc{{ equipment_discrepancy_count|pluralize:"y,ies" }}</span>{% endif %}
+            </p>
+            <a href="{% url 'inventory:event_inventory' event_id=event.id %}" class="tf-btn-ghost">Open the sheet</a>
+        </section>
+
+        {# ---- attendance ---- #}
+        <section class="tf-sheet">
+            <h2>Attendance</h2>
+            <p class="text-[13px] text-tf-muted mb-3">
+                {% if attendance %}
+                    {% for a in attendance|slice:":5" %}{% if a.user %}{{ a.user.get_full_name|default:a.user.email }}{% else %}Removed user{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}{% if attendance.count > 5 %} and {{ attendance.count|add:"-5" }} more{% endif %}
+                {% else %}
+                    Nobody checked in yet
+                {% endif %}
+            </p>
             {% if is_checked_in %}
-            <span class="text-sm text-tf-green font-semibold flex items-center gap-1"><span class="material-symbols-outlined text-[17px]">check_circle</span> You're checked in</span>
+            <p class="tf-state tf-state-ok">You are checked in</p>
             {% elif can_check_in %}
             <form method="post" action="{% url 'events:event_check_in' event_id=event.id %}">
                 {% csrf_token %}
-                <button type="submit" class="tf-btn-primary !py-2 text-sm">
-                    <span class="material-symbols-outlined text-[16px]">how_to_reg</span> Check In
-                </button>
+                <button type="submit" class="tf-btn-ghost">Check in</button>
             </form>
             {% elif event.event_date != today %}
-            <span class="text-xs text-tf-muted">Check-in opens on the day of the event</span>
+            <p class="tf-eyebrow">Check-in opens on the day</p>
             {% endif %}
-        </div>
-    </div>
+        </section>
 
-    <div class="tf-card p-5 md:p-6 mb-6">
-        <h2 class="tf-section-title mb-4">Timeline</h2>
-        <div class="space-y-2 mb-3">
-            {% for item in timeline_items %}
-            <div class="flex items-center justify-between text-sm py-2 border-b border-tf-border/60 last:border-0">
-                <div>
-                    <span class="text-tf-gold font-semibold">{{ item.time|time:"g:i A" }}</span>
-                    <span class="text-tf-white ml-2">{{ item.label }}</span>
-                    {% if item.notes %}<span class="text-tf-muted ml-2">— {{ item.notes }}</span>{% endif %}
-                </div>
-                {% if can_edit %}
-                <form method="post" action="{% url 'events:event_delete_timeline_item' event_id=event.id item_id=item.id %}">
+        {# ---- the few things that change the record ---- #}
+        {% if can_edit %}
+        <section class="tf-sheet">
+            <h2>Manage</h2>
+            <div class="space-y-1.5">
+                {% if event.status == 'upcoming' and event.start_time %}
+                <a href="{% url 'events:event_calendar' event_id=event.id %}" class="tf-btn-ghost w-full justify-center">Add to calendar</a>
+                {% endif %}
+
+                {% if event.status == 'upcoming' %}
+                <form method="post" action="{% url 'events:event_cancel' event_id=event.id %}">
                     {% csrf_token %}
-                    <button type="submit" class="text-xs text-tf-red hover:text-red-700">Remove</button>
+                    <button type="submit" class="tf-btn-ghost w-full justify-center">Cancel this service</button>
+                </form>
+                {% elif event.status == 'ongoing' %}
+                <form method="post" action="{% url 'events:event_end' event_id=event.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="tf-btn-ghost w-full justify-center">Wrap the service</button>
+                </form>
+                {% elif event.status == 'ended' %}
+                <form method="post" action="{% url 'events:event_continue' event_id=event.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="tf-btn-ghost w-full justify-center">Reopen the service</button>
                 </form>
                 {% endif %}
-            </div>
-            {% empty %}
-            <p class="text-sm text-tf-muted">No timeline items yet.</p>
-            {% endfor %}
-        </div>
 
-        {% if can_edit %}
-        <form method="post" action="{% url 'events:event_add_timeline_item' event_id=event.id %}" class="flex items-end gap-2 pt-3 border-t border-tf-border flex-wrap">
-            {% csrf_token %}
-            <div>
-                <label class="block text-xs text-tf-muted mb-1">Label</label>
-                {{ timeline_form.label }}
+                <a href="{% url 'events:event_delete' event_id=event.id %}"
+                   class="tf-btn-ghost w-full justify-center hover:text-tf-tally"
+                   style="border-color: color-mix(in srgb, var(--tf-tally) 26%, transparent)">Delete</a>
             </div>
-            <div>
-                <label class="block text-xs text-tf-muted mb-1">Time</label>
-                {{ timeline_form.time }}
-            </div>
-            <div class="flex-1 min-w-[140px]">
-                <label class="block text-xs text-tf-muted mb-1">Notes</label>
-                {{ timeline_form.notes }}
-            </div>
-            <button type="submit" class="tf-btn-primary !py-2 text-sm">
-                <span class="material-symbols-outlined text-[15px]">add</span> Add
-            </button>
-        </form>
-        {% endif %}
-    </div>
-
-    <div class="tf-card p-5 md:p-6">
-        <h2 class="tf-section-title mb-4">Assigned Members</h2>
-        <div class="space-y-2 mb-3">
-            {% for assignment in assignments %}
-            <div class="flex items-center justify-between text-sm py-2 border-b border-tf-border/60 last:border-0">
-                <div>
-                    <span class="text-tf-white font-medium">{% if assignment.user %}{{ assignment.user.get_full_name|default:assignment.user.email }}{% else %}Removed user{% endif %}</span>
-                    {% if assignment.note %}<span class="text-tf-muted ml-2">— {{ assignment.note }}</span>{% endif %}
-                </div>
-                {% if can_edit %}
-                <form method="post" action="{% url 'events:event_remove_assignment' event_id=event.id assignment_id=assignment.id %}">
-                    {% csrf_token %}
-                    <button type="submit" class="text-xs text-tf-red hover:text-red-700">Remove</button>
-                </form>
-                {% endif %}
-            </div>
-            {% empty %}
-            <p class="text-sm text-tf-muted">No members assigned yet.</p>
-            {% endfor %}
-        </div>
-
-        {% if can_edit %}
-        <form method="post" action="{% url 'events:event_assign_member' event_id=event.id %}" class="flex items-end gap-2 pt-3 border-t border-tf-border flex-wrap">
-            {% csrf_token %}
-            <div class="flex-1 min-w-[160px]">
-                <label class="block text-xs text-tf-muted mb-1">Member</label>
-                {{ assign_form.user }}
-            </div>
-            <div class="flex-1 min-w-[160px]">
-                <label class="block text-xs text-tf-muted mb-1">Role (optional)</label>
-                {{ assign_form.note }}
-            </div>
-            <button type="submit" class="tf-btn-primary !py-2 text-sm">
-                <span class="material-symbols-outlined text-[15px]">person_add</span> Assign
-            </button>
-        </form>
+        </section>
         {% endif %}
     </div>
 </div>

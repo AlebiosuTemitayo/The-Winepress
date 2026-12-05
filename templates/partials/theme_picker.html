@@ -1,133 +1,142 @@
-<div class="relative" id="tf-theme-wrap">
-    <button type="button" id="tf-theme-btn" title="Appearance" aria-label="Appearance"
-        class="relative text-tf-muted hover:text-tf-gold hover:bg-tf-surface transition p-2 rounded-lg flex items-center">
-        <span class="material-symbols-outlined text-[20px]">palette</span>
+{# Appearance. Seven palettes, one at a time, remembered per device. #}
+<div class="tf-theme-wrap">
+    <button type="button" id="tf-theme-btn" class="tf-theme-btn" aria-haspopup="listbox" aria-expanded="false" title="Appearance">
+        <span class="material-symbols-outlined" style="font-size:16px">contrast</span>
+        <span class="hidden xl:inline" id="tf-theme-name">Ink</span>
     </button>
 
-    <div id="tf-theme-menu" class="hidden absolute right-0 top-full mt-2 tf-card p-2 w-56 z-50">
-        <p class="px-2.5 pt-1.5 pb-2 text-[9px] uppercase tracking-[0.2em] text-tf-muted font-bold">Appearance</p>
+    <div id="tf-theme-menu" class="tf-theme-menu hidden" role="listbox" aria-label="Appearance">
+        <button type="button" class="tf-theme-opt" data-theme-key="midnight" data-theme-name="Ink" role="option">
+            <span class="flex gap-1 flex-shrink-0">
+                <span class="w-3 h-3 rounded-sm" style="background:#0a0b0c"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#e9e5dd"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#f2554a"></span>
+            </span>
+            <span class="flex-1">Ink</span>
+            <span class="material-symbols-outlined tf-theme-check" style="font-size:15px">check</span>
+        </button>
 
-        <button type="button" data-theme-key="golden" class="tf-theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-sm text-tf-white hover:bg-tf-surface transition">
-            <span class="flex -space-x-1.5">
-                <span class="w-3.5 h-3.5 rounded-full border border-black/10 shadow-sm" style="background:#f6f2e9"></span>
-                <span class="w-3.5 h-3.5 rounded-full border border-black/10 shadow-sm" style="background:#b47a16"></span>
+        <button type="button" class="tf-theme-opt" data-theme-key="golden" data-theme-name="Bone" role="option">
+            <span class="flex gap-1 flex-shrink-0">
+                <span class="w-3 h-3 rounded-sm" style="background:#f7f5f0"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#1d1c19"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#c8352a"></span>
             </span>
-            <span class="flex-1">Golden Hour</span>
-            <span class="material-symbols-outlined text-[16px] text-tf-gold tf-theme-check" style="display:none">check</span>
+            <span class="flex-1">Bone</span>
+            <span class="material-symbols-outlined tf-theme-check" style="font-size:15px">check</span>
         </button>
-        <button type="button" data-theme-key="midnight" class="tf-theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-sm text-tf-white hover:bg-tf-surface transition">
-            <span class="flex -space-x-1.5">
-                <span class="w-3.5 h-3.5 rounded-full border border-white/30 shadow-sm" style="background:#0b1220"></span>
-                <span class="w-3.5 h-3.5 rounded-full border border-white/30 shadow-sm" style="background:#e3ae4a"></span>
-            </span>
-            <span class="flex-1">Midnight</span>
-            <span class="material-symbols-outlined text-[16px] text-tf-gold tf-theme-check" style="display:none">check</span>
-        </button>
-        <button type="button" data-theme-key="emerald" class="tf-theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-sm text-tf-white hover:bg-tf-surface transition">
-            <span class="flex -space-x-1.5">
-                <span class="w-3.5 h-3.5 rounded-full border border-white/30 shadow-sm" style="background:#0b1512"></span>
-                <span class="w-3.5 h-3.5 rounded-full border border-white/30 shadow-sm" style="background:#34d399"></span>
-            </span>
-            <span class="flex-1">Emerald</span>
-            <span class="material-symbols-outlined text-[16px] text-tf-gold tf-theme-check" style="display:none">check</span>
-        </button>
-        <button type="button" data-theme-key="royal" class="tf-theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-sm text-tf-white hover:bg-tf-surface transition">
-            <span class="flex -space-x-1.5">
-                <span class="w-3.5 h-3.5 rounded-full border border-white/30 shadow-sm" style="background:#100d1f"></span>
-                <span class="w-3.5 h-3.5 rounded-full border border-white/30 shadow-sm" style="background:#a78bfa"></span>
-            </span>
-            <span class="flex-1">Royal</span>
-            <span class="material-symbols-outlined text-[16px] text-tf-gold tf-theme-check" style="display:none">check</span>
-        </button>
-        <button type="button" data-theme-key="dawn" class="tf-theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-sm text-tf-white hover:bg-tf-surface transition">
-            <span class="flex -space-x-1.5">
-                <span class="w-3.5 h-3.5 rounded-full border border-black/10 shadow-sm" style="background:#f4f6fa"></span>
-                <span class="w-3.5 h-3.5 rounded-full border border-black/10 shadow-sm" style="background:#3b76c4"></span>
-            </span>
-            <span class="flex-1">Dawn</span>
-            <span class="material-symbols-outlined text-[16px] text-tf-gold tf-theme-check" style="display:none">check</span>
-        </button>
-        <button type="button" data-theme-key="sunset" class="tf-theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-sm text-tf-white hover:bg-tf-surface transition">
-            <span class="flex -space-x-1.5">
-                <span class="w-3.5 h-3.5 rounded-full border border-white/30 shadow-sm" style="background:#1b0f16"></span>
-                <span class="w-3.5 h-3.5 rounded-full border border-white/30 shadow-sm" style="background:#f0a06a"></span>
-            </span>
-            <span class="flex-1">Sunset</span>
-            <span class="material-symbols-outlined text-[16px] text-tf-gold tf-theme-check" style="display:none">check</span>
-        </button>
-        <button type="button" data-theme-key="paper" class="tf-theme-opt w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-sm text-tf-white hover:bg-tf-surface transition">
-            <span class="flex -space-x-1.5">
-                <span class="w-3.5 h-3.5 rounded-full border border-black/10 shadow-sm" style="background:#fafafa"></span>
-                <span class="w-3.5 h-3.5 rounded-full border border-black/10 shadow-sm" style="background:#55637a"></span>
+
+        <button type="button" class="tf-theme-opt" data-theme-key="paper" data-theme-name="Paper" role="option">
+            <span class="flex gap-1 flex-shrink-0">
+                <span class="w-3 h-3 rounded-sm" style="background:#ffffff"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#111214"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#c33a2d"></span>
             </span>
             <span class="flex-1">Paper</span>
-            <span class="material-symbols-outlined text-[16px] text-tf-gold tf-theme-check" style="display:none">check</span>
+            <span class="material-symbols-outlined tf-theme-check" style="font-size:15px">check</span>
+        </button>
+
+        <button type="button" class="tf-theme-opt" data-theme-key="dawn" data-theme-name="Overcast" role="option">
+            <span class="flex gap-1 flex-shrink-0">
+                <span class="w-3 h-3 rounded-sm" style="background:#f2f4f6"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#1b2126"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#c8352a"></span>
+            </span>
+            <span class="flex-1">Overcast</span>
+            <span class="material-symbols-outlined tf-theme-check" style="font-size:15px">check</span>
+        </button>
+
+        <button type="button" class="tf-theme-opt" data-theme-key="emerald" data-theme-name="Field" role="option">
+            <span class="flex gap-1 flex-shrink-0">
+                <span class="w-3 h-3 rounded-sm" style="background:#0a0e0c"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#dfe9e0"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#eb5b4a"></span>
+            </span>
+            <span class="flex-1">Field</span>
+            <span class="material-symbols-outlined tf-theme-check" style="font-size:15px">check</span>
+        </button>
+
+        <button type="button" class="tf-theme-opt" data-theme-key="royal" data-theme-name="Dusk" role="option">
+            <span class="flex gap-1 flex-shrink-0">
+                <span class="w-3 h-3 rounded-sm" style="background:#0b0a10"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#e4e0ee"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#ec5a55"></span>
+            </span>
+            <span class="flex-1">Dusk</span>
+            <span class="material-symbols-outlined tf-theme-check" style="font-size:15px">check</span>
+        </button>
+
+        <button type="button" class="tf-theme-opt" data-theme-key="sunset" data-theme-name="Ember" role="option">
+            <span class="flex gap-1 flex-shrink-0">
+                <span class="w-3 h-3 rounded-sm" style="background:#0d0a09"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#efe4d8"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#f05b44"></span>
+            </span>
+            <span class="flex-1">Ember</span>
+            <span class="material-symbols-outlined tf-theme-check" style="font-size:15px">check</span>
         </button>
     </div>
 </div>
 
 <script>
 (function () {
-    var btn = document.getElementById('tf-theme-btn');
-    var menu = document.getElementById('tf-theme-menu');
-    if (!btn || !menu) return;
+    var wrap = document.currentScript.previousElementSibling;
+    if (!wrap) return;
+
+    var btn = wrap.querySelector('#tf-theme-btn');
+    var menu = wrap.querySelector('#tf-theme-menu');
+    var label = wrap.querySelector('#tf-theme-name');
+    var options = wrap.querySelectorAll('.tf-theme-opt');
 
     function current() {
-        return document.documentElement.getAttribute('data-theme') || 'golden';
+        try { return localStorage.getItem('tf-theme') || 'midnight'; } catch (e) { return 'midnight'; }
     }
-    function syncChecks() {
-        var active = current();
-        menu.querySelectorAll('.tf-theme-opt').forEach(function (opt) {
-            var check = opt.querySelector('.tf-theme-check');
-            if (check) check.style.display = opt.getAttribute('data-theme-key') === active ? '' : 'none';
+
+    function paint(key) {
+        Array.prototype.forEach.call(options, function (opt) {
+            var on = opt.getAttribute('data-theme-key') === key;
+            opt.setAttribute('aria-current', on ? 'true' : 'false');
+            if (on && label) label.textContent = opt.getAttribute('data-theme-name');
         });
     }
 
-    btn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        menu.classList.toggle('hidden');
-        if (!menu.classList.contains('hidden')) syncChecks();
-    });
-    document.addEventListener('click', function (e) {
-        var wrap = document.getElementById('tf-theme-wrap');
-        if (wrap && !wrap.contains(e.target)) menu.classList.add('hidden');
-    });
-
-    function getCookie(name) {
-        var match = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
-        return match ? match.pop() : '';
+    function close() {
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
     }
 
-    menu.querySelectorAll('.tf-theme-opt').forEach(function (opt) {
+    paint(current());
+
+    btn.addEventListener('click', function (event) {
+        event.stopPropagation();
+        var open = menu.classList.toggle('hidden');
+        btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+    });
+
+    Array.prototype.forEach.call(options, function (opt) {
         opt.addEventListener('click', function () {
             var key = opt.getAttribute('data-theme-key');
             document.documentElement.setAttribute('data-theme', key);
             try { localStorage.setItem('tf-theme', key); } catch (e) {}
-            var meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) {
-                var bg = getComputedStyle(document.documentElement).getPropertyValue('--tf-black').trim();
-                if (bg) meta.setAttribute('content', bg);
-            }
-            syncChecks();
-            menu.classList.add('hidden');
+            paint(key);
+            close();
 
-            // Signed-in: persist on the account too, so the theme follows the
-            // user across devices. The CSRF cookie is always present wherever
-            // this picker renders (the topbar logout form / auth forms set it).
-            {% if user.is_authenticated %}
-            var csrftoken = getCookie('csrftoken');
-            if (csrftoken) {
-                fetch("{% url 'accounts:set_theme' %}", {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRFToken': csrftoken,
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                    },
-                    body: 'theme=' + encodeURIComponent(key),
-                });
-            }
-            {% endif %}
+            var token = (document.cookie.match('(^|;)\\s*csrftoken\\s*=\\s*([^;]+)') || []).pop();
+            if (!token) return;
+            fetch("{% url 'accounts:set_theme' %}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': token },
+                body: 'theme=' + encodeURIComponent(key),
+                credentials: 'same-origin',
+            }).catch(function () {});
         });
+    });
+
+    document.addEventListener('click', function (event) {
+        if (!wrap.contains(event.target)) close();
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') close();
     });
 })();
 </script>

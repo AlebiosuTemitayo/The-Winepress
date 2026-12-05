@@ -1,113 +1,86 @@
 {% extends 'base.html' %}
-{% block title %}Equipment — Winepress Media{% endblock %}
+{% block title %}Gear · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-5xl relative">
-    <div class="tf3d-wrap hidden lg:block" data-depth="0.12" style="top: 0.5rem; right: -1rem;"><div class="tf3d tf3d-d tf3d-sm"><span class="material-symbols-outlined">inventory_2</span></div></div>
-
-    <div class="flex items-center justify-between mb-6 flex-wrap gap-3 relative z-10">
-        <div>
-            <h1 class="font-display text-3xl font-bold text-white tracking-tight">Equipment</h1>
-            <p class="text-tf-muted text-sm mt-1">{{ items.count }} item{{ items.count|pluralize }} tracked</p>
-        </div>
-        <div class="flex items-center gap-2">
-            {% if user.role != 'guest' %}
-            <a href="{% url 'inventory:damage_report_create' %}"
-               class="tf-btn-ghost !text-red-300 !border-red-500/40 hover:!bg-red-500/10 hover:!border-red-500/60">
-                <span class="material-symbols-outlined text-[18px]">report</span> File Damage Report
-            </a>
-            {% endif %}
-
-            {% if user.can_manage_inventory %}
-            <a href="{% url 'inventory:audit_create' %}" class="tf-btn-primary">
-                <span class="material-symbols-outlined text-[18px]">fact_check</span> New Audit
-            </a>
-
-            <div class="relative">
-                <button type="button" onclick="tfToggleMenu('inv-overflow-menu')"
-                    class="tf-btn-ghost !px-2.5 !py-2.5" aria-label="More options">
-                    <span class="material-symbols-outlined text-[18px]">more_vert</span>
-                </button>
-                <div id="inv-overflow-menu" class="hidden absolute right-0 mt-2 w-52 tf-card !rounded-xl z-20 py-1.5 text-sm shadow-2xl">
-                    <a href="{% url 'inventory:inventory_create' %}" class="block px-4 py-2 text-tf-white hover:bg-tf-surface">+ Add Item</a>
-                    <a href="{% url 'inventory:scan' %}" class="block px-4 py-2 text-tf-white hover:bg-tf-surface">Scan QR (Check In/Out)</a>
-                    <a href="{% url 'inventory:audit_list' %}" class="block px-4 py-2 text-tf-white hover:bg-tf-surface">Inventory Sheets</a>
-                    <a href="{% url 'inventory:damage_report_list' %}" class="block px-4 py-2 text-tf-white hover:bg-tf-surface">Damage Reports</a>
-                    <a href="{% url 'inventory:category_list' %}" class="block px-4 py-2 text-tf-white hover:bg-tf-surface">Manage Categories</a>
-                    <div class="border-t border-tf-border my-1.5"></div>
-                    <a href="{% url 'inventory:history' %}" class="block px-4 py-2 text-tf-white hover:bg-tf-surface">History</a>
-                </div>
-            </div>
-            {% endif %}
-        </div>
+<div class="tf-page-head">
+    <div>
+        <h1>Gear</h1>
+        <span class="tf-eyebrow">{{ items.count }} item{{ items.count|pluralize }} tracked</span>
     </div>
-
-    <div class="flex items-center gap-2 mb-4 flex-wrap text-sm relative z-10">
-        <a href="{% url 'inventory:inventory_list' %}"
-           class="tf-chip {% if not current_category and not current_status %}tf-pill-blue{% endif %} hover:border-tf-gold/50 transition">
-            All
-        </a>
-        {% for value, label in status_choices %}
-        <a href="?status={{ value }}"
-           class="tf-chip {% if current_status == value %}tf-pill-cyan{% endif %} hover:border-tf-gold/50 transition">
-            {{ label }}
-        </a>
-        {% endfor %}
-    </div>
-    <div class="flex items-center gap-2 mb-6 flex-wrap text-xs relative z-10">
-        {% for category in categories %}
-        <a href="?category={{ category.id }}"
-           class="tf-chip {% if current_category == category.id|stringformat:'s' %}tf-pill-violet{% endif %} hover:border-tf-gold/50 transition">
-            {{ category.name }}
-        </a>
-        {% endfor %}
-    </div>
-
-    <div class="space-y-2.5 relative z-10">
-        {% for item in items %}
-        <a href="{% url 'inventory:inventory_detail' item_id=item.id %}"
-           class="tf-card tf-card-hover flex items-center justify-between gap-4 px-5 py-4 flex-wrap">
-            <div class="flex items-center gap-3 min-w-0">
-                <span class="w-10 h-10 rounded-xl bg-indigo-500/12 border border-indigo-400/25 flex items-center justify-center flex-shrink-0 text-tf-gold-light">
-                    <span class="material-symbols-outlined text-[20px]" style="font-variation-settings:'FILL' 1;">
-                        {% if item.status == 'available' %}videocam{% elif item.status == 'checked_out' %}sync_alt{% else %}build{% endif %}
-                    </span>
-                </span>
-                <div class="min-w-0">
-                    <p class="text-tf-white font-semibold truncate">{{ item.name }}</p>
-                    <p class="text-xs text-tf-muted mt-0.5 truncate">{{ item.category_names }} · Code {{ item.code }}</p>
-                </div>
-            </div>
-            <span class="tf-pill {% if item.status == 'available' %}tf-pill-green{% elif item.status == 'checked_out' %}tf-pill-blue{% elif item.status == 'maintenance' %}tf-pill-amber{% else %}tf-pill-red{% endif %}">
-                <span class="dot"></span>{{ item.get_status_display }}
-            </span>
-        </a>
-        {% empty %}
-        <div class="tf-card p-10 text-center">
-            <div class="mx-auto w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-400/20 flex items-center justify-center mb-3">
-                <span class="material-symbols-outlined text-tf-gold-light" style="font-variation-settings:'FILL' 1;">inventory_2</span>
-            </div>
-            <p class="text-sm text-tf-muted">No items match this filter.</p>
-        </div>
-        {% endfor %}
+    <div class="tf-page-actions">
+        {% if user.role != 'guest' %}
+        <a href="{% url 'inventory:damage_report_create' %}" class="tf-btn-ghost">File a damage report</a>
+        {% endif %}
+        {% if user.can_manage_inventory %}
+        <a href="{% url 'inventory:inventory_create' %}" class="tf-btn-primary">Add item</a>
+        {% endif %}
     </div>
 </div>
 
-<script>
-    function tfToggleMenu(id) {
-        const menu = document.getElementById(id);
-        const isHidden = menu.classList.contains('hidden');
-        document.querySelectorAll('[id$="-menu"]').forEach(m => m.classList.add('hidden'));
-        if (isHidden) {
-            menu.classList.remove('hidden');
-            const closeOnOutsideClick = (e) => {
-                if (!menu.contains(e.target)) {
-                    menu.classList.add('hidden');
-                    document.removeEventListener('click', closeOnOutsideClick);
-                }
-            };
-            setTimeout(() => document.addEventListener('click', closeOnOutsideClick), 0);
-        }
-    }
-</script>
+<nav class="tf-tabs">
+    <a href="{% url 'inventory:inventory_list' %}"
+       {% if not current_status and not current_category %}aria-current="page"{% endif %}>All</a>
+    {% for value, label in status_choices %}
+    <a href="?status={{ value }}" {% if current_status == value %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+</nav>
+
+{% if categories %}
+<p class="mb-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px]">
+    <span class="tf-eyebrow mr-1">Category</span>
+    {% for category in categories %}
+    <a href="?category={{ category.id }}"
+       class="{% if current_category == category.id|stringformat:'s' %}text-tf-white{% else %}text-tf-muted hover:text-tf-white{% endif %} transition-colors">{{ category.name }}</a>
+    {% if not forloop.last %}<span aria-hidden="true" class="text-tf-muted">·</span>{% endif %}
+    {% endfor %}
+</p>
+{% endif %}
+
+<div class="tf-rundown is-ledger">
+    <div class="tf-rundown-head" aria-hidden="true">
+        <span>Code</span>
+        <span>Item</span>
+        <span>Status</span>
+    </div>
+    {% for item in items %}
+    <a href="{% url 'inventory:inventory_detail' item_id=item.id %}">
+        <span class="when">{{ item.code }}</span>
+        <span class="what">
+            <strong>{{ item.name }}</strong>
+            <span>{{ item.category_names }}</span>
+        </span>
+        <span class="tf-state
+            {% if item.status == 'available' %}tf-state-ok
+            {% elif item.status == 'maintenance' %}tf-state-warn{% endif %}"
+            {% if item.status == 'damaged' or item.status == 'lost' %}style="color: var(--tf-red)"{% endif %}>
+            {{ item.get_status_display }}
+        </span>
+    </a>
+    {% empty %}
+    <div>
+        <span class="when">—</span>
+        <span class="what">
+            <strong>No gear matches this filter</strong>
+            <span>Try another status, or clear the category</span>
+        </span>
+        <a href="{% url 'inventory:inventory_list' %}" class="tf-eyebrow hover:text-tf-white transition-colors">Clear</a>
+    </div>
+    {% endfor %}
+</div>
+
+<p class="mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[11.5px] text-tf-muted">
+    <a href="{% url 'inventory:scan' %}" class="hover:text-tf-white transition-colors">Scan a code</a>
+    <span aria-hidden="true">·</span>
+    <a href="{% url 'inventory:audit_list' %}" class="hover:text-tf-white transition-colors">Audit sheets</a>
+    <span aria-hidden="true">·</span>
+    <a href="{% url 'inventory:damage_report_list' %}" class="hover:text-tf-white transition-colors">Damage reports</a>
+    <span aria-hidden="true">·</span>
+    <a href="{% url 'inventory:category_list' %}" class="hover:text-tf-white transition-colors">Categories</a>
+    <span aria-hidden="true">·</span>
+    <a href="{% url 'inventory:history' %}" class="hover:text-tf-white transition-colors">History</a>
+    {% if user.can_manage_inventory %}
+    <span aria-hidden="true">·</span>
+    <a href="{% url 'inventory:audit_create' %}" class="hover:text-tf-white transition-colors">Start an audit</a>
+    {% endif %}
+</p>
 {% endblock %}

@@ -1,119 +1,123 @@
 {% load static %}
-<aside id="tf-sidebar"
-    class="w-64 flex-shrink-0 flex flex-col fixed inset-y-0 left-0 z-40 -translate-x-full transition-transform duration-200 md:static md:translate-x-0
-           bg-[var(--tf-panel)] backdrop-blur-xl border-r border-tf-border shadow-[8px_0_30px_-20px_rgba(120,90,40,0.35)]">
-    {# faint warm glow behind logo #}
-    <div class="pointer-events-none absolute -top-20 -left-16 w-64 h-64 rounded-full bg-amber-400/20 blur-3xl"></div>
+{% url 'dashboard' as dashboard_url %}
+{% url 'accounts:directory' as directory_url %}
+{% url 'accounts:profile_edit' as profile_url %}
+{% url 'accounts:pending_review' as pending_url %}
+{% url 'accounts:member_management' as members_url %}
+{% url 'accounts:audit_log' as audit_url %}
+{% url 'tasks:task_list' as tasks_url %}
+{% url 'tasks:task_kanban' as kanban_url %}
+{% url 'events:event_list' as events_url %}
+{% url 'events:calendar_month' as calendar_url %}
+{% url 'inventory:inventory_list' as inventory_url %}
 
-    <div class="px-5 py-5 flex items-center justify-between relative">
-        <a href="{% url 'dashboard' %}" class="flex items-center gap-3 group">
-            {# Brand mark: metallic gold aperture emblem #}
-            <img src="{% static 'icons/emblem.png' %}" alt="Winepress Media emblem"
-                 class="w-10 h-10 rounded-xl shadow-[0_10px_22px_-8px_rgba(180,122,22,0.6)] object-cover">
-            <div>
-                <p class="font-display font-bold text-tf-white text-[15px] leading-tight tracking-tight">Winepress<span class="text-tf-gold"> Media</span></p>
-                <p class="text-[9px] uppercase tracking-[0.22em] text-tf-muted font-bold">The Winepress · Media Dept</p>
+<aside id="tf-sidebar"
+       class="w-64 flex-shrink-0 flex flex-col fixed inset-y-0 left-0 z-40 -translate-x-full transition-transform duration-200
+              md:static md:translate-x-0 border-r border-tf-border"
+       style="background: var(--tf-panel)">
+
+    <div class="h-14 flex items-center justify-between px-3 border-b border-tf-border flex-shrink-0">
+        <a href="{{ dashboard_url }}" class="flex items-center gap-2.5 min-w-0">
+            <img src="{% static 'icons/emblem.png' %}" alt=""
+                 class="w-7 h-7 rounded-md object-cover flex-shrink-0">
+            <div class="min-w-0">
+                <p class="text-[13px] font-medium text-tf-white leading-tight truncate">Winepress</p>
+                <p class="tf-eyebrow mt-1 leading-none truncate">Media production</p>
             </div>
         </a>
-        <button type="button" onclick="tfToggleSidebar()" class="md:hidden text-tf-muted hover:text-tf-white" aria-label="Close menu">
-            <span class="material-symbols-outlined text-[20px]">close</span>
+        <button type="button" onclick="tfToggleSidebar()"
+                class="md:hidden text-tf-muted hover:text-tf-white transition-colors" aria-label="Close navigation">
+            <span class="material-symbols-outlined" style="font-size:17px">close</span>
         </button>
     </div>
 
-    {% url 'dashboard' as dashboard_url %}
-    {% url 'accounts:directory' as directory_url %}
-    {% url 'accounts:profile_edit' as profile_url %}
-    {% url 'accounts:pending_review' as pending_url %}
-    {% url 'accounts:member_management' as members_url %}
-    {% url 'accounts:audit_log' as audit_url %}
-    {% url 'tasks:task_list' as tasks_url %}
-    {% url 'tasks:task_kanban' as kanban_url %}
-    {% url 'events:event_list' as events_url %}
-    {% url 'events:calendar_month' as calendar_url %}
-    {% url 'inventory:inventory_list' as inventory_url %}
+    <nav class="flex-1 overflow-y-auto px-2 py-3">
 
-    <nav class="flex-1 px-3 space-y-1 overflow-y-auto relative py-1">
-        <p class="px-3 pb-1.5 pt-2 text-[9px] uppercase tracking-[0.22em] text-tf-muted font-bold">Workspace</p>
-        <a href="{{ dashboard_url }}" class="tf-nav-link {% if request.path == dashboard_url %}active{% endif %}">
-            <span class="material-symbols-outlined">dashboard</span>
-            <span>Dashboard</span>
-        </a>
-        <a href="{{ calendar_url }}" class="tf-nav-link {% if request.resolver_match.app_name == 'events' %}active{% endif %}">
-            <span class="material-symbols-outlined">calendar_month</span>
-            <span>Content Calendar</span>
-        </a>
-        <a href="{{ tasks_url }}" class="tf-nav-link {% if request.resolver_match.app_name == 'tasks' and request.path != kanban_url %}active{% endif %}">
-            <span class="material-symbols-outlined">check_circle</span>
-            <span>Tasks</span>
-        </a>
-        <a href="{{ kanban_url }}" class="tf-nav-link {% if request.path == kanban_url %}active{% endif %}">
-            <span class="material-symbols-outlined">view_kanban</span>
-            <span>Task Board</span>
-        </a>
-        <a href="{{ inventory_url }}" class="tf-nav-link {% if request.resolver_match.app_name == 'inventory' %}active{% endif %}">
-            <span class="material-symbols-outlined">inventory_2</span>
-            <span>Equipment</span>
-        </a>
-        <a href="{% url 'sop:home' %}" class="tf-nav-link {% if request.resolver_match.app_name == 'sop' %}active{% endif %}">
-            <span class="material-symbols-outlined">menu_book</span>
-            <span>SOP Library</span>
-        </a>
-        <a href="{{ directory_url }}" class="tf-nav-link {% if request.path == directory_url %}active{% endif %}">
-            <span class="material-symbols-outlined">groups</span>
-            <span>Team Directory</span>
-        </a>
-        <a href="{{ profile_url }}" class="tf-nav-link {% if request.path == profile_url %}active{% endif %}">
-            <span class="material-symbols-outlined">person</span>
-            <span>My Profile</span>
-        </a>
-        <a href="{% url 'assistant:page' %}" class="tf-nav-link {% if request.resolver_match.app_name == 'assistant' %}active{% endif %}">
-            <span class="material-symbols-outlined">smart_toy</span>
-            <span>Ask AI</span>
-        </a>
+        <p class="tf-eyebrow px-2 mb-1.5">Production</p>
+        <div class="space-y-0.5">
+            <a href="{{ dashboard_url }}" class="tf-nav-link {% if request.path == dashboard_url %}active{% endif %}">
+                <span class="material-symbols-outlined">space_dashboard</span>
+                <span>Overview</span>
+            </a>
+            <a href="{{ calendar_url }}" class="tf-nav-link {% if request.resolver_match.app_name == 'events' %}active{% endif %}">
+                <span class="material-symbols-outlined">event_note</span>
+                <span>Schedule</span>
+            </a>
+            <a href="{{ tasks_url }}" class="tf-nav-link {% if request.resolver_match.app_name == 'tasks' and request.path != kanban_url %}active{% endif %}">
+                <span class="material-symbols-outlined">checklist</span>
+                <span>Tasks</span>
+            </a>
+            <a href="{{ kanban_url }}" class="tf-nav-link {% if request.path == kanban_url %}active{% endif %}">
+                <span class="material-symbols-outlined">view_kanban</span>
+                <span>Board</span>
+            </a>
+            <a href="{{ inventory_url }}" class="tf-nav-link {% if request.resolver_match.app_name == 'inventory' %}active{% endif %}">
+                <span class="material-symbols-outlined">videocam</span>
+                <span>Gear</span>
+            </a>
+            <a href="{% url 'sop:home' %}" class="tf-nav-link {% if request.resolver_match.app_name == 'sop' %}active{% endif %}">
+                <span class="material-symbols-outlined">description</span>
+                <span>Procedures</span>
+            </a>
+            <a href="{{ directory_url }}" class="tf-nav-link {% if request.path == directory_url %}active{% endif %}">
+                <span class="material-symbols-outlined">group</span>
+                <span>Crew</span>
+            </a>
+        </div>
+
+        <p class="tf-eyebrow px-2 mt-5 mb-1.5">You</p>
+        <div class="space-y-0.5">
+            <a href="{{ profile_url }}" class="tf-nav-link {% if request.path == profile_url %}active{% endif %}">
+                <span class="material-symbols-outlined">person</span>
+                <span>Profile</span>
+            </a>
+            <a href="{% url 'assistant:page' %}" class="tf-nav-link {% if request.resolver_match.app_name == 'assistant' %}active{% endif %}">
+                <span class="material-symbols-outlined">forum</span>
+                <span>Ask</span>
+            </a>
+        </div>
 
         {% if user.is_admin_role %}
-        <div class="pt-4 mt-3 border-t border-tf-border">
-            <p class="px-3 pb-1.5 text-[9px] uppercase tracking-[0.22em] text-tf-muted font-bold">Admin</p>
+        <p class="tf-eyebrow px-2 mt-5 mb-1.5">Administration</p>
+        <div class="space-y-0.5">
             <a href="{{ pending_url }}" class="tf-nav-link {% if request.path == pending_url %}active{% endif %}">
-                <span class="material-symbols-outlined">verified_user</span>
-                <span>Pending Approvals</span>
+                <span class="material-symbols-outlined">how_to_reg</span>
+                <span>Approvals</span>
             </a>
             <a href="{{ members_url }}" class="tf-nav-link {% if request.path == members_url %}active{% endif %}">
-                <span class="material-symbols-outlined">manage_accounts</span>
-                <span>Manage Members</span>
+                <span class="material-symbols-outlined">badge</span>
+                <span>Members</span>
+            </a>
+            <a href="{% url 'reports:dashboard' %}" class="tf-nav-link {% if request.resolver_match.app_name == 'reports' %}active{% endif %}">
+                <span class="material-symbols-outlined">query_stats</span>
+                <span>Reports</span>
             </a>
             <a href="{{ audit_url }}" class="tf-nav-link {% if request.path == audit_url %}active{% endif %}">
                 <span class="material-symbols-outlined">history</span>
-                <span>Audit Log</span>
+                <span>Audit log</span>
             </a>
-            <a href="{% url 'reports:dashboard' %}" class="tf-nav-link {% if request.resolver_match.app_name == 'reports' %}active{% endif %}">
-                <span class="material-symbols-outlined">monitoring</span>
-                <span>Reports</span>
-            </a>
-            <a href="/admin/" class="flex items-center gap-3 px-3 py-1.5 text-tf-muted hover:text-tf-gold text-xs mt-1 transition">
-                <span class="material-symbols-outlined text-[16px]">open_in_new</span>
-                <span>Django Admin</span>
+            <a href="/admin/" class="tf-nav-link">
+                <span class="material-symbols-outlined">open_in_new</span>
+                <span>Django admin</span>
             </a>
         </div>
         {% endif %}
     </nav>
 
     <button id="wp-install-btn" onclick="wpInstallApp()" type="button"
-        class="hidden mx-4 mb-2 flex items-center justify-center gap-2 tf-btn-primary !py-2 text-sm">
-        <span class="material-symbols-outlined text-[18px]">install_mobile</span>
-        Install App
+            class="hidden mx-2 mb-2 tf-btn-ghost !justify-start">
+        <span class="material-symbols-outlined" style="font-size:16px">install_mobile</span>
+        Install app
     </button>
 
-    <div class="px-4 py-4 border-t border-tf-border flex items-center gap-3 relative">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0 shadow-[0_8px_18px_-6px_rgba(180,122,22,0.5)]">
+    <div class="px-3 h-14 border-t border-tf-border flex items-center gap-2.5 flex-shrink-0">
+        <div class="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-medium flex-shrink-0"
+             style="background: var(--tf-gold); color: var(--tf-btn-text)">
             {{ user.first_name|first|default:user.email|first|upper }}
         </div>
-        <div class="min-w-0">
-            <p class="text-xs font-semibold text-tf-white truncate">{{ user.get_full_name|default:user.email }}</p>
-            <p class="text-[9px] text-tf-muted uppercase tracking-[0.18em] font-bold flex items-center gap-1">
-                <span class="w-1.5 h-1.5 rounded-full bg-tf-green shadow-[0_0_6px_var(--tf-green)] inline-block"></span>
-                {{ user.get_role_display }}
-            </p>
+        <div class="min-w-0 flex-1">
+            <p class="text-[12px] font-medium text-tf-white truncate leading-tight">{{ user.get_full_name|default:user.email }}</p>
+            <p class="tf-eyebrow truncate leading-tight mt-0.5">{{ user.get_role_display }}</p>
         </div>
     </div>
 </aside>

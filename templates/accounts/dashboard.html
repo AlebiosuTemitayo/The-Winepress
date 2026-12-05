@@ -1,299 +1,269 @@
 {% extends 'base.html' %}
-{% block title %}Dashboard — Winepress Media{% endblock %}
+{% load static %}
+
+{% block title %}Overview · Winepress Media{% endblock %}
 
 {% block content %}
-<div class="relative max-w-[1400px] mx-auto">
-    {# ---- scattered 3D icons (parallax on scroll) ---- #}
-    <div class="tf3d-wrap hidden xl:block" data-depth="0.16" style="top: 4rem; right: 2.5rem;"><div class="tf3d tf3d-a"><span class="material-symbols-outlined">photo_camera</span><span class="badge-dot"></span></div></div>
-    <div class="tf3d-wrap hidden lg:block" data-depth="0.10" style="top: 22rem; left: -1.2rem;"><div class="tf3d tf3d-b tf3d-sm"><span class="material-symbols-outlined">mic</span></div></div>
-    <div class="tf3d-wrap hidden xl:block" data-depth="0.22" style="top: 34rem; right: -0.8rem;"><div class="tf3d tf3d-c"><span class="material-symbols-outlined">movie_filter</span></div></div>
-    <div class="tf3d-wrap hidden lg:block" data-depth="0.07" style="top: 58rem; left: 6rem;"><div class="tf3d tf3d-d tf3d-sm"><span class="material-symbols-outlined">laptop_mac</span></div></div>
-    <div class="tf3d-wrap hidden xl:block" data-depth="0.13" style="top: 70rem; right: 8rem;"><div class="tf3d tf3d-e"><span class="material-symbols-outlined">light_mode</span></div></div>
-    <div class="tf3d-wrap hidden lg:block" data-depth="0.18" style="top: 84rem; right: -1rem;"><div class="tf3d tf3d-f tf3d-sm"><span class="material-symbols-outlined">headset_mic</span></div></div>
-    <div class="tf3d-wrap hidden xl:block" data-depth="0.09" style="top: 96rem; left: 2rem;"><div class="tf3d tf3d-b"><span class="material-symbols-outlined">aperture</span></div></div>
-
-    {# ---- page header ---- #}
-    <div class="flex flex-wrap items-end justify-between gap-4 mb-8 relative z-10">
-        <div>
-            <div class="flex items-center gap-2 mb-2">
-                <span class="tf-chip tf-pill-amber"><span class="dot"></span> Live studio overview</span>
-                <span class="tf-chip hidden sm:inline-flex">{% now "l, M j" %}</span>
+{# ------------------------------------------------------------- the room #}
+    {# the photograph is the frame; the title sits on its calm lower third #}
+    <div class="tf-plate tf-slab">
+        <img src="{% static 'img/press/room-console.jpg' %}"
+             alt="Lighting and sound console at the back of the room during a service"
+             loading="eager">
+        <div class="tf-slab-body">
+            <div>
+                <p class="tf-eyebrow">
+                    {% with next=upcoming_events.0 %}
+                        {% if next %}
+                            {{ next.event_date|date:"D j M" }}{% if next.start_time %} · {{ next.start_time|time:"H:i" }}{% endif %} · {{ next.title }}
+                        {% else %}
+                            {% now "D j M" %} · nothing on the schedule
+                        {% endif %}
+                    {% endwith %}
+                </p>
+                <h1>Overview</h1>
             </div>
-            <h1 class="font-display text-3xl md:text-4xl font-bold text-tf-white tracking-tight">
-                Studio <span class="bg-gradient-to-r from-amber-600 via-amber-500 to-orange-600 bg-clip-text text-transparent">Command Center</span>
-            </h1>
-            <p class="text-tf-muted text-sm mt-2">Everything Winepress Media needs to run services — at a glance.</p>
-        </div>
-        <div class="flex items-center gap-2">
-            {% if user.can_create_tasks %}
-            <a href="{% url 'tasks:task_create' %}" class="tf-btn-primary">
-                <span class="material-symbols-outlined text-[18px]">add_task</span> New Task
-            </a>
-            {% endif %}
-            {% if user.can_create_events %}
-            <a href="{% url 'events:event_create' %}" class="tf-btn-ghost">
-                <span class="material-symbols-outlined text-[18px]">event</span> New Service
-            </a>
-            {% endif %}
+            <div class="tf-page-actions">
+                {% if user.can_create_tasks %}
+                <a href="{% url 'tasks:task_create' %}" class="tf-btn-ghost">New task</a>
+                {% endif %}
+                {% if user.can_create_events %}
+                <a href="{% url 'events:event_create' %}" class="tf-btn-primary">Schedule a service</a>
+                {% endif %}
+            </div>
         </div>
     </div>
 
-    {# ---- KPI row ---- #}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8 relative z-10">
-        <div class="tf-card tf-card-hover tf-reveal p-5">
-            <div class="flex items-center justify-between mb-4">
-                <span class="text-[10px] uppercase tracking-[0.18em] font-bold text-tf-muted">Open Tasks</span>
-                <span class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-500/30 flex items-center justify-center text-tf-gold"><span class="material-symbols-outlined text-[19px]" style="font-variation-settings:'FILL' 1;">task_alt</span></span>
-            </div>
-            <p class="font-display text-3xl font-bold text-tf-white">{{ open_tasks_count }}</p>
-            <p class="text-xs text-tf-muted mt-1">Pending · Accepted · In progress</p>
+    {# ------------------------------------------------------------- the state #}
+    <div class="tf-statrow">
+        <div class="tf-stat">
+            <span class="label">Open tasks</span>
+            <span class="figure">{{ open_tasks_count }}</span>
+            <span class="change">{{ task_counts.in_progress }} in progress</span>
         </div>
-        <div class="tf-card tf-card-hover tf-reveal p-5" style="transition-delay:.05s">
-            <div class="flex items-center justify-between mb-4">
-                <span class="text-[10px] uppercase tracking-[0.18em] font-bold text-tf-muted">Upcoming Services</span>
-                <span class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-600/30 flex items-center justify-center text-tf-cyan"><span class="material-symbols-outlined text-[19px]" style="font-variation-settings:'FILL' 1;">calendar_month</span></span>
-            </div>
-            <p class="font-display text-3xl font-bold text-tf-white">{{ upcoming_events_count }}</p>
-            <p class="text-xs text-tf-muted mt-1">On the content calendar</p>
+        <div class="tf-stat">
+            <span class="label">Services ahead</span>
+            <span class="figure">{{ upcoming_events_count }}</span>
+            <span class="change">Still marked upcoming</span>
         </div>
-        <div class="tf-card tf-card-hover tf-reveal p-5" style="transition-delay:.1s">
-            <div class="flex items-center justify-between mb-4">
-                <span class="text-[10px] uppercase tracking-[0.18em] font-bold text-tf-muted">In Production</span>
-                <span class="w-9 h-9 rounded-xl bg-violet-500/15 border border-violet-600/30 flex items-center justify-center text-tf-violet"><span class="material-symbols-outlined text-[19px]" style="font-variation-settings:'FILL' 1;">movie_edit</span></span>
-            </div>
-            <p class="font-display text-3xl font-bold text-tf-white">{{ task_counts.in_progress }}</p>
-            <p class="text-xs text-tf-muted mt-1">Being edited right now</p>
+        <div class="tf-stat">
+            <span class="label">Closed out</span>
+            <span class="figure">{{ task_counts.completed }}</span>
+            <span class="change">Assigned to you</span>
         </div>
-        <div class="tf-card tf-card-hover tf-reveal p-5" style="transition-delay:.15s">
-            <div class="flex items-center justify-between mb-4">
-                <span class="text-[10px] uppercase tracking-[0.18em] font-bold text-tf-muted">Team Ready</span>
-                <span class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-600/30 flex items-center justify-center text-tf-green"><span class="material-symbols-outlined text-[19px]" style="font-variation-settings:'FILL' 1;">groups</span></span>
-            </div>
-            <p class="font-display text-3xl font-bold text-tf-white">{{ members_count }}</p>
-            <p class="text-xs text-tf-muted mt-1">Approved members on roster</p>
+        <div class="tf-stat">
+            <span class="label">On roster</span>
+            <span class="figure">{{ members_count }}</span>
+            <span class="change">Approved crew</span>
         </div>
     </div>
 
-    <div class="grid lg:grid-cols-12 gap-5 relative z-10">
-        {# ---- LEFT: content calendar + pipeline ---- #}
-        <div class="lg:col-span-7 space-y-5">
-            <section class="tf-card tf-reveal p-5 md:p-6">
-                <div class="flex items-center justify-between mb-5">
-                    <h2 class="tf-section-title">Content Calendar</h2>
-                    <a href="{% url 'events:event_list' %}" class="text-xs font-bold text-tf-gold hover:text-amber-700 uppercase tracking-wider transition flex items-center gap-1">View all<span class="material-symbols-outlined text-[15px]">arrow_forward</span></a>
-                </div>
-                <div class="space-y-3">
+    {# ------------------------------------------------------------- two columns #}
+    <div class="grid lg:grid-cols-12 lg:gap-x-12">
+
+        <div class="lg:col-span-7">
+
+            {# ---- what is coming, in order ---- #}
+            <section class="tf-sheet">
+                <h2>
+                    Rundown
+                    <a href="{% url 'events:event_list' %}" class="tf-eyebrow hover:text-tf-white transition-colors">All services</a>
+                </h2>
+
+                <div class="tf-rundown">
                     {% for event in upcoming_events %}
-                    <a href="{% url 'events:event_detail' event_id=event.id %}" class="group flex items-center gap-4 rounded-xl border border-tf-border bg-tf-surface hover:bg-tf-surface/80 hover:border-tf-gold/50 p-3.5 transition-all shadow-[0_2px_8px_-4px_rgba(120,90,40,0.12)]">
-                        <div class="flex flex-col items-center justify-center w-14 h-14 rounded-xl bg-gradient-to-b from-amber-300/40 to-orange-400/15 border border-amber-500/25 flex-shrink-0">
-                            <span class="text-[9px] font-bold uppercase tracking-widest text-amber-700 leading-none">{{ event.event_date|date:"D" }}</span>
-                            <span class="font-display text-xl font-bold text-tf-white mt-0.5">{{ event.event_date|date:"j" }}</span>
-                            <span class="text-[9px] text-tf-muted uppercase">{{ event.event_date|date:"M" }}</span>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <p class="font-semibold text-tf-white truncate group-hover:text-amber-800">{{ event.title }}</p>
-                            <p class="text-xs text-tf-muted mt-0.5 flex items-center gap-1.5">
-                                <span class="material-symbols-outlined text-[13px]">schedule</span>
-                                {% if event.start_time %}{{ event.start_time|time:"g:i A" }} · {% endif %}{{ event.event_date|date:"M j, Y" }}
-                                {% if event.location %}<span class="material-symbols-outlined text-[13px] ml-1">location_on</span>{{ event.location }}{% endif %}
-                            </p>
-                        </div>
-                        <span class="tf-pill tf-pill-amber hidden sm:inline-flex">Service</span>
-                        <span class="material-symbols-outlined text-tf-muted transition group-hover:translate-x-0.5 group-hover:text-tf-gold">chevron_right</span>
-                    </a>
-                    {% empty %}
-                    <div class="text-center py-8">
-                        <div class="mx-auto w-14 h-14 rounded-2xl bg-amber-400/15 border border-amber-500/25 flex items-center justify-center mb-3"><span class="material-symbols-outlined text-tf-gold" style="font-variation-settings:'FILL' 1;">event_available</span></div>
-                        <p class="text-sm text-tf-muted">No upcoming services yet.</p>
-                        {% if user.can_create_events %}<a href="{% url 'events:event_create' %}" class="tf-btn-ghost mt-3 !py-1.5 text-xs">Schedule the next service</a>{% endif %}
-                    </div>
-                    {% endfor %}
-                </div>
-            </section>
-
-            <section class="tf-card tf-reveal p-5 md:p-6">
-                <div class="flex items-center justify-between mb-5">
-                    <h2 class="tf-section-title">Upload &amp; Editing Tracker</h2>
-                    <a href="{% url 'tasks:task_kanban' %}" class="text-xs font-bold text-tf-gold hover:text-amber-700 uppercase tracking-wider transition flex items-center gap-1">Open board<span class="material-symbols-outlined text-[15px]">arrow_forward</span></a>
-                </div>
-                <div class="space-y-2.5">
-                    {% for task in pipeline_tasks %}
-                    <a href="{% url 'tasks:task_detail' task_id=task.id %}" class="flex items-center gap-3 rounded-xl border border-tf-border bg-tf-surface hover:bg-tf-surface/80 p-3 transition-all shadow-[0_2px_8px_-4px_rgba(120,90,40,0.1)]">
-                        <span class="w-9 h-9 rounded-lg flex-shrink-0 flex items-center justify-center
-                            {% if task.status == 'completed' %}bg-emerald-500/15 text-tf-green
-                            {% elif task.status == 'in_progress' %}bg-sky-500/15 text-tf-cyan
-                            {% elif task.status == 'accepted' %}bg-amber-400/20 text-tf-gold
-                            {% else %}bg-orange-500/15 text-tf-amber{% endif %}">
-                            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1;">
-                                {% if task.status == 'completed' %}check_circle{% elif task.status == 'in_progress' %}movie_edit{% elif task.status == 'accepted' %}download_done{% else %}pending{% endif %}
+                    <a href="{% url 'events:event_detail' event_id=event.id %}">
+                        <span class="when">{{ event.event_date|date:"D j M" }}</span>
+                        <span class="what">
+                            <strong>{{ event.title }}</strong>
+                            <span>
+                                {% if event.start_time %}{{ event.start_time|time:"H:i" }}{% else %}Time to confirm{% endif %}
+                                {% if event.location %} · {{ event.location }}{% endif %}
                             </span>
                         </span>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-sm font-semibold text-tf-white truncate">{{ task.title }}</p>
-                            <p class="text-[11px] text-tf-muted mt-0.5">
-                                {% if task.assigned_to %}{{ task.assigned_to.get_full_name|default:task.assigned_to.email }}{% else %}Unassigned{% endif %}
-                                · {{ task.updated_at|timesince }} ago
-                            </p>
-                        </div>
-                        <span class="tf-pill {% if task.status == 'completed' %}tf-pill-green{% elif task.status == 'in_progress' %}tf-pill-cyan{% elif task.status == 'accepted' %}tf-pill-blue{% else %}tf-pill-amber{% endif %}">
-                            <span class="dot"></span>{{ task.get_status_display }}
-                        </span>
                     </a>
                     {% empty %}
-                    <p class="text-sm text-tf-muted text-center py-6 border border-dashed border-tf-border rounded-xl">Nothing in the pipeline yet — create a task to get started.</p>
-                    {% endfor %}
-                </div>
-            </section>
-        </div>
-
-        {# ---- RIGHT: team by role + output chart ---- #}
-        <div class="lg:col-span-5 space-y-5">
-            <section class="tf-card tf-reveal p-5 md:p-6">
-                <h2 class="tf-section-title mb-5">Team by Role</h2>
-                <div class="space-y-3">
-                    {% for role in team_by_role %}
-                    <div class="rounded-xl border border-tf-border bg-tf-surface p-3 shadow-[0_2px_8px_-4px_rgba(120,90,40,0.1)]">
-                        <div class="flex items-center justify-between mb-2">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-8 h-8 rounded-lg bg-amber-400/18 border border-amber-500/30 flex items-center justify-center text-tf-gold">
-                                    <span class="material-symbols-outlined text-[17px]" style="font-variation-settings:'FILL' 1;">{{ role.icon }}</span>
-                                </span>
-                                <div>
-                                    <p class="text-sm font-semibold text-tf-white leading-tight">{{ role.label }}</p>
-                                    <p class="text-[10px] text-tf-muted">{{ role.count }} member{{ role.count|pluralize }}</p>
-                                </div>
-                            </div>
-                            {% if role.members %}
-                            <div class="flex -space-x-2">
-                                {% for m in role.members %}
-                                <span title="{{ m.name }}" class="w-6 h-6 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white shadow-sm">{{ m.initials }}</span>
-                                {% endfor %}
-                                {% if role.count > role.members|length %}<span class="w-6 h-6 rounded-full bg-white text-tf-muted text-[9px] font-bold flex items-center justify-center ring-2 ring-white border border-tf-border">+{{ role.count|add:"-4" }}</span>{% endif %}
-                            </div>
-                            {% endif %}
-                        </div>
-                        {% if role.members %}
-                        <div class="flex flex-wrap gap-1.5">
-                            {% for m in role.members %}
-                            <a href="{% url 'accounts:directory' %}" class="tf-chip !text-[10px] hover:border-tf-gold/60 hover:text-tf-white transition">{{ m.name }}{% if m.open_tasks %}<span class="text-tf-amber">· {{ m.open_tasks }} open</span>{% endif %}</a>
-                            {% endfor %}
-                        </div>
-                        {% else %}
-                        <p class="text-xs text-tf-muted">No members assigned to this role yet.</p>
+                    <div>
+                        <span class="when">—</span>
+                        <span class="what">
+                            <strong>Nothing scheduled</strong>
+                            <span>Dated services appear here as soon as they are booked</span>
+                        </span>
+                        {% if user.can_create_events %}
+                        <a href="{% url 'events:event_create' %}" class="tf-eyebrow hover:text-tf-white transition-colors">Add one</a>
                         {% endif %}
                     </div>
                     {% endfor %}
                 </div>
             </section>
 
-            <section class="tf-card tf-reveal p-5 md:p-6">
-                <div class="flex items-start justify-between mb-4">
-                    <div>
-                        <h2 class="tf-section-title mb-1">Weekly Output</h2>
-                        <p class="text-[11px] text-tf-muted">Content produced over the last 8 weeks</p>
-                    </div>
-                    <span class="tf-chip tf-pill-amber hidden sm:inline-flex"><span class="dot"></span> Live data</span>
-                </div>
+            {# ---- what moved most recently ---- #}
+            <section class="tf-sheet">
+                <h2>
+                    Pipeline
+                    <a href="{% url 'tasks:task_kanban' %}" class="tf-eyebrow hover:text-tf-white transition-colors">Board</a>
+                </h2>
 
-                {% if chart.series %}
-                <div class="relative">
-                    <svg viewBox="0 0 640 230" class="w-full h-auto" preserveAspectRatio="none" role="img" aria-label="Weekly content output chart">
-                        <defs>
-                            {% for s in chart.series %}
-                            <linearGradient id="grad-{{ s.key }}" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="{{ s.color }}" stop-opacity="0.30"/>
-                                <stop offset="100%" stop-color="{{ s.color }}" stop-opacity="0"/>
-                            </linearGradient>
-                            <filter id="glow-{{ s.key }}" x="-30%" y="-30%" width="160%" height="160%">
-                                <feGaussianBlur stdDeviation="3.5" result="blur"/>
-                                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                            </filter>
-                            {% endfor %}
-                        </defs>
-                        {% for g in chart.gridlines %}
-                        <line x1="12" x2="628" y1="{{ g }}" y2="{{ g }}" stroke="rgba(140,112,66,0.14)" stroke-dasharray="3 6"/>
-                        {% endfor %}
-                        {% for s in chart.series %}
-                        <path class="tf-chart-area" d="{{ s.area }}" fill="url(#grad-{{ s.key }})"/>
-                        <path class="tf-chart-line" d="{{ s.line }}" fill="none" stroke="{{ s.color }}" stroke-width="2.6" pathLength="1" filter="url(#glow-{{ s.key }})" stroke-linecap="round" stroke-linejoin="round" style="animation-delay:{{ forloop.counter0 }}00ms"/>
-                        {% for pt in s.points %}
-                        <circle cx="{{ pt.x }}" cy="{{ pt.y }}" r="3.2" fill="#fdfaf3" stroke="{{ s.color }}" stroke-width="2">
-                            <title>{{ s.label }} · {{ pt.v }}</title>
-                        </circle>
-                        {% endfor %}
-                        {% endfor %}
-                        {% for t in chart.ticks %}
-                        <text x="{{ t.x }}" y="224" text-anchor="middle" fill="rgba(138,126,104,0.9)" font-size="11" font-family="Inter, sans-serif">{{ t.label }}</text>
-                        {% endfor %}
-                    </svg>
+                <div class="tf-rundown">
+                    {% for task in pipeline_tasks %}
+                    <a href="{% url 'tasks:task_detail' task_id=task.id %}">
+                        <span class="when">{{ task.updated_at|timesince }}</span>
+                        <span class="what">
+                            <strong>{{ task.title }}</strong>
+                            <span>
+                                {% if task.assigned_to %}{{ task.assigned_to.get_full_name|default:task.assigned_to.email }}{% else %}Unassigned{% endif %}
+                            </span>
+                        </span>
+                        <span class="tf-state
+                            {% if task.status == 'completed' %}tf-state-ok
+                            {% elif task.status == 'accepted' %}tf-state-warn
+                            {% elif task.status != 'in_progress' %}tf-state-idle{% endif %}"
+                            {% if task.status == 'in_progress' %}style="color:var(--tf-cyan)"{% endif %}>
+                            {{ task.get_status_display }}
+                        </span>
+                    </a>
+                    {% empty %}
+                    <div>
+                        <span class="when">—</span>
+                        <span class="what">
+                            <strong>No work logged yet</strong>
+                            <span>Tasks appear here once someone picks them up</span>
+                        </span>
+                    </div>
+                    {% endfor %}
                 </div>
-                <div class="flex flex-wrap items-center gap-4 mt-3">
+            </section>
+        </div>
+
+        <div class="lg:col-span-5">
+
+            {# ---- who does what ---- #}
+            <section class="tf-sheet">
+                <h2>
+                    Crew
+                    <a href="{% url 'accounts:directory' %}" class="tf-eyebrow hover:text-tf-white transition-colors">Directory</a>
+                </h2>
+
+                <div class="tf-rundown">
+                    {% for role in team_by_role %}
+                    <div>
+                        <span class="when">{{ role.count }} on</span>
+                        <span class="what">
+                            <strong>{{ role.label }}</strong>
+                            <span>{% for m in role.members %}{{ m.name }}{% if m.open_tasks %} · {{ m.open_tasks }} open{% endif %}{% if not forloop.last %}, {% endif %}{% empty %}Nobody listed{% endfor %}</span>
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            {# ---- what the last eight weeks produced ---- #}
+            <section class="tf-sheet">
+                <h2>Output</h2>
+
+                {% if chart.max > 1 %}
+                <svg viewBox="0 0 640 230" class="w-full h-auto" role="img"
+                     aria-label="Work recorded per week over the last eight weeks">
+                    {% for g in chart.gridlines %}
+                    <line class="tf-chart-grid" x1="10" x2="630" y1="{{ g }}" y2="{{ g }}"/>
+                    {% endfor %}
+
                     {% for s in chart.series %}
-                    <span class="flex items-center gap-1.5 text-[11px] font-semibold text-tf-muted">
-                        <span class="w-2.5 h-2.5 rounded-full" style="background:{{ s.color }}; box-shadow:0 0 8px {{ s.color }};"></span>
-                        {{ s.label }}
-                        <span class="text-tf-white font-bold">{{ s.values|last }}</span>
+                    {% comment %}
+                        The stagger goes through a custom property: a bare number is a
+                        legal custom-property value, while `{{ n }}00ms` made the CSS
+                        parser choke on the template braces inside the declaration.
+                    {% endcomment %}
+                    <path class="tf-chart-line{% if forloop.first %} is-primary{% endif %}"
+                          d="{{ s.line }}" fill="none" pathLength="1"
+                          style="--i: {{ forloop.counter0 }}"/>
+                    {% endfor %}
+
+                    {% for t in chart.ticks %}
+                    <text class="tf-chart-tick" x="{{ t.x }}" y="224" text-anchor="middle">{{ t.label }}</text>
+                    {% endfor %}
+                </svg>
+
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3">
+                    {% for s in chart.series %}
+                    <span class="tf-chart-key{% if forloop.first %} text-tf-white{% endif %}">
+                        <i></i>{{ s.label }}
+                        <span class="text-tf-white tabular-nums">{{ s.values|last }}</span>
                     </span>
                     {% endfor %}
                 </div>
+                {% else %}
+                <p class="tf-empty-hint">No work recorded in the last eight weeks</p>
                 {% endif %}
             </section>
         </div>
     </div>
 
-    {# ---- availability ---- #}
-    <section class="tf-card tf-reveal mt-5 p-5 md:p-6 relative z-10">
-        <div class="flex items-center justify-between mb-5">
-            <h2 class="tf-section-title">Availability — Next Services</h2>
-            <a href="{% url 'events:event_list' %}" class="text-xs font-bold text-tf-gold hover:text-amber-700 uppercase tracking-wider transition flex items-center gap-1">All services<span class="material-symbols-outlined text-[15px]">arrow_forward</span></a>
-        </div>
-        <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    {# --------------------------------------------------------- from the floor #}
+    <div class="tf-plate tf-plate-band">
+        <img src="{% static 'img/press/camera-crew.jpg' %}"
+             alt="Preview monitor at the camera position showing a running timecode"
+             loading="lazy">
+    </div>
+
+    {# ---- who is on which service ---- #}
+    <section class="tf-sheet">
+        <h2>
+            Coverage
+            <a href="{% url 'events:event_list' %}" class="tf-eyebrow hover:text-tf-white transition-colors">All services</a>
+        </h2>
+
+        <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-x-8 gap-y-7">
             {% for item in availability %}
-            <div class="rounded-xl border border-tf-border bg-tf-surface p-4 hover:border-tf-gold/50 transition-all shadow-[0_2px_8px_-4px_rgba(120,90,40,0.1)]">
-                <div class="flex items-center justify-between mb-3">
-                    <p class="text-[10px] uppercase tracking-[0.16em] font-bold text-tf-cyan">{{ item.event.event_date|date:"D, M j" }}</p>
-                    <span class="tf-pill tf-pill-amber">{{ item.count }} assigned</span>
+            <div>
+                <div class="flex items-baseline justify-between gap-2 pb-2 mb-2 border-b border-tf-border">
+                    <span class="tf-eyebrow">{{ item.event.event_date|date:"D j M" }}</span>
+                    <span class="tf-eyebrow">{{ item.count }} on</span>
                 </div>
-                <p class="text-sm font-semibold text-tf-white leading-snug mb-3">{{ item.event.title }}</p>
+                <p class="text-[13px] text-tf-white leading-snug mb-2">{{ item.event.title }}</p>
+
                 {% if item.assignments %}
-                <div class="space-y-1.5">
+                <div class="space-y-1">
                     {% for a in item.assignments %}
-                    <div class="flex items-center gap-2 text-xs">
-                        <span class="w-5 h-5 rounded-full bg-gradient-to-br from-amber-500/80 to-orange-600/80 text-white text-[8px] font-bold flex items-center justify-center flex-shrink-0">{{ a.name|slice:":2"|upper }}</span>
+                    <div class="flex items-baseline gap-2 text-[11.5px]">
                         <span class="text-tf-white truncate">{{ a.name }}</span>
                         {% if a.note %}<span class="text-tf-muted truncate ml-auto">{{ a.note }}</span>{% endif %}
                     </div>
                     {% endfor %}
                 </div>
                 {% else %}
-                <p class="text-xs text-tf-muted">No one assigned yet — coverage needed.</p>
+                <p class="text-[11.5px] text-tf-muted">Nobody assigned yet</p>
                 {% endif %}
             </div>
             {% empty %}
-            <p class="text-sm text-tf-muted col-span-full border border-dashed border-tf-border rounded-xl p-6 text-center">No upcoming services to plan around.</p>
+            <p class="text-[13px] text-tf-muted col-span-full py-4">No upcoming services to crew yet.</p>
             {% endfor %}
         </div>
     </section>
 
-    {# ---- recent activity ---- #}
+    {# -------------------------------------------------------------- the log #}
     {% if recent_activity %}
-    <section class="tf-card tf-reveal mt-5 p-5 md:p-6 relative z-10">
-        <div class="flex items-center justify-between mb-5">
-            <h2 class="tf-section-title">Recent Activity</h2>
-            {% if user.is_admin_role %}<a href="{% url 'accounts:audit_log' %}" class="text-xs font-bold text-tf-gold hover:text-amber-700 uppercase tracking-wider transition">Audit log →</a>{% endif %}
-        </div>
-        <div class="grid md:grid-cols-2 gap-2">
+    <section class="tf-sheet">
+        <h2>
+            Activity
+            {% if user.is_admin_role %}
+            <a href="{% url 'accounts:audit_log' %}" class="tf-eyebrow hover:text-tf-white transition-colors">Full log</a>
+            {% endif %}
+        </h2>
+
+        <div class="grid md:grid-cols-2 gap-x-8">
             {% for entry in recent_activity %}
-            <div class="flex gap-3 rounded-xl border border-tf-border bg-tf-surface p-3 shadow-[0_2px_8px_-4px_rgba(120,90,40,0.08)]">
-                <span class="w-8 h-8 rounded-lg bg-amber-400/18 border border-amber-500/30 flex items-center justify-center flex-shrink-0 text-tf-gold"><span class="material-symbols-outlined text-[16px]">history</span></span>
-                <div class="min-w-0">
-                    <p class="text-xs text-tf-white"><span class="font-bold">{{ entry.get_action_display }}</span>{% if entry.detail %} — {{ entry.detail }}{% endif %}</p>
-                    <p class="text-[10px] text-tf-muted mt-0.5">{% if entry.actor %}{{ entry.actor.get_full_name|default:entry.actor.email }} · {% endif %}{{ entry.created_at|timesince }} ago</p>
-                </div>
+            <div class="flex items-baseline gap-3 py-2 border-b border-tf-border text-[12px]">
+                <span class="text-tf-white flex-shrink-0">{{ entry.get_action_display }}</span>
+                {% if entry.detail %}
+                <span class="text-tf-muted truncate min-w-0">{{ entry.detail }}</span>
+                {% endif %}
+                <span class="text-tf-muted ml-auto flex-shrink-0 tabular-nums">
+                    {% if entry.actor %}{{ entry.actor.get_full_name|default:entry.actor.email }} · {% endif %}{{ entry.created_at|timesince }}
+                </span>
             </div>
             {% endfor %}
         </div>
     </section>
     {% endif %}
-</div>
 {% endblock %}

@@ -1,81 +1,83 @@
 {% extends 'base.html' %}
-{% block title %}Equipment — {{ event.title }}{% endblock %}
+{% block title %}Equipment · {{ event.title }}{% endblock %}
 
 {% block content %}
-<div class="max-w-3xl">
-    <a href="{% url 'events:event_detail' event_id=event.id %}" class="text-xs text-tf-muted hover:text-tf-gold transition">&larr; Back to {{ event.title }}</a>
-
-    <div class="flex items-center justify-between mt-2 mb-6 flex-wrap gap-3">
-        <h1 class="font-display text-2xl font-bold text-tf-white">Equipment Sheet</h1>
+<div class="tf-page-head">
+    <div>
+        <h1>Equipment</h1>
+        <span class="tf-eyebrow">{{ event.title }} · {{ equipment_items|length }} item{{ equipment_items|length|pluralize }}</span>
+    </div>
+    <div class="tf-page-actions">
+        <a href="{% url 'events:event_detail' event_id=event.id %}" class="tf-btn-ghost">Rundown</a>
         {% if can_manage %}
-        <a href="{% url 'inventory:scan' %}?event={{ event.id %}" class="tf-btn-ghost !py-2 text-sm">
-            <span class="material-symbols-outlined text-[16px]">qr_code_scanner</span> Scan for this event
-        </a>
+        <a href="{% url 'inventory:scan' %}?event={{ event.id }}" class="tf-btn-primary">Scan</a>
         {% endif %}
     </div>
+</div>
 
-    {% if discrepancies %}
-    <div class="bg-red-500/10 border border-red-500/40 rounded-xl p-4 mb-6">
-        <p class="text-sm text-tf-red font-medium mb-1">{{ discrepancies|length }} discrepanc{{ discrepancies|length|pluralize:"y,ies" }} found</p>
-        <ul class="text-xs text-tf-red space-y-0.5">
-            {% for d in discrepancies %}
-            <li>{{ d.item.name }} — {{ d.get_status_display }}{% if d.notes %} ({{ d.notes }}){% endif %}</li>
-            {% endfor %}
-        </ul>
-    </div>
-    {% endif %}
+{% if discrepancies %}
+<div class="mb-6 rounded-md px-3 py-2 text-[12px] text-tf-red"
+     style="border: 1px solid color-mix(in srgb, var(--tf-red) 40%, transparent); background: color-mix(in srgb, var(--tf-red) 8%, transparent)">
+    <p class="font-medium mb-1">{{ discrepancies|length }} discrepanc{{ discrepancies|length|pluralize:"y,ies" }}</p>
+    {% for d in discrepancies %}
+    <p>{{ d.item.name }} — {{ d.get_status_display }}{% if d.notes %} ({{ d.notes }}){% endif %}</p>
+    {% endfor %}
+</div>
+{% endif %}
 
-    <div class="tf-card divide-y divide-tf-border overflow-hidden mb-6">
-        {% for eei in equipment_items %}
-        <div class="flex items-center justify-between gap-4 px-5 py-4 flex-wrap">
-            <div>
-                <p class="text-tf-white font-medium">{{ eei.item.name }}</p>
-                <p class="text-xs text-tf-muted mt-0.5">
-                    {{ eei.item.category_names }}
-                    {% if eei.notes %} · {{ eei.notes }}{% endif %}
-                </p>
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="tf-pill {% if eei.status == 'returned' %}tf-pill-green{% elif eei.status == 'missing' or eei.status == 'damaged' %}tf-pill-red{% else %}tf-pill-blue{% endif %}"><span class="dot"></span>{{ eei.get_status_display }}</span>
-                {% if can_manage %}
-                <form method="post" action="{% url 'inventory:event_inventory_mark' event_id=event.id eei_id=eei.id %}" class="flex items-center gap-1">
-                    {% csrf_token %}
-                    <select name="status" class="text-xs rounded-lg bg-[var(--tf-input-bg)] border border-tf-border px-2 py-1 text-tf-white focus:outline-none focus:ring-2 focus:ring-tf-gold/30 focus:border-tf-gold">
-                        {% for value, label in eei.Status.choices %}
-                        <option value="{{ value }}" {% if value == eei.status %}selected{% endif %}>{{ label }}</option>
-                        {% endfor %}
-                    </select>
-                    <button type="submit" class="text-xs border border-tf-border text-tf-white hover:bg-tf-surface px-2 py-1 rounded-md transition">
-                        Update
-                    </button>
-                </form>
-                {% if eei.status == 'assigned' %}
-                <form method="post" action="{% url 'inventory:event_inventory_remove' event_id=event.id eei_id=eei.id %}">
-                    {% csrf_token %}
-                    <button type="submit" class="text-xs text-tf-red hover:text-red-700">Remove</button>
-                </form>
-                {% endif %}
-                {% endif %}
-            </div>
+<section class="tf-sheet">
+    <h2>On this service</h2>
+
+    {% for eei in equipment_items %}
+    <div class="flex items-center justify-between gap-4 flex-wrap py-3 border-b border-tf-border">
+        <div class="min-w-0">
+            <p class="text-[13px] text-tf-white">{{ eei.item.name }}</p>
+            <p class="text-[11.5px] text-tf-muted">
+                {{ eei.item.category_names }}{% if eei.notes %} · {{ eei.notes }}{% endif %}
+            </p>
         </div>
-        {% empty %}
-        <p class="text-sm text-tf-muted px-5 py-6">No equipment added to this event yet.</p>
-        {% endfor %}
-    </div>
 
-    {% if can_manage %}
-    <div class="tf-card p-5">
-        <h2 class="tf-section-title mb-4">Add equipment</h2>
-        <form method="post" action="{% url 'inventory:event_inventory_add' event_id=event.id %}" class="flex items-end gap-3 flex-wrap">
-            {% csrf_token %}
-            <div class="flex-1 min-w-[200px]">
+        <div class="flex items-center gap-3">
+            <span class="tf-state {% if eei.status == 'returned' %}tf-state-ok{% elif eei.status == 'missing' or eei.status == 'damaged' %}tf-state-warn{% else %}tf-state-idle{% endif %}">{{ eei.get_status_display }}</span>
+
+            {% if can_manage %}
+            <form method="post" action="{% url 'inventory:event_inventory_mark' event_id=event.id eei_id=eei.id %}" class="flex items-center gap-2">
+                {% csrf_token %}
+                <select name="status" style="width: auto">
+                    {% for value, label in eei.Status.choices %}
+                    <option value="{{ value }}" {% if value == eei.status %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="tf-btn-ghost">Update</button>
+            </form>
+            {% if eei.status == 'assigned' %}
+            <form method="post" action="{% url 'inventory:event_inventory_remove' event_id=event.id eei_id=eei.id %}">
+                {% csrf_token %}
+                <button type="submit" class="text-[12px] text-tf-muted hover:text-tf-red transition-colors">Remove</button>
+            </form>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-[13px] text-tf-muted">Nothing on the sheet yet.{% if can_manage %} Scan an item or add one below.{% endif %}</p>
+    {% endfor %}
+</section>
+
+{% if can_manage %}
+<section class="tf-sheet">
+    <h2>Add equipment</h2>
+
+    <form method="post" action="{% url 'inventory:event_inventory_add' event_id=event.id %}" class="tf-form">
+        {% csrf_token %}
+        <div class="tf-form-actions" style="border-top: 0; padding-top: 0; margin-top: 0">
+            <div class="tf-field" style="flex: 1 1 22rem; margin-bottom: 0">
+                <label for="id_item">Item</label>
                 {{ add_form.item }}
             </div>
-            <button type="submit" class="tf-btn-primary !py-2 text-sm">
-                <span class="material-symbols-outlined text-[16px]">add</span> Add
-            </button>
-        </form>
-    </div>
-    {% endif %}
-</div>
+            <button type="submit" class="tf-btn-primary">Add</button>
+        </div>
+    </form>
+</section>
+{% endif %}
 {% endblock %}

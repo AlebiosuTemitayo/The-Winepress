@@ -1,63 +1,64 @@
 {% extends 'base.html' %}
-{% block title %}{% if mode == 'edit' %}Edit Event{% else %}New Event{% endif %} — The Winepress{% endblock %}
+{% block title %}{% if mode == 'edit' %}Edit service{% else %}New service{% endif %} · Winepress{% endblock %}
 
 {% block content %}
-<div class="max-w-lg">
-    <h1 class="font-display text-2xl font-bold text-tf-white mb-6">
-        {% if mode == 'edit' %}Edit Event{% else %}New Event{% endif %}
-    </h1>
-
-    <div class="tf-card p-6">
-        <form method="post" class="space-y-4">
-            {% csrf_token %}
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Title</label>
-                {{ form.title }}
-                {% for error in form.title.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-            </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Description</label>
-                {{ form.description }}
-            </div>
-            <div class="grid grid-cols-3 gap-3">
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Date</label>
-                    {{ form.event_date }}
-                    {% for error in form.event_date.errors %}<p class="text-tf-red text-xs mt-1">{{ error }}</p>{% endfor %}
-                </div>
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Start time</label>
-                    {{ form.start_time }}
-                    <p class="text-xs text-tf-muted mt-1">Enables 24h/1h reminders.</p>
-                </div>
-                <div>
-                    <label class="block text-sm text-tf-muted mb-1.5 font-medium">Location</label>
-                    {{ form.location }}
-                </div>
-            </div>
-            <div>
-                <label class="block text-sm text-tf-muted mb-1.5 font-medium">Coordinator</label>
-                {{ form.coordinator }}
-                <p class="text-xs text-tf-muted mt-1">Automatically gets edit rights to this event.</p>
-            </div>
-
-            <div class="flex items-center gap-3 pt-2">
-                <button type="submit" class="tf-btn-primary">
-                    <span class="material-symbols-outlined text-[17px]">{% if mode == 'edit' %}save{% else %}event{% endif %}</span>
-                    {% if mode == 'edit' %}Save changes{% else %}Create event{% endif %}
-                </button>
-                {% if mode == 'edit' %}
-                <a href="{% url 'events:event_calendar' event_id=event.id %}"
-                   class="inline-flex items-center gap-1.5 text-sm text-tf-muted hover:text-tf-gold transition">
-                    <span class="material-symbols-outlined text-[17px]">calendar_month</span>
-                    Add to Calendar
-                </a>
-                <a href="{% url 'events:event_detail' event_id=event.id %}" class="text-sm text-tf-muted hover:text-tf-gold transition">Cancel</a>
-                {% else %}
-                <a href="{% url 'events:event_list' %}" class="text-sm text-tf-muted hover:text-tf-gold transition">Cancel</a>
-                {% endif %}
-            </div>
-        </form>
+<div class="tf-page-head">
+    <div>
+        <h1>{% if mode == 'edit' %}Edit service{% else %}New service{% endif %}</h1>
+        <span class="tf-eyebrow">{% if mode == 'edit' %}Service{% else %}Schedule{% endif %}</span>
     </div>
+    {% if mode == 'edit' %}
+    <div class="tf-page-actions">
+        <a href="{% url 'events:event_calendar' event_id=event.id %}" class="tf-btn-ghost">Add to calendar</a>
+    </div>
+    {% endif %}
 </div>
+
+<form method="post" class="tf-form">
+    {% csrf_token %}
+
+    <div class="tf-field">
+        <label for="id_title">Title</label>
+        {{ form.title }}
+        {% for error in form.title.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+    </div>
+
+    <div class="tf-field">
+        <label for="id_description">Description</label>
+        {{ form.description }}
+    </div>
+
+    <div class="tf-form-row">
+        <div class="tf-field">
+            <label for="id_event_date">Date</label>
+            {{ form.event_date }}
+            {% for error in form.event_date.errors %}<p class="tf-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="tf-field">
+            <label for="id_start_time">Start time</label>
+            {{ form.start_time }}
+            <p class="tf-help">Sets the 24 hour and 1 hour reminders. Leave it blank to skip them.</p>
+        </div>
+    </div>
+
+    <div class="tf-field">
+        <label for="id_location">Location</label>
+        {{ form.location }}
+    </div>
+
+    <div class="tf-field">
+        <label for="id_coordinator">Coordinator</label>
+        {{ form.coordinator }}
+        <p class="tf-help">Gets edit rights on this service.</p>
+    </div>
+
+    <div class="tf-form-actions">
+        <button type="submit" class="tf-btn-primary">{% if mode == 'edit' %}Save changes{% else %}Create service{% endif %}</button>
+        {% if mode == 'edit' %}
+        <a href="{% url 'events:event_detail' event_id=event.id %}" class="tf-btn-ghost">Cancel</a>
+        {% else %}
+        <a href="{% url 'events:event_list' %}" class="tf-btn-ghost">Cancel</a>
+        {% endif %}
+    </div>
+</form>
 {% endblock %}
