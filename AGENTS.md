@@ -347,7 +347,7 @@ A grep for every old-layer marker (`bg-gradient-to`, `bg-clip-text`,
   it "static" because they read the variable off the `<img>` and because Chrome
   served a cached `file://` document holding `tf-ui.js?v=1`.
 - Bump the `?v=` cache-buster in `base.html` after editing
-  `winepress.css` or `tf-ui.js`. It is at **24**.
+  `winepress.css` or `tf-ui.js`. It is at **25**.
 - **Tailwind's CDN stylesheet loads after `winepress.css`, so Preflight wins
   every element-selector tie.** Any bare `input` / `select` / `textarea` rule in
   winepress.css must be written one specificity level up (`body select`, 0,0,2)
@@ -373,8 +373,25 @@ A grep for every old-layer marker (`bg-gradient-to`, `bg-clip-text`,
   element-selector base in section 4 of the stylesheet normalises raw
   `input`/`select`/`textarea` so those widgets look right **without editing any
   `.py`**. Tailwind utilities still win where they are set.
-- Mobile layout has never been visually checked — the browser subagent cannot
-  resize its viewport. Verify at 390px wide by hand.
+- **Mobile is checked, and this is how.** The browser subagent cannot resize
+  its viewport, but an iframe's media queries evaluate against the *iframe's*
+  own width, not the window's. So: render each page with the test client into
+  `static/_mobile_audit/`, serve it from runserver (same origin, so the parent
+  page can read `frame.contentDocument`), and wrap the pages in 390x844
+  iframes. The harness measures `documentElement.scrollWidth`,
+  `main.scrollWidth - main.clientWidth` and every element whose `rect.right`
+  exceeds the viewport, then purges the seed rows it created. Delete the
+  folder when done — it is not gitignored.
+  Last run: 13 frames, **zero horizontal overflow**, and four real defects
+  found and fixed (slab eyebrow at 2:1 on the photograph, eyebrow flush on the
+  h1, a transparent ghost button invisible on a photo, the docked assistant
+  button sitting on the last rundown row). The nav toggle was 20x23px and is
+  now 36x36.
+- **Two things at 390px are deliberate, not bugs.** The kanban board and the
+  task-status tab strip scroll horizontally inside their own container, so
+  `main` reports no overflow while the rightmost column or tab is off-screen.
+  That is the intended behaviour for four columns on a phone; only the
+  *scroll affordance* is weak.
 
 ## 7. Rendering a logged-in page without credentials
 

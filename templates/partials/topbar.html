@@ -3,7 +3,9 @@
         style="background: var(--tf-panel)">
 
     <div class="flex items-center gap-2.5 min-w-0">
-        <button type="button" onclick="tfToggleSidebar()" class="md:hidden text-tf-white flex-shrink-0" aria-label="Open navigation">
+        <button type="button" onclick="tfToggleSidebar()"
+                class="md:hidden text-tf-white flex-shrink-0 w-9 h-9 -ml-2 rounded-[var(--r-control)] flex items-center justify-center"
+                aria-label="Open navigation">
             <span class="material-symbols-outlined" style="font-size:20px">menu</span>
         </button>
         <span class="tf-eyebrow hidden sm:inline whitespace-nowrap">{% now "D j M" %}</span>

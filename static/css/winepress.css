@@ -1273,6 +1273,11 @@ main h1.tf-display {
     max-width: var(--measure);
     margin-inline: auto;
 }
+/* the assistant button is docked bottom-right, so the page has to end above
+   it: a fixed control must never sit on the last row of the record */
+@media (max-width: 991px) {
+    .tf-content { padding-bottom: 84px; }
+}
 
 /* title row: the page name, the period, then the one action */
 .tf-page-head {
@@ -1333,7 +1338,7 @@ main h1.tf-display {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgba(6, 7, 8, .92) 0%, rgba(6, 7, 8, .45) 42%, rgba(6, 7, 8, .08) 78%);
+    background: linear-gradient(to top, rgba(6, 7, 8, .94) 0%, rgba(6, 7, 8, .62) 40%, rgba(6, 7, 8, .14) 76%);
 }
 .tf-slab-body {
     position: relative;
@@ -1355,7 +1360,32 @@ main h1.tf-display {
     color: #fff;
     margin: 0;
 }
-.tf-slab .tf-eyebrow { color: rgba(255, 255, 255, .58); }
+/* the copy sits on a photograph, so it is white, and it is spaced off the
+   heading: the muted slug colour measured about 2:1 on a mid-tone image, and
+   with no bottom margin the small line sat flush against the top of the h1 */
+.tf-slab .tf-eyebrow {
+    color: rgba(255, 255, 255, .82);
+    margin: 0 0 6px;
+}
+/* a quiet control still needs a surface of its own when the background is a
+   picture: a transparent ghost button on a dark photograph disappears */
+.tf-slab .tf-btn-ghost {
+    color: #fff;
+    border-color: rgba(255, 255, 255, .30);
+    background: rgba(6, 7, 8, .45);
+}
+.tf-slab .tf-btn-ghost:hover {
+    background: rgba(6, 7, 8, .68);
+    border-color: rgba(255, 255, 255, .55);
+}
+
+/* on a phone the action row wraps under the title, so the slab gives up some
+   height and the copy keeps the darkest part of the scrim to itself */
+@media (max-width: 767px) {
+    .tf-slab { min-height: 264px; }
+    .tf-slab-body { padding: 18px; gap: 16px; }
+    .tf-slab h1 { font-size: 1.4rem; }
+}
 
 /* photographs are pulled toward the room's palette so a photo can never
    introduce a hue the interface does not use */
