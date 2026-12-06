@@ -668,6 +668,26 @@ input[type="file"]::file-selector-button {
 .tf-table tbody tr:last-child td { border-bottom: 0; }
 .tf-table tbody tr:focus-within { background: var(--tf-surface); }
 
+/* A five-column report does not fit a phone, and the old behaviour was to let
+   it grow until <main> scrolled sideways — which put the last column off the
+   screen entirely, with nothing on the page to say so. Labels wrap and the
+   padding comes in instead, so every column stays visible. Scrolling a table
+   sideways is the fallback, not the plan: it hides a column behind a gesture
+   that no one performs on a table they did not realise was wider than it looks. */
+@media (max-width: 767px) {
+    .tf-table { font-size: 12px; }
+    .tf-table thead th,
+    /* .tf-table .num is two classes and sets nowrap, so a bare `thead th` here
+       lost the tie and the headers stayed clipped mid-word. */
+    .tf-table thead th.num {
+        padding: 7px 8px;
+        font-size: 10px;
+        letter-spacing: 0;
+        white-space: normal;
+    }
+    .tf-table tbody td { padding: 8px; }
+}
+
 /* numbers line up in one column, always */
 .tf-num,
 .tf-table .num {
@@ -1625,6 +1645,38 @@ main h1.tf-display {
 .tf-cal-more { font-size: 10.5px; color: var(--tf-muted); }
 .tf-cal-more:hover { color: var(--tf-white); }
 
+/* On a phone a month cell has about 33px of usable width. A time plus a title
+   in 33px renders as the ellipsis of the first two letters, which is worse than
+   nothing: "__SW…" tells you less than an empty cell. So each event degrades to
+   a tally mark: you still read how many things are on a day at a glance, and the
+   day view carries the names. 6px tall rather than a hairline because it is also
+   the tap target, and a 3px target is not one.
+
+   The title text stays in the DOM, clipped rather than removed, so a screen
+   reader still hears the event; the template puts the name in a title attribute
+   so a long press still identifies it. */
+@media (max-width: 767px) {
+    .tf-cal-ev {
+        position: relative;
+        height: 6px;
+        padding: 0;
+        margin: 4px 0;
+        border-radius: 3px;
+        background: var(--tf-muted);
+        overflow: hidden;
+    }
+    .tf-cal-ev time,
+    .tf-cal-ev > span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+    .tf-cal-more { display: none; }
+}
+
 /* a rundown row: when, what, where, and who is on it. The shape of a
    call sheet, which is the only list shape this app needs most days. */
 .tf-rundown { border-top: 1px solid var(--tf-border); }
@@ -1764,6 +1816,46 @@ main h1.tf-display {
 .tf-rundown.is-stack > div,
 .tf-rundown.is-stack > .tf-rundown-head {
     grid-template-columns: minmax(0, 1fr);
+}
+
+/* A ledger on a phone: 6.6rem + 7.5rem of fixed columns inside 358px leaves the
+   middle column 104px, which is narrower than a single event description. The
+   row does not overflow — it truncates instead, so nothing measured it and the
+   text just quietly lost its middle. So the code column keeps its width and
+   spans both lines, the title takes the rest, and the status drops beneath it.
+   This is the same shape as a case tag: code down the left, contents on the
+   right. */
+@media (max-width: 767px) {
+    .tf-rundown.is-ledger > a,
+    .tf-rundown.is-ledger > div {
+        grid-template-columns: 6.6rem minmax(0, 1fr);
+        align-items: start;
+        row-gap: 3px;
+    }
+    .tf-rundown.is-ledger > a > .when,
+    .tf-rundown.is-ledger > div > .when {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        padding-top: 1px;
+    }
+    .tf-rundown.is-ledger > a > .what,
+    .tf-rundown.is-ledger > div > .what { grid-column: 2; grid-row: 1; }
+    .tf-rundown.is-ledger > a > :last-child,
+    .tf-rundown.is-ledger > div > :last-child {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: start;
+    }
+    /* the column labels no longer sit over the columns they name */
+    .tf-rundown.is-ledger > .tf-rundown-head { display: none; }
+    /* with the whole width to itself the title does not need to truncate */
+    .tf-rundown.is-ledger .what strong { white-space: normal; }
+    /* and neither does the detail under it, which was still losing 200-300px of
+       text to an ellipsis: the column is wide enough to hold it, so let it wrap */
+    .tf-rundown.is-ledger .what > span {
+        white-space: normal;
+        overflow: visible;
+    }
 }
 
 /* a group heading inside a page: the section name on its own, lifted to

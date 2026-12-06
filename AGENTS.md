@@ -344,6 +344,44 @@ raw, because `InventoryItem.Status` has no such member — the real value is
 `checked_out`. When a status renders as an underscore instead of a label, the
 seed data is wrong, not `get_status_display`.
 
+### The unmeasured pages, at 390px
+
+Twenty-four pages that had only ever been proven to *load* — all of sop, all
+seven reports, all three calendars, every admin page, search, the assistant —
+were then measured inside 390x844 iframes. Three needed work, and they share one
+lesson: **truncation is invisible to an overflow check.** Nothing overflowed, so
+nothing was reported, while the text quietly lost its middle.
+
+- **Report tables.** A five-column table grew to 428px inside a 358px sheet and
+  put the last column off the screen, reachable only by scrolling `<main>`. Its
+  headers were also clipped mid-word, because `.tf-table .num` (two classes) sets
+  `white-space: nowrap` and out-specifies a bare `thead th`. Fixed in section 4:
+  at <=767px the labels wrap and the padding comes in, so a table meets its sheet
+  edge. Scrolling a table sideways is the fallback, never the plan.
+- **Ledgers.** `.is-ledger` is `6.6rem | 1fr | 7.5rem`; inside 358px that leaves
+  the middle column **104px**, narrower than one audit description, so every
+  entry truncated with no overflow to catch it. At <=767px the code column now
+  spans both lines and the title takes the rest (238px), with the status beneath:
+  code down the left, contents on the right, like a case tag. Title and sub-line
+  both wrap rather than ellipsise, and the column-label row is hidden because it
+  no longer sits over its columns.
+- **Calendar.** A month cell has ~33px of usable width, so time-plus-title came
+  out as `__SW…`. At <=767px each event becomes a 6px tally mark in `--tf-muted`
+  (4.6:1, and 6px because it is also the tap target — a 3px target is not one).
+  The name survives as a `title` attribute and the text stays in the DOM clipped,
+  so a screen reader still hears it; the day view carries the names.
+
+Two harness notes, each of which cost a wasted round. **Give every run a new
+output directory** — an iframe `src` is cached like any other URL, and replaying
+the same path served the *previous* run's HTML; the reviewer ended up quoting a
+CSS rule that had already been deleted. And **measure after
+`document.fonts.ready`** — the first pass called the five-column report a pass
+because it measured before IBM Plex replaced the fallback and widened the nowrap
+headers.
+
+That last one generalises: a harness that reports `ok` is evidence about the
+harness until you have watched it fail.
+
 ### The rest of the sweep — 65 of 65 templates
 
 The first block above is the pages worth describing one by one. Everything
@@ -389,7 +427,7 @@ A grep for every old-layer marker (`bg-gradient-to`, `bg-clip-text`,
   it "static" because they read the variable off the `<img>` and because Chrome
   served a cached `file://` document holding `tf-ui.js?v=1`.
 - Bump the `?v=` cache-buster in `base.html` after editing
-  `winepress.css` or `tf-ui.js`. It is at **25**.
+  `winepress.css` or `tf-ui.js`. It is at **29**.
 - **Tailwind's CDN stylesheet loads after `winepress.css`, so Preflight wins
   every element-selector tie.** Any bare `input` / `select` / `textarea` rule in
   winepress.css must be written one specificity level up (`body select`, 0,0,2)
@@ -398,9 +436,12 @@ A grep for every old-layer marker (`bg-gradient-to`, `bg-clip-text`,
   **whole** shorthand there — zeroing one axis leaves the control with the
   Preflight value on the other.
 - **Django's `{# … #}` is single-line only.** A `{#` that is not closed on its
-  own line renders literally on the page — this shipped once, in
-  `notifications.html`. Use `{% comment %}…{% endcomment %}` for anything
-  longer than one line.
+  own line renders literally on the page. This has shipped **twice**: once in
+  `notifications.html`, and once as a seven-line note above `<!DOCTYPE html>` in
+  `base.html` — which put developer prose on top of all 22 pages in production.
+  Use `{% comment %}…{% endcomment %}` for anything longer than one line, keep
+  even a block comment out of the space above the doctype, and grep for it
+  (`\{#` on a line without `#}`) rather than trusting yourself to remember.
 - **Never put a `{% if %}` inside a `style` attribute.** The editor's CSS parser
   reports `property value expected` / `} expected` all down the line. Put the
   decision in a class name and the colour in the stylesheet — that is what
@@ -457,9 +498,12 @@ real view, its forms and its context, and leaves the database untouched.
 
 ## 8. Hard constraints
 
-- **Do not edit Python.** Views, models, forms, urls and settings stay as they
-  are. If a page needs different data, work with what the context already
-  provides.
+- **Python is fair game now, but only where the page needs it.** The original
+  brief forbade touching views, models, forms, urls and settings. That gate was
+  lifted by the user; `accounts/0013` is the only thing that has used it. Keep
+  every `{% url %}`, form field name and permission rule intact, and remember
+  `build.sh` runs `manage.py migrate` on every deploy, so a migration ships
+  itself.
 - **Keep every `{% url %}`, `{% csrf_token %}`, `{% form %}` and `name=`
   attribute.** They are load-bearing.
 - **Do not change the seven theme keys.**

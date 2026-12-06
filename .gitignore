@@ -37,3 +37,10 @@ _references/
 # Page snapshots and screenshots from scripts/snapshot_page.py
 .tmp_*
 screenshot_*.png
+
+# Scratch output from the iframe audit harnesses. These land under static/, so an
+# unguarded run would be swept up by collectstatic and published - and they
+# contain rendered pages carrying a real member's name.
+static/_sweep*/
+static/_mobile_audit*/
+static/_theme_audit*/

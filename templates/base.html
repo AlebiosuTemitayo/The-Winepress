@@ -1,10 +1,16 @@
 {% load static %}
+{% comment %}
+The stored theme is the theme. There used to be an override here that rendered
+'golden' as 'midnight', a hangover from when golden meant the old gold-on-black
+palette. It made Bone unreachable on a first visit: the account said one thing
+and the page drew another. Migration 0013 moved the stale rows onto midnight, so
+the value can be trusted now.
+
+A comment block rather than the hash form on purpose: this note runs past one
+line, and a multi-line hash comment is emitted as literal text above the doctype.
+That mistake has now been made twice — if the note has to grow, keep it a block.
+{% endcomment %}
 <!DOCTYPE html>
-{# The stored theme is the theme. There used to be an override here that
-   rendered 'golden' as 'midnight', a hangover from when golden meant the old
-   gold-on-black palette. It made Bone unreachable on a first visit: the account
-   said one thing and the page drew another. Migration 0013 moved the stale rows
-   onto midnight, so the value can be trusted now. #}
 <html lang="en" class="h-full" data-theme="{{ active_theme|default:'midnight' }}">
 <head>
     <meta charset="UTF-8">
@@ -111,7 +117,7 @@
     }
     </style>
 
-    <link rel="stylesheet" href="{% static 'css/winepress.css' %}?v=25">
+    <link rel="stylesheet" href="{% static 'css/winepress.css' %}?v=29">
     <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 
     {% block extra_head %}{% endblock %}

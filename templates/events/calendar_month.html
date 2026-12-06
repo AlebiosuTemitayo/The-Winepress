@@ -50,7 +50,8 @@
             {% endif %}
 
             {% for event in day.events|slice:":3" %}
-            <a class="tf-cal-ev" href="{% url 'events:event_detail' event_id=event.id %}">
+            <a class="tf-cal-ev" href="{% url 'events:event_detail' event_id=event.id %}"
+               title="{{ event.title }}">
                 {% if event.start_time %}<time>{{ event.start_time|time:"H:i" }}</time>{% endif %}
                 <span>{{ event.title }}</span>
             </a>
